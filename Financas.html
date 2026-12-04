@@ -1200,18 +1200,18 @@ function vConfig() {
 
 const VIEWS = {
   resumo: ['dashboard', 'Resumo do mês', 'Resumo', vResumo],
+  modelo: ['repeat', 'Despesas fixas', 'Fixas', vModelo],
   lancamentos: ['list', 'Entradas e despesas', 'Lançar', vLancamentos],
   fluxo: ['calendar', 'Fluxo do mês', 'Fluxo', vFluxo],
   cartao: ['card', 'Cartão e parcelas', 'Cartão', vCartao],
   aplicacao: ['trending-up', 'Aplicação e reserva', 'Aplicação', vAplicacao],
   objetivos: ['target', 'Objetivos e limites', 'Objetivos', vObjetivos],
   simulador: ['calculator', 'Simulador', 'Simular', vSimulador],
-  modelo: ['repeat', 'Despesas fixas', 'Fixas', vModelo],
   historico: ['clock', 'Histórico', 'Histórico', vHistorico],
   config: ['settings', 'Configurações', 'Config.', vConfig]
 };
 const mobile = () => window.matchMedia('(max-width:760px)').matches;
-const PRINCIPAIS = ['resumo', 'lancamentos', 'fluxo', 'aplicacao'];
+const PRINCIPAIS = ['resumo', 'modelo', 'fluxo', 'aplicacao'];
 function render() {
   const nA = contarAlertas(), mob = mobile();
   const navBtn = k => `<button data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${mob ? VIEWS[k][2] : VIEWS[k][1]}</span>${k === 'resumo' && nA ? `<span class="badge">${nA}</span>` : ''}</button>`;
