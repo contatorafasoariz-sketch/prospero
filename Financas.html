@@ -330,10 +330,7 @@ function defaultState() {
     settings: { metaPct: 20, metaReservaMeses: 6, sabadoUtil: false, ultimoBackup: null, cartaoFech: 3, cartaoVenc: 10 },
     inicial: { aplicacao: 0, reserva: 0 },
     template: {
-      entradas: [
-        { id: uid(), desc: 'Aporte – 5º dia útil', cat: 'salario', valor: 0, dia: 5, tipoDia: 'util' },
-        { id: uid(), desc: 'Aporte – dia 10', cat: 'salario', valor: 0, dia: 10, tipoDia: 'corrido' }
-      ],
+      entradas: [],
       despesas: [
         d('Aluguel', 'aluguel', 10), d('Mercado', 'mercado', 10), d('Cartão de crédito', 'cartao', 10),
         d('Conta de luz', 'energia', 15), d('Conta de água', 'agua', 15), d('Internet', 'internet', 20),
@@ -931,7 +928,7 @@ function vModelo() {
   </div>
   <div class="card" style="margin-bottom:16px"><h3>Entradas fixas <button class="btn p sm" data-a="tplAdd" data-t="entradas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></h3>
     <table><thead><tr><th>Dia</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
-    ${t.entradas.length ? t.entradas.map(x => row(x, 'entradas', catE)).join('') : '<tr><td colspan="5" class="empty">Nenhuma entrada fixa.</td></tr>'}</tbody></table></div>
+    ${t.entradas.length ? t.entradas.map(x => row(x, 'entradas', catE)).join('') : '<tr><td colspan="5" class="empty">Nenhuma entrada fixa ainda. Clique em <b>Adicionar</b> para cadastrar seu salário ou qualquer outra renda que se repete todo mês.</td></tr>'}</tbody></table></div>
   <div class="card"><h3>Despesas fixas <span class="row"><button class="btn sm" data-a="tplAplicar">Adicionar itens que faltam em ${ymShort(cur)}</button><button class="btn p sm" data-a="tplAdd" data-t="despesas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></span></h3>
     <div class="small muted" style="margin:-6px 0 10px">Arraste pela alça <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>para definir a prioridade. Os meses novos já começam nesta ordem.</div>
     <table><thead><tr><th title="Prioridade">Prior.</th><th>Venc.</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
