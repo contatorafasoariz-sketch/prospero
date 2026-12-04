@@ -26,6 +26,19 @@
   .by{font-size:11.5px;font-style:italic;color:#a5a3c9;margin-top:3px;letter-spacing:.04em}
   .by b{color:#c4b5fd;font-weight:600}
   .brandm{display:none}
+  .tleft{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .btn.inst{border-color:#7c3aed;color:#e9d5ff;background:rgba(124,58,237,.15)}
+  .btn.inst:hover{background:rgba(124,58,237,.3)}
+  .tabs{display:flex;gap:6px;background:#0b1019;border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:14px}
+  .tabs button{all:unset;flex:1;text-align:center;padding:8px;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:600}
+  .tabs button.on{background:#7c3aed;color:#fff}
+  .steps{margin:0;padding:0;list-style:none;counter-reset:st}
+  .steps li{counter-increment:st;display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);line-height:1.5;color:var(--text)}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{content:counter(st);flex:none;width:24px;height:24px;border-radius:50%;background:#7c3aed;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .kbd{display:inline-flex;align-items:center;gap:4px;background:#24304a;border-radius:6px;padding:1px 7px;font-weight:600;white-space:nowrap}
+  .linkbox{display:flex;gap:8px;align-items:center;background:#0b1019;border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;margin-bottom:14px}
+  .linkbox code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d8b4fe;font-size:13px}
   .nav{display:flex;flex-direction:column;gap:2px}
   .nav button{all:unset;display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:8px;color:var(--muted);cursor:pointer;font-weight:500}
   .nav button:hover{background:var(--panel2);color:var(--text)}
@@ -172,7 +185,7 @@
 <main>
   <div class="brandm"><img src="icons/logo.svg" alt=""><span class="wm">Próspero</span><span class="by">by <b>R4F4</b></span></div>
   <div class="top">
-    <h1 id="titulo"></h1>
+    <div class="tleft"><h1 id="titulo"></h1><button class="btn sm inst" data-a="instalar" id="btnInst">📲 Instalar no celular</button></div>
     <div class="monthbar" id="monthbar">
       <button class="btn" data-a="prevMonth" title="Mês anterior">‹</button>
       <h2 id="mes"></h2>
@@ -928,6 +941,7 @@ function render() {
   const nA = contarAlertas(), mob = mobile();
   $('#nav').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}" style="position:relative"><span class="ni">${v[0]}</span>${mob ? v[2] : v[1]}${k === 'resumo' && nA ? `<span class="badge">${nA}</span>` : ''}</button>`).join('');
   $('#titulo').textContent = VIEWS[view][1];
+  $('#btnInst').style.display = instalado() ? 'none' : '';
   $('#mes').textContent = mob ? ymShort(cur) : ymLabel(cur);
   $('#monthbar').style.display = ['simulador', 'historico', 'config'].includes(view) ? 'none' : 'flex';
   $('#alertas').innerHTML = view === 'config' ? '' : alertas().map(([t, txt, btn]) => `<div class="alert ${t}"><div class="txt">${txt}</div>${btn || ''}</div>`).join('');
@@ -1048,7 +1062,53 @@ const csvTxt = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
 const csvNum = v => String(r2(v)).replace('.', ',');
 
 /* ================= Ações ================= */
+/* ================= Instalar no celular ================= */
+const SITE = 'https://contatorafasoariz-sketch.github.io/minhas-financas/';
+const instalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let promptInstalar = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; });
+window.addEventListener('appinstalled', () => { promptInstalar = null; closeModal(); toast('Próspero instalado! 🎉'); });
+const svgCompartilhar = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+function tutorialInstalar(aba) {
+  const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ehAndroid = /android/i.test(navigator.userAgent);
+  aba = aba || (ehIOS ? 'ios' : 'android');
+  const noCelular = ehIOS || ehAndroid;
+  const ios = `<ol class="steps">
+      <li><span>Abra o link do Próspero no <b>Safari</b> (no iPhone, só o Safari permite instalar).</span></li>
+      <li><span>Toque no botão <span class="kbd">${svgCompartilhar} Compartilhar</span> na barra de baixo da tela.</span></li>
+      <li><span>Role a lista para baixo e toque em <span class="kbd">➕ Adicionar à Tela de Início</span>.</span></li>
+      <li><span>Confira o nome <b>Próspero</b> e toque em <span class="kbd">Adicionar</span> no canto de cima.</span></li>
+      <li><span>Pronto! O ícone roxo aparece na sua tela inicial. 🎉</span></li></ol>`;
+  const android = `${promptInstalar ? '<button type="button" class="btn p" data-a="instalarAgora" style="width:100%;margin-bottom:12px">📲 Instalar agora</button><div class="hint" style="text-align:center">ou faça manualmente:</div>' : ''}
+    <ol class="steps">
+      <li><span>Abra o link do Próspero no <b>Google Chrome</b>.</span></li>
+      <li><span>Toque nos <span class="kbd">⋮</span> (três pontinhos) no canto de cima, à direita.</span></li>
+      <li><span>Toque em <span class="kbd">📲 Instalar app</span> — em alguns celulares aparece como <span class="kbd">Adicionar à tela inicial</span>.</span></li>
+      <li><span>Confirme tocando em <span class="kbd">Instalar</span>.</span></li>
+      <li><span>Pronto! O ícone roxo aparece junto com seus apps. 🎉</span></li></ol>`;
+  const f = $('#mform');
+  f.innerHTML = `<h3>📲 Instalar o Próspero no celular</h3>
+    ${noCelular ? '' : `<div class="hint" style="margin:0 0 10px">Primeiro, abra este link no celular (mande para você mesmo pelo WhatsApp ou e-mail):</div>`}
+    <div class="linkbox"><code>${SITE}</code><button type="button" class="btn sm" data-a="copiarLink">Copiar</button></div>
+    ${noCelular ? '' : `<a class="btn sm" style="display:block;text-align:center;text-decoration:none;margin:-4px 0 14px" href="https://wa.me/?text=${encodeURIComponent('Próspero: ' + SITE)}" target="_blank" rel="noopener">Enviar o link pelo WhatsApp</a>`}
+    <div class="tabs"><button type="button" class="${aba === 'ios' ? 'on' : ''}" data-a="instAba" data-id="ios">🍎 iPhone</button><button type="button" class="${aba === 'android' ? 'on' : ''}" data-a="instAba" data-id="android">🤖 Android</button></div>
+    ${aba === 'ios' ? ios : android}
+    <div class="hint" style="margin:12px 0 0">💡 Os dados ficam guardados em cada aparelho. Para levar o que você já lançou no computador, use <b>Configurações → Exportar backup</b> e depois <b>Importar backup</b> no celular.</div>
+    <div class="foot" style="margin-top:14px"><button type="button" class="btn p" data-a="fecharModal">Entendi</button></div>`;
+  f.onsubmit = e => e.preventDefault();
+  $('#modal').classList.remove('hidden');
+}
+
 const ACT = {
+  instalar: () => tutorialInstalar(),
+  instAba: id => tutorialInstalar(id),
+  instalarAgora: async () => { if (!promptInstalar) return; promptInstalar.prompt(); const r = await promptInstalar.userChoice; promptInstalar = null; if (r.outcome !== 'accepted') tutorialInstalar('android'); },
+  copiarLink: () => {
+    const ok = () => toast('Link copiado! Agora é só colar no celular.');
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(SITE).then(ok, () => prompt('Copie o link:', SITE));
+    else prompt('Copie o link:', SITE);
+  },
   nav: (id, el) => { view = el.dataset.v; render(); window.scrollTo(0, 0); },
   prevMonth: () => { cur = addMonth(cur, -1); filtroCat = ''; render(); },
   nextMonth: () => { cur = addMonth(cur, 1); filtroCat = ''; render(); },
