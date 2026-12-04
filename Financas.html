@@ -76,6 +76,13 @@
   .stat .lbl{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:10px}
   .stat .val{font-size:24px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
   .stat .sub{color:var(--muted);font-size:12px;margin-top:6px}
+  .sadd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;padding:9px 8px;border:none;border-radius:10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;line-height:1.2}
+  .sadd .i{width:15px;height:15px;flex:none}
+  .card.stat:has(.sadd){display:flex;flex-direction:column} .card.stat:has(.sadd) .sub{margin-bottom:12px} .card.stat .sadd{margin-top:auto}
+  .sadd.b{background:#e8f0fe;color:#1d4ed8} .sadd.b:hover{background:#dbe6fd}
+  .sadd.r{background:#fdecec;color:#c0262d} .sadd.r:hover{background:#fbdcdc}
+  body.dark .sadd.b{background:rgba(96,140,255,.16);color:#9db8ff}
+  body.dark .sadd.r{background:rgba(255,99,99,.15);color:#ff9b9b}
   .sb{width:32px;height:32px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none}
   .sb .i{width:17px;height:17px}
   .sb.b{background:#e8efff;color:var(--blue)} .sb.r{background:#fdecec;color:var(--red)} .sb.v{background:var(--brandSoft);color:var(--brand)} .sb.g{background:#e6f5ec;color:var(--green)} .sb.a{background:#fef3e2;color:var(--amber)}
@@ -384,6 +391,7 @@
     .card{padding:15px}
     .stat .val{font-size:18px}
     .stat .lbl{font-size:12px;gap:7px}
+    .sadd{font-size:12.5px;padding:9px 4px;gap:4px}
     .sb{width:28px;height:28px}
     .hero{padding:16px;gap:20px}
     .sc{min-width:54px;font-size:11px} .sc span{width:46px;height:46px}
@@ -806,8 +814,8 @@ function vResumo() {
   }
   return `
   <div class="grid g4">
-    <div class="card stat"><div class="lbl"><span class="sb b">${ic('wallet')}</span>Entradas</div><div class="val blu">${fmt(c.E)}</div><div class="sub">${c.m.entradas.length} lançamento(s)</div></div>
-    <div class="card stat"><div class="lbl"><span class="sb r">${ic('receipt')}</span>Despesas</div><div class="val neg">${fmt(c.saidas)}</div><div class="sub">Pagas ${fmt(c.pagas)} · A pagar ${fmt(c.D - c.pagas)}</div></div>
+    <div class="card stat"><div class="lbl"><span class="sb b">${ic('wallet')}</span>Entradas</div><div class="val blu">${fmt(c.E)}</div><div class="sub">${c.m.entradas.length} lançamento(s)</div><button class="sadd b" data-a="addEntrada">${ic('plus')}Adicionar entrada</button></div>
+    <div class="card stat"><div class="lbl"><span class="sb r">${ic('receipt')}</span>Despesas</div><div class="val neg">${fmt(c.saidas)}</div><div class="sub">Pagas ${fmt(c.pagas)} · A pagar ${fmt(c.D - c.pagas)}</div><button class="sadd r" data-a="addDespesa">${ic('plus')}Adicionar despesa</button></div>
     <div class="card stat"><div class="lbl"><span class="sb v">${ic('coins')}</span>Sobra após despesas</div><div class="val ${cls(c.sobra)}">${fmt(c.sobra)}</div><div class="sub">${c.E > 0 ? (c.sobra / c.E * 100).toFixed(0) + '% das entradas' : '—'}</div></div>
     <div class="card stat"><div class="lbl"><span class="sb g">${ic('trending-up')}</span>Total aplicado</div><div class="val pos">${fmt(ac.ap)}</div><div class="sub">${rendTxt(cur) || 'Acumulado até ' + ymShort(cur)}</div></div>
   </div>
