@@ -330,7 +330,7 @@
 <aside>
   <div class="logo"><img src="icons/logo.svg" alt=""><div><div class="wm">Próspero</div><div class="by">by <b>R4F4</b></div></div></div>
   <nav class="nav" id="nav"></nav>
-  <div class="foot">Seus dados ficam salvos só neste aparelho. Faça backup em Configurações.</div>
+  <div class="foot" id="footInfo">Seus dados ficam salvos só neste aparelho. Faça backup em Configurações.</div>
 </aside>
 <main>
   <header class="head">
@@ -474,7 +474,7 @@ function migrarV2(s) {
   }
   if (!ents.some(e => +e.dia === 10)) ents.push({ id: uid(), desc: 'Aporte – dia 10', cat: 'salario', valor: 0, dia: 10, tipoDia: 'corrido' });
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } if (typeof syncAgendar === 'function') syncAgendar(); }
 
 /* ================= Dias úteis (feriados nacionais) ================= */
 function pascoa(y) {
@@ -1085,7 +1085,9 @@ function vHistorico() {
 /* ---------- Configurações ---------- */
 function vConfig() {
   const s = state.settings, i = state.inicial;
+  if (!SYNC.iniciado) setTimeout(syncIniciar, 0);
   return `
+  <div class="card" id="contaCard" style="margin-bottom:16px">${contaHTML()}</div>
   <div class="grid g2">
     <div class="card"><h3>Metas e preferências</h3>
       <label class="flabel">Seu nome (aparece na saudação do resumo)<input type="text" id="cfgNome" value="${esc(s.nome || '')}" placeholder="Ex.: Rafa"></label>
@@ -1613,6 +1615,179 @@ Object.assign(ACT, {
   tema: id => { state.settings.tema = id; save(); aplicarTema(); document.querySelectorAll('#cfgTema button').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }
 });
 
+
+/* ================= Conta e sincronização (Firebase) ================= */
+const FB_CFG = {
+  apiKey: 'AIzaSyCgeXdARndX3iePV6-bn3zVBGwqp7LMgI4',
+  authDomain: 'prospero-93239.firebaseapp.com',
+  projectId: 'prospero-93239',
+  storageBucket: 'prospero-93239.firebasestorage.app',
+  messagingSenderId: '466299680084',
+  appId: '1:466299680084:web:436aaee4f6d1b435c984c1'
+};
+const FB_V = '13.4.0', SYNC_KEY = 'prospero_sync';
+const SYNC = { api: null, iniciado: null, user: null, status: 'off', unsub: null, timer: null, aplicando: false, ultimo: null, erro: '' };
+const syncMeta = () => { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) { return {}; } };
+const setSyncMeta = o => { try { localStorage.setItem(SYNC_KEY, JSON.stringify({ ...syncMeta(), ...o })); } catch (e) { } };
+const DEV = (() => { try { let d = localStorage.getItem('prospero_dev'); if (!d) { d = uid(); localStorage.setItem('prospero_dev', d); } return d; } catch (e) { return uid(); } })();
+const ERROS = {
+  'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'Não existe conta com esse e-mail.',
+  'auth/invalid-login-credentials': 'E-mail ou senha incorretos.', 'auth/email-already-in-use': 'Já existe uma conta com esse e-mail. Use "Entrar".',
+  'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.', 'auth/invalid-email': 'E-mail inválido.', 'auth/missing-password': 'Digite a senha.',
+  'auth/network-request-failed': 'Sem internet. Tente de novo.', 'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos e tente de novo.',
+  'permission-denied': 'Sem permissão para acessar os dados desta conta.', 'unavailable': 'Sem conexão com o servidor. Tentando de novo…'
+};
+const msgErro = e => ERROS[e && e.code] || (e && /import|fetch|module/i.test(String(e.message)) ? 'Sem internet. Tente de novo.' : 'Não deu certo. Tente de novo.');
+
+async function fbApi() {
+  if (SYNC.api) return SYNC.api;
+  const base = 'https://www.gstatic.com/firebasejs/' + FB_V + '/firebase-';
+  const [A, U, F] = await Promise.all([import(base + 'app.js'), import(base + 'auth.js'), import(base + 'firestore.js')]);
+  const app = A.initializeApp(FB_CFG), auth = U.getAuth(app), db = F.getFirestore(app);
+  auth.languageCode = 'pt';
+  const ref = u => F.doc(db, 'usuarios', u);
+  SYNC.api = {
+    onAuth: cb => U.onAuthStateChanged(auth, cb),
+    entrar: (e, p) => U.signInWithEmailAndPassword(auth, e, p),
+    criar: (e, p) => U.createUserWithEmailAndPassword(auth, e, p),
+    recuperar: e => U.sendPasswordResetEmail(auth, e),
+    sair: () => U.signOut(auth),
+    ler: async u => { const d = await F.getDoc(ref(u)); return d.exists() ? d.data() : null; },
+    gravar: (u, dados) => F.setDoc(ref(u), dados),
+    ouvir: (u, cb, err) => F.onSnapshot(ref(u), snap => { if (!snap.metadata.hasPendingWrites) cb(snap.exists() ? snap.data() : null); }, err)
+  };
+  return SYNC.api;
+}
+function syncIniciar() {
+  if (SYNC.iniciado) return SYNC.iniciado;
+  SYNC.status = 'carregando'; renderSyncUI();
+  SYNC.iniciado = fbApi().then(api => new Promise(ok => {
+    let primeira = true;
+    api.onAuth(u => {
+      SYNC.user = u;
+      if (u) syncConectar(u); else { syncParar(); SYNC.status = 'off'; renderSyncUI(); }
+      if (primeira) { primeira = false; ok(); }
+    });
+  })).catch(e => { SYNC.iniciado = null; SYNC.status = 'erro'; SYNC.erro = msgErro(e); renderSyncUI(); });
+  return SYNC.iniciado;
+}
+function syncParar() { if (SYNC.unsub) SYNC.unsub(); SYNC.unsub = null; clearTimeout(SYNC.timer); }
+async function syncConectar(u) {
+  const api = SYNC.api, meta = syncMeta();
+  SYNC.status = 'sync'; renderSyncUI();
+  try {
+    if (meta.uid !== u.uid) {
+      const remoto = await api.ler(u.uid), temLocal = Object.keys(state.months).length > 0;
+      setSyncMeta({ uid: u.uid, email: u.email, rev: 0, pendente: false });
+      if (!remoto) await syncEnviar();
+      else if (!temLocal || (await perguntarQualManter(remoto)) === 'nuvem') aplicarRemoto(remoto);
+      else await syncEnviar();
+    } else {
+      setSyncMeta({ email: u.email });
+      if (meta.pendente) await syncEnviar();
+    }
+    syncParar();
+    SYNC.unsub = api.ouvir(u.uid, r => {
+      if (r && r.dev !== DEV && (+r.rev || 0) > (+syncMeta().rev || 0)) { aplicarRemoto(r); toast('Dados atualizados de outro aparelho.'); }
+      if (SYNC.status !== 'sync' || !syncMeta().pendente) { SYNC.status = 'ok'; SYNC.ultimo = Date.now(); }
+      renderSyncUI();
+    }, e => { SYNC.status = 'erro'; SYNC.erro = msgErro(e); renderSyncUI(); });
+  } catch (e) { SYNC.status = 'erro'; SYNC.erro = msgErro(e); renderSyncUI(); }
+}
+function aplicarRemoto(r) {
+  let novo; try { novo = normalizar(JSON.parse(r.dados)); } catch (e) { return; }
+  state = novo; state.settings.onboarded = true;
+  SYNC.aplicando = true; syncTodos(); OCULTO = !!state.settings.ocultar; aplicarTema(); save(); SYNC.aplicando = false;
+  setSyncMeta({ rev: +r.rev || 0, pendente: false });
+  if (onb) fecharOnb();
+  render();
+}
+async function syncEnviar() {
+  const u = SYNC.user; if (!u || !SYNC.api) return;
+  clearTimeout(SYNC.timer); SYNC.timer = null;
+  const rev = Date.now();
+  SYNC.status = 'sync'; renderSyncUI();
+  try {
+    await SYNC.api.gravar(u.uid, { dados: JSON.stringify(state), rev, dev: DEV, atualizado: new Date().toISOString() });
+    setSyncMeta({ rev, pendente: false }); SYNC.status = 'ok'; SYNC.ultimo = Date.now();
+  } catch (e) { SYNC.status = 'erro'; SYNC.erro = msgErro(e); }
+  renderSyncUI();
+}
+function syncAgendar() {
+  if (SYNC.aplicando || !syncMeta().uid) return;
+  setSyncMeta({ pendente: true });
+  if (!SYNC.user) return;
+  clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
+function perguntarQualManter(r) {
+  return new Promise(res => {
+    let n = 0; try { n = Object.keys(JSON.parse(r.dados).months || {}).length; } catch (e) { }
+    const quando = r.atualizado ? new Date(r.atualizado).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+    const f = $('#mform');
+    f.innerHTML = `<h3>${ic('repeat')}Qual versão dos dados manter?</h3>
+      <p style="margin-top:0;line-height:1.6">Sua conta já tem dados salvos na nuvem (<b>${n} mês(es)</b>${quando ? ', atualizados em ' + quando : ''}). Este aparelho também tem dados (<b>${Object.keys(state.months).length} mês(es)</b>).</p>
+      <div class="hint">A versão escolhida passa a valer em todos os aparelhos e a outra é substituída. Na dúvida, cancele aqui, exporte um backup em Configurações e entre de novo.</div>
+      <div class="foot" style="flex-wrap:wrap;margin-top:16px"><button type="button" class="btn" id="kLocal">Manter os deste aparelho</button><button type="button" class="btn p" id="kNuvem">Usar os da nuvem</button></div>`;
+    f.onsubmit = e => e.preventDefault();
+    $('#kLocal').onclick = () => { closeModal(); res('local'); };
+    $('#kNuvem').onclick = () => { closeModal(); res('nuvem'); };
+    $('#modal').classList.remove('hidden');
+  });
+}
+function contaHTML() {
+  const u = SYNC.user, st = SYNC.status;
+  const tag = { ok: '<span class="tag g">Sincronizado</span>', sync: '<span class="tag v">Sincronizando…</span>', erro: '<span class="tag r">Com problema</span>', carregando: '<span class="tag">Carregando…</span>' }[st] || '';
+  if (u) return `<h3><span>${ic('repeat')} Conta e sincronização</span>${tag}</h3>
+    <p style="margin-top:0;line-height:1.6">Conectado como <b>${esc(u.email || '')}</b>. Seus dados ficam salvos na nuvem e aparecem em todos os aparelhos em que você entrar com esta conta.</p>
+    ${st === 'erro' ? `<div class="warn" style="margin:0 0 12px">${ic('alert')}<span>${esc(SYNC.erro)} Suas mudanças continuam salvas neste aparelho e vão para a nuvem quando voltar a conexão.</span></div>` : ''}
+    ${SYNC.ultimo ? `<div class="small muted" style="margin-bottom:14px">Última sincronização: ${new Date(SYNC.ultimo).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>` : ''}
+    <div class="row"><button class="btn" data-a="contaSync">${ic('rotate')}Sincronizar agora</button><button class="btn r" data-a="contaSair">Sair da conta</button></div>`;
+  if (st === 'carregando') return `<h3><span>${ic('repeat')} Conta e sincronização</span>${tag}</h3><p class="muted" style="margin:0">Conectando…</p>`;
+  return `<h3><span>${ic('repeat')} Conta e sincronização</span><span class="tag">Opcional</span></h3>
+    <p class="muted" style="margin-top:0;line-height:1.6">Entre com uma conta para usar o Próspero no celular e no computador com os mesmos dados, e não perder nada se trocar de aparelho.</p>
+    <label class="flabel">E-mail<input type="email" id="ctEmail" autocomplete="username" inputmode="email" placeholder="seu@email.com"></label>
+    <label class="flabel">Senha<input type="password" id="ctSenha" autocomplete="current-password" placeholder="Mínimo de 6 caracteres"></label>
+    <div class="warn" id="ctErr" style="margin:-4px 0 12px;min-height:0">${st === 'erro' ? esc(SYNC.erro) : ''}</div>
+    <div class="row"><button class="btn p" data-a="contaEntrar">Entrar</button><button class="btn" data-a="contaCriar">Criar conta</button><button class="ob-link" data-a="contaSenha" style="margin-left:6px">Esqueci minha senha</button></div>`;
+}
+function renderSyncUI() {
+  const c = $('#contaCard'); if (c && !(c.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) c.innerHTML = contaHTML();
+  const f = $('#footInfo');
+  if (f) f.textContent = SYNC.user ? 'Conectado como ' + (SYNC.user.email || '') + '. Seus dados sincronizam entre os aparelhos.' : 'Seus dados ficam salvos só neste aparelho. Entre com uma conta em Configurações para sincronizar.';
+}
+const erroConta = m => { const e = $('#ctErr'); if (e) e.textContent = m; };
+async function contaAcao(tipo) {
+  const e = $('#ctEmail').value.trim(), p = $('#ctSenha').value;
+  if (!e || !p) return erroConta('Preencha e-mail e senha.');
+  erroConta('');
+  const bt = document.querySelectorAll('#contaCard .btn'); bt.forEach(b => b.disabled = true);
+  try {
+    await syncIniciar();
+    if (tipo === 'criar') await SYNC.api.criar(e, p); else await SYNC.api.entrar(e, p);
+    toast(tipo === 'criar' ? 'Conta criada! Seus dados agora sincronizam.' : 'Você entrou na sua conta.');
+  } catch (x) { bt.forEach(b => b.disabled = false); erroConta(msgErro(x)); }
+}
+Object.assign(ACT, {
+  contaEntrar: () => contaAcao('entrar'),
+  contaCriar: () => contaAcao('criar'),
+  contaSenha: async () => {
+    const e = $('#ctEmail').value.trim(); if (!e) return erroConta('Digite seu e-mail no campo acima.');
+    try { await syncIniciar(); await SYNC.api.recuperar(e); erroConta(''); toast('Enviamos um e-mail para você criar uma nova senha.'); } catch (x) { erroConta(msgErro(x)); }
+  },
+  contaSync: () => { if (SYNC.user) syncEnviar(); },
+  contaSair: async () => {
+    if (!confirm('Sair da conta? Seus dados continuam neste aparelho, mas param de sincronizar.')) return;
+    syncParar(); setSyncMeta({ uid: null, email: null, rev: 0, pendente: false });
+    try { await SYNC.api.sair(); } catch (e) { }
+    toast('Você saiu da conta.');
+  },
+  onbConta: () => {
+    state.settings.onboarded = true; fecharOnb(); view = 'config'; save(); render(); window.scrollTo(0, 0);
+    setTimeout(() => { const e = $('#ctEmail'); if (e) { e.scrollIntoView({ block: 'center' }); e.focus(); } }, 400);
+  }
+});
+
 /* ================= Boas-vindas (primeiro uso) ================= */
 let onb = null;
 const ONB_SUG = [['Salário', 'salario', 5, 'util'], ['Freelance', 'extra', 10, 'corrido'], ['Aluguel recebido', 'outros', 10, 'corrido'], ['Pensão', 'outros', 10, 'corrido'], ['Rendimentos', 'rendimentos', 1, 'corrido']];
@@ -1634,7 +1809,7 @@ function renderOnb() {
       <div><span class="sb a">${ic('shield')}</span>Monte sua reserva de emergência e seus objetivos.</div>
     </div>
     <label class="flabel">Como você quer ser chamado(a)?<input type="text" id="onbNome" value="${esc(onb.nome)}" placeholder="Seu nome ou apelido" maxlength="30"></label>
-    <div class="ob-foot"><button class="ob-link" data-a="onbBackup">${ic('upload')} Já tenho um backup</button><button class="btn p" data-a="onbNext">Começar ${ic('chev-right')}</button></div>`;
+    <div class="ob-foot"><div style="display:flex;flex-direction:column;gap:10px"><button class="ob-link" data-a="onbConta">${ic('repeat')} Já tenho uma conta</button><button class="ob-link" data-a="onbBackup">${ic('upload')} Já tenho um backup</button></div><button class="btn p" data-a="onbNext">Começar ${ic('chev-right')}</button></div>`;
   if (st === 1) {
     const sg = onb.sug || ['', 'salario', 5, 'util'];
     body = `<h2>De onde vem o seu dinheiro?</h2>
@@ -1702,6 +1877,7 @@ document.addEventListener('change', e => { if (e.target.matches('[data-od]')) to
 const novo = !Object.keys(state.months).length && !state.settings.onboarded;
 $('#fab').innerHTML = ic('plus');
 aplicarTema();
+if (syncMeta().uid) syncIniciar();
 if (!novo) state.settings.onboarded = true;
 save();
 render();
