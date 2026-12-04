@@ -374,6 +374,7 @@
     .nav button{flex-direction:column;gap:4px;padding:6px 2px;font-size:11px;flex:1;text-align:center;justify-content:center;align-items:center}
     .nav button.on{background:none}
     .nav button .i{width:23px;height:23px}
+    .nav button span{white-space:nowrap} .nav button[data-v="modelo"]{flex:1.4}
     .nav .badge{position:absolute;top:0;left:50%;margin-left:5px;font-size:10px;padding:0 5px}
     main{width:100%}
     .head{padding:calc(14px + env(safe-area-inset-top)) 16px 64px}
@@ -1200,7 +1201,7 @@ function vConfig() {
 
 const VIEWS = {
   resumo: ['dashboard', 'Resumo do mês', 'Resumo', vResumo],
-  modelo: ['repeat', 'Despesas fixas', 'Fixas', vModelo],
+  modelo: ['repeat', 'Despesas fixas', 'Despesas fixas', vModelo],
   lancamentos: ['list', 'Entradas e despesas', 'Lançar', vLancamentos],
   fluxo: ['calendar', 'Fluxo do mês', 'Fluxo', vFluxo],
   cartao: ['card', 'Cartão e parcelas', 'Cartão', vCartao],
