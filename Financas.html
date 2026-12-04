@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4c1d95">
 <title>Próspero</title>
 <link rel="manifest" href="manifest.json">
@@ -259,6 +259,74 @@
   .qcats button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:12px;border:1.5px solid transparent;font-size:11px;font-weight:600;color:var(--muted);text-align:center;line-height:1.2}
   .qcats button.on{border-color:var(--brand2);background:var(--brandSoft);color:var(--brand)}
   @media(max-width:760px){ .fab{right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:54px;height:54px} }
+
+
+  /* ===== Celular: sem zoom ao tocar nos campos e tabelas em forma de lista ===== */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  button,a,input,select,label{touch-action:manipulation}
+  @media(max-width:760px){
+    html,body{overflow-x:hidden;max-width:100%}
+    input,select,textarea{font-size:16px!important}
+    .qval input{font-size:30px!important}
+    .card{overflow-x:visible}
+    .chip{white-space:normal}
+    .tl thead{display:none}
+    .tl,.tl tbody,.tl tfoot{display:block;width:100%}
+    .tl tbody tr{display:grid;align-items:center;column-gap:10px;row-gap:4px;padding:11px 2px;border-bottom:1px solid var(--line2)}
+    .tl tbody tr:last-child{border-bottom:none}
+    .tl td{display:block;padding:0!important;border:none!important;min-width:0;width:auto!important;white-space:normal}
+    .tl td.num{text-align:right;white-space:nowrap}
+    .tl td.acts{justify-self:end;white-space:nowrap}
+    .tl td.empty{grid-column:1/-1;padding:18px 4px!important}
+    .tl td.handle{align-self:center;width:auto!important}
+    .tl td .muted,.tl td.muted{font-size:12px}
+    .tl .chip{font-size:12px;gap:7px}
+    .tl .cico{width:24px;height:24px;border-radius:8px} .tl .cico .i{width:13px;height:13px}
+    .tl .ico{padding:5px}
+    .tl tfoot tr{display:flex;justify-content:space-between;gap:10px;padding:12px 2px 2px;border-top:1px solid var(--line)}
+    .tl tfoot td{border:none;padding:0} .tl tfoot td:empty{display:none}
+    .t-desp tbody tr{grid-template-columns:auto 22px auto minmax(0,1fr) auto;grid-template-areas:"h c d d v" "h c w k a"}
+    .t-desp td:nth-child(1){grid-area:h} .t-desp td:nth-child(2){grid-area:c} .t-desp td:nth-child(3){grid-area:w} .t-desp td:nth-child(4){grid-area:d} .t-desp td:nth-child(5){grid-area:k} .t-desp td:nth-child(6){grid-area:v} .t-desp td:nth-child(7){grid-area:a}
+    .t-ent tbody tr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"d d v" "w k a"}
+    .t-ent td:nth-child(1){grid-area:w} .t-ent td:nth-child(2){grid-area:d} .t-ent td:nth-child(3){grid-area:k} .t-ent td:nth-child(4){grid-area:v} .t-ent td:nth-child(5){grid-area:a}
+    .t-tpld tbody tr{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"h d d v" "h w k a"}
+    .t-tpld td:nth-child(1){grid-area:h} .t-tpld td:nth-child(2){grid-area:w} .t-tpld td:nth-child(3){grid-area:d} .t-tpld td:nth-child(4){grid-area:k} .t-tpld td:nth-child(5){grid-area:v} .t-tpld td:nth-child(6){grid-area:a}
+    .t-comp tbody tr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"d d v" "k k a" "w f s"}
+    .t-comp td:nth-child(1){grid-area:w} .t-comp td:nth-child(2){grid-area:d} .t-comp td:nth-child(3){grid-area:k} .t-comp td:nth-child(4){grid-area:f} .t-comp td:nth-child(5){grid-area:v} .t-comp td:nth-child(6){grid-area:s} .t-comp td:nth-child(7){grid-area:a}
+    .t-parc tbody tr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"d d v" "f p r"}
+    .t-parc td:nth-child(1){grid-area:d} .t-parc td:nth-child(2){grid-area:f} .t-parc td:nth-child(3){grid-area:p} .t-parc td:nth-child(4){grid-area:v} .t-parc td:nth-child(5){grid-area:r}
+    .t-fat tbody tr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"w d v" "w d p"}
+    .t-fat td:nth-child(1){grid-area:w} .t-fat td:nth-child(2){grid-area:d} .t-fat td:nth-child(3){grid-area:p} .t-fat td:nth-child(4){grid-area:v}
+    .t-mov tbody tr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"w t v" "w o a"}
+    .t-mov td:nth-child(1){grid-area:w} .t-mov td:nth-child(2){grid-area:t} .t-mov td:nth-child(3){grid-area:o} .t-mov td:nth-child(4){grid-area:v} .t-mov td:nth-child(5){grid-area:a}
+    .t-em tbody tr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"w d v" "w f a"}
+    .t-em td:nth-child(1){grid-area:w} .t-em td:nth-child(2){grid-area:d} .t-em td:nth-child(3){grid-area:f} .t-em td:nth-child(4){grid-area:v} .t-em td:nth-child(5){grid-area:a}
+    .t-hap tbody tr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"w t v" "w o v"}
+    .t-hap td:nth-child(1){grid-area:w} .t-hap td:nth-child(2){grid-area:t} .t-hap td:nth-child(3){grid-area:o} .t-hap td:nth-child(4){grid-area:v}
+    .t-pag tbody tr{grid-template-columns:22px auto minmax(0,1fr) auto;grid-template-areas:"c w d v"}
+    .t-pag td:nth-child(1){grid-area:c} .t-pag td:nth-child(2){grid-area:w} .t-pag td:nth-child(3){grid-area:d} .t-pag td:nth-child(4){grid-area:v}
+    .t-anu tbody tr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"d d v" "w m a"}
+    .t-anu td:nth-child(1){grid-area:d} .t-anu td:nth-child(2){grid-area:w} .t-anu td:nth-child(3){grid-area:v} .t-anu td:nth-child(4){grid-area:m} .t-anu td:nth-child(5){grid-area:a}
+    .t-flu tbody tr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"w e v" "w e s"}
+    .t-flu td:nth-child(1){grid-area:w} .t-flu td:nth-child(2){grid-area:e} .t-flu td:nth-child(3){grid-area:v} .t-flu td:nth-child(4){grid-area:s}
+    .t-cmp tbody tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k a" "b d"}
+    .t-cmp td:nth-child(1){grid-area:k} .t-cmp td:nth-child(2){grid-area:a} .t-cmp td:nth-child(3){grid-area:b} .t-cmp td:nth-child(4){grid-area:d}
+    .t-hist tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))} .t-hist td:first-child{grid-column:1/-1;font-size:14px}
+    .t-sim tbody tr{grid-template-columns:repeat(3,minmax(0,1fr))} .t-sim td:first-child{grid-column:1/-1;font-weight:700}
+    .t-hist td:not(:first-child),.t-sim td:not(:first-child){text-align:left!important}
+    .t-hist td:not(:first-child)::before,.t-sim td:not(:first-child)::before{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;margin-bottom:1px}
+    .t-hist td:nth-child(2)::before{content:"Entradas"}
+    .t-hist td:nth-child(3)::before{content:"Despesas"}
+    .t-hist td:nth-child(4)::before{content:"Sobra"}
+    .t-hist td:nth-child(5)::before{content:"Aplicado"}
+    .t-hist td:nth-child(6)::before{content:"Reserva"}
+    .t-hist td:nth-child(7)::before{content:"Objetivos"}
+    .t-hist td:nth-child(8)::before{content:"Saldo livre"}
+    .t-hist td:nth-child(9)::before{content:"Total aplicado"}
+    .t-sim td:nth-child(2)::before{content:"Você colocou"}
+    .t-sim td:nth-child(3)::before{content:"Rendimento"}
+    .t-sim td:nth-child(4)::before{content:"Total"}
+  }
 
   /* ===== Modo escuro ===== */
   body.dark{--bg:#0f0d18; --panel:#191626; --panel2:#211d31; --line:#2d2840; --line2:#242036; --text:#ece9f6; --muted:#a19cb8;
@@ -733,7 +801,7 @@ function vResumo() {
     const pc = calc(prev), dT = c.saidas - pc.saidas;
     const vr = (a, b) => b > 0 ? ((a - b) / b * 100).toFixed(0) + '%' : 'novo';
     cmpHTML = `<div class="small" style="margin-bottom:10px">Despesas totais: <b>${fmt(c.saidas)}</b> vs ${fmt(pc.saidas)} → <b class="${dT > 0 ? 'delta-up' : 'delta-down'}">${dT > 0 ? '▲' : '▼'} ${fmt(Math.abs(dT))}</b></div>
-      <table><thead><tr><th>Categoria</th><th class="num">${ymShort(cur)}</th><th class="num">${ymShort(prev)}</th><th class="num">Variação</th></tr></thead><tbody>
+      <table class="tl t-cmp"><thead><tr><th>Categoria</th><th class="num">${ymShort(cur)}</th><th class="num">${ymShort(prev)}</th><th class="num">Variação</th></tr></thead><tbody>
       ${rows.map(r => `<tr><td>${chip(catD(r.k))}</td><td class="num">${fmt(r.a)}</td><td class="num muted">${fmt(r.b)}</td><td class="num ${r.d > 0.004 ? 'delta-up' : r.d < -0.004 ? 'delta-down' : 'muted'}">${Math.abs(r.d) < 0.005 ? '=' : (r.d > 0 ? '▲ ' : '▼ ') + (r.b > 0 ? vr(r.a, r.b) : r.a > 0 ? 'novo' : '-100%')}</td></tr>`).join('')}</tbody></table>`;
   }
   return `
@@ -778,7 +846,7 @@ function vResumo() {
   <div class="grid g2">
     <div class="card"><h3>Despesas por categoria</h3>${donut(items)}</div>
     <div class="card"><h3><span>Contas a pagar <span class="muted small" style="font-weight:400">por prioridade</span></span><span class="muted small">${pend.length} pendente(s) · ${fmt(sum(pend))}</span></h3>
-      ${pend.length ? `<table><tbody>${pend.slice(0, 8).map(d => `<tr><td style="width:30px"><input type="checkbox" data-chk="${d.id}"></td><td class="muted" style="width:50px">${fmtData(d.data)}</td><td><span class="chip" style="color:var(--text);font-size:13.5px">${cico(catD(d.cat))}${esc(d.desc)}</span></td><td class="num">${fmt(d.valor)}</td></tr>`).join('')}</tbody></table>
+      ${pend.length ? `<table class="tl t-pag"><tbody>${pend.slice(0, 8).map(d => `<tr><td style="width:30px"><input type="checkbox" data-chk="${d.id}"></td><td class="muted" style="width:50px">${fmtData(d.data)}</td><td><span class="chip" style="color:var(--text);font-size:13.5px">${cico(catD(d.cat))}${esc(d.desc)}</span></td><td class="num">${fmt(d.valor)}</td></tr>`).join('')}</tbody></table>
       ${pend.length > 8 ? `<div class="small muted" style="margin-top:8px">+ ${pend.length - 8} outras em “Entradas e despesas”.</div>` : ''}<div style="margin-top:14px"><button class="btn sm" data-a="agenda">${ic('bell')}Lembretes na agenda do celular</button></div>` : '<div class="empty"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></svg>Tudo pago por aqui!</div>'}
     </div>
   </div>
@@ -809,7 +877,7 @@ function vLancamentos() {
     <div class="card stat"><div class="lbl">Sobra após despesas</div><div class="val ${cls(c.sobra)}">${fmt(c.sobra)}</div><div class="sub">Vá em “Aplicação e reserva” para aplicar</div></div>
   </div>
   <div class="card" style="margin-bottom:16px"><h3>Entradas / aportes <button class="btn p sm" data-a="addEntrada"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova entrada</button></h3>
-    <table><thead><tr><th style="width:60px">Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
+    <table class="tl t-ent"><thead><tr><th style="width:60px">Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
     ${ent.length ? ent.map(e => `<tr><td class="muted">${fmtData(e.data)}</td><td>${esc(e.desc)}${e.tpl ? '<span class="tag">fixa</span>' : ''}${!e.valor ? '<span class="tag y">sem valor</span>' : ''}</td><td>${chip(catE(e.cat))}</td><td class="num blu">${fmt(e.valor)}</td>
       <td class="acts"><button class="ico" data-a="editEntrada" data-id="${e.id}" title="Editar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="delEntrada" data-id="${e.id}" title="Excluir"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td></tr>`).join('')
       : '<tr><td colspan="5" class="empty">Nenhuma entrada. Lance seus aportes aqui.</td></tr>'}
@@ -819,7 +887,7 @@ function vLancamentos() {
      <span class="row"><select data-filtro>${['<option value="">Todas as categorias</option>', ...catsUsadas.map(k => `<option value="${k}" ${k === filtroCat ? 'selected' : ''}>${esc(catD(k)[0])}</option>`)].join('')}</select>
      <button class="btn sm" data-a="pagarTodas">Marcar todas pagas</button><button class="btn p sm" data-a="addDespesa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova despesa</button></span></h3>
     <div class="small muted" style="margin:-6px 0 10px">Arraste pela alça <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>para mudar a prioridade. A nº 1 é a mais importante. Compras parceladas e no cartão são lançadas em “Cartão e parcelas”.</div>
-    <table><thead><tr><th title="Prioridade">Prior.</th><th style="width:40px">Pago</th><th style="width:60px">Venc.</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
+    <table class="tl t-desp"><thead><tr><th title="Prioridade">Prior.</th><th style="width:40px">Pago</th><th style="width:60px">Venc.</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
     ${desp.length ? desp.map(({ d, p }) => `<tr class="${d.pago ? 'pago' : ''}" draggable="true" data-drag="mes" data-id="${d.id}"><td class="handle" title="Arraste para mudar a prioridade"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg><b>${p}</b></td><td><input type="checkbox" data-chk="${d.id}" ${d.pago ? 'checked' : ''}></td><td class="muted">${fmtData(d.data)}</td>
       <td>${esc(d.desc)}${tagSrc(d)}${!d.valor ? '<span class="tag y">sem valor</span>' : ''}</td><td>${chip(catD(d.cat))}</td><td class="num">${fmt(d.valor)}</td>
       <td class="acts"><button class="ico" data-a="editDespesa" data-id="${d.id}" title="Editar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="delDespesa" data-id="${d.id}" title="Excluir"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td></tr>`).join('')
@@ -876,7 +944,7 @@ function vFluxo() {
         <div class="small muted" style="margin-top:8px">Total: ${fmt(sum(falta))}. Considere resgatar da aplicação, usar a reserva ou renegociar.</div></div>` : ''}
     </div>
     <div class="card"><h3>Movimentos do mês</h3>
-      <table><thead><tr><th>Data</th><th>Evento</th><th class="num">Valor</th><th class="num">Saldo</th></tr></thead><tbody>
+      <table class="tl t-flu"><thead><tr><th>Data</th><th>Evento</th><th class="num">Valor</th><th class="num">Saldo</th></tr></thead><tbody>
       ${ev.length ? ev.map(e => `<tr class="${e.saldo < -0.004 ? 'negrow' : ''}"><td class="muted">${fmtData(e.data)}</td><td>${esc(e.desc)}${e.pago ? ' <span class="tag g">pago</span>' : ''}</td><td class="num ${e.valor > 0 ? 'blu' : ''}">${e.valor > 0 ? '+' : '−'} ${fmt(Math.abs(e.valor))}</td><td class="num ${cls(e.saldo)}">${fmt(e.saldo)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">Nada lançado.</td></tr>'}
       </tbody></table></div>
   </div>`;
@@ -906,16 +974,16 @@ function vCartao() {
   </div>
   <div class="grid g2">
     <div class="card"><h3>Fatura de ${ymLabel(cur)}</h3>
-      <table><thead><tr><th>Compra</th><th>Descrição</th><th>Parcela</th><th class="num">Valor</th></tr></thead><tbody>
+      <table class="tl t-fat"><thead><tr><th>Compra</th><th>Descrição</th><th>Parcela</th><th class="num">Valor</th></tr></thead><tbody>
       ${fat.length ? fat.map(i => `<tr><td class="muted">${fmtData(i.c.data)}</td><td>${esc(i.c.desc)}<div>${chip(catD(i.cat))}</div></td><td class="muted">${i.c.parcelas > 1 ? (i.k + 1) + '/' + i.c.parcelas : 'à vista'}</td><td class="num">${fmt(i.valor)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">Nenhuma compra nesta fatura.</td></tr>'}
       </tbody>${fat.length ? `<tfoot><tr><td colspan="3">Total</td><td class="num vio">${fmt(sum(fat))}</td></tr></tfoot>` : ''}</table></div>
     <div class="card"><h3>Parcelamentos em andamento</h3>
-      <table><thead><tr><th>Descrição</th><th>Forma</th><th>Parcela</th><th class="num">Por mês</th><th class="num">Falta</th></tr></thead><tbody>
+      <table class="tl t-parc"><thead><tr><th>Descrição</th><th>Forma</th><th>Parcela</th><th class="num">Por mês</th><th class="num">Falta</th></tr></thead><tbody>
       ${parceladas.length ? parceladas.map(c => { const st = status(c); return `<tr><td>${esc(c.desc)}</td><td class="muted">${c.forma === 'cartao' ? 'Cartão' : 'Boleto'}</td><td>${st.txt}</td><td class="num">${fmt(c.valorParcela)}</td><td class="num muted">${fmt(st.restante)}</td></tr>`; }).join('') : '<tr><td colspan="5" class="empty">Nenhum parcelamento ativo.</td></tr>'}
       </tbody>${parceladas.length ? `<tfoot><tr><td colspan="3">Total</td><td class="num">${fmt(sum(parceladas, c => c.valorParcela))}</td><td class="num">${fmt(sum(parceladas, c => status(c).restante))}</td></tr></tfoot>` : ''}</table></div>
   </div>
   <div class="card"><h3>Todas as compras <button class="btn p sm" data-a="addCompra"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova compra</button></h3>
-    <table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Forma</th><th class="num">Total</th><th>Situação</th><th></th></tr></thead><tbody>
+    <table class="tl t-comp"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Forma</th><th class="num">Total</th><th>Situação</th><th></th></tr></thead><tbody>
     ${todas.length ? todas.slice(0, 80).map(c => `<tr><td class="muted">${fmtDataLonga(c.data)}</td><td>${esc(c.desc)}</td><td>${chip(catD(c.cat))}</td><td class="muted">${c.forma === 'cartao' ? 'Cartão' : 'Boleto'} · ${c.parcelas > 1 ? c.parcelas + 'x ' + fmt(c.valorParcela) : 'à vista'}</td><td class="num">${fmt(c.total)}</td><td class="muted small">${status(c).txt}</td>
       <td class="acts"><button class="ico" data-a="editCompra" data-id="${c.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="delCompra" data-id="${c.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td></tr>`).join('') : '<tr><td colspan="7" class="empty">Nenhuma compra lançada.</td></tr>'}
     </tbody></table></div>`;
@@ -945,20 +1013,20 @@ function vAplicacao() {
   ${!existe ? '<div class="info">Este mês ainda não tem entradas/despesas. Você pode lançar movimentações mesmo assim, ou iniciar o mês em “Resumo do mês”.</div>' : ''}
   <div class="grid g2">
     <div class="card"><h3>Movimentações de ${ymLabel(cur)}</h3>
-      <table><thead><tr><th style="width:60px">Data</th><th>Tipo</th><th>Onde / obs.</th><th class="num">Valor</th><th></th></tr></thead><tbody>
+      <table class="tl t-mov"><thead><tr><th style="width:60px">Data</th><th>Tipo</th><th>Onde / obs.</th><th class="num">Valor</th><th></th></tr></thead><tbody>
       ${movs.length ? movs.map(x => `<tr><td class="muted">${fmtData(x.data)}</td><td>${MOV[x.tipo][0]}</td><td class="muted">${x.objId ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>' + esc(nomeObj(x.objId)) + ' ' : ''}${esc(x.desc)}</td><td class="num ${MOV[x.tipo][1]}">${MOV[x.tipo][2]} ${fmt(x.valor)}</td>
         <td class="acts"><button class="ico" data-a="editMov" data-id="${x.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="delMov" data-id="${x.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td></tr>`).join('')
         : '<tr><td colspan="5" class="empty">Nenhuma movimentação neste mês.</td></tr>'}
       </tbody></table></div>
     <div class="card"><h3>Despesas emergenciais <button class="btn r sm" data-a="addEmerg"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova</button></h3>
-      <table><thead><tr><th style="width:60px">Data</th><th>Descrição</th><th>Pago com</th><th class="num">Valor</th><th></th></tr></thead><tbody>
+      <table class="tl t-em"><thead><tr><th style="width:60px">Data</th><th>Descrição</th><th>Pago com</th><th class="num">Valor</th><th></th></tr></thead><tbody>
       ${em.length ? em.map(x => `<tr><td class="muted">${fmtData(x.data)}</td><td>${esc(x.desc)}</td><td>${x.fonte === 'reserva' ? '<span class="amb">Reserva</span>' : 'Conta do mês'}</td><td class="num neg">${fmt(x.valor)}</td>
         <td class="acts"><button class="ico" data-a="editEmerg" data-id="${x.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="delEmerg" data-id="${x.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td></tr>`).join('')
         : '<tr><td colspan="5" class="empty">Nenhuma emergência neste mês.</td></tr>'}
       </tbody></table></div>
   </div>
   <div class="card"><h3>Histórico de aplicações e resgates</h3>
-    <table><thead><tr><th>Data</th><th>Tipo</th><th>Onde / obs.</th><th class="num">Valor</th></tr></thead><tbody>
+    <table class="tl t-hap"><thead><tr><th>Data</th><th>Tipo</th><th>Onde / obs.</th><th class="num">Valor</th></tr></thead><tbody>
     ${hist.length ? hist.slice(0, 60).map(x => `<tr class="click" data-a="goMonth" data-id="${x.k}"><td class="muted">${fmtDataLonga(x.data)}</td><td>${MOV[x.tipo][0]}</td><td class="muted">${esc(x.desc)}</td><td class="num ${MOV[x.tipo][1]}">${MOV[x.tipo][2]} ${fmt(x.valor)}</td></tr>`).join('')
       : '<tr><td colspan="4" class="empty">Ainda não há aplicações.</td></tr>'}
     </tbody></table></div>`;
@@ -988,7 +1056,7 @@ function vObjetivos() {
   <div class="grid g2">
     <div class="card"><h3>Gastos anuais <button class="btn p sm" data-a="addAnual"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></h3>
       <div class="small muted" style="margin:-6px 0 12px">IPVA, IPTU, seguro, matrícula, anuidade… Eles entram sozinhos como despesa no mês de vencimento, e o app calcula quanto separar por mês.</div>
-      <table><thead><tr><th>Descrição</th><th>Vence</th><th class="num">Valor</th><th class="num">Por mês</th><th></th></tr></thead><tbody>
+      <table class="tl t-anu"><thead><tr><th>Descrição</th><th>Vence</th><th class="num">Valor</th><th class="num">Por mês</th><th></th></tr></thead><tbody>
       ${state.anuais.length ? [...state.anuais].sort((a, b) => a.mes - b.mes).map(a => `<tr><td>${esc(a.desc)}<div>${chip(catD(a.cat))}</div></td><td class="muted">${MESES[a.mes - 1].slice(0, 3)} · dia ${a.dia}</td><td class="num">${fmt(a.valor)}</td><td class="num muted">${fmt(a.valor / 12)}</td>
         <td class="acts"><button class="ico" data-a="editAnual" data-id="${a.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="delAnual" data-id="${a.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td></tr>`).join('') : '<tr><td colspan="5" class="empty">Nenhum gasto anual cadastrado.</td></tr>'}
       </tbody>${state.anuais.length ? `<tfoot><tr><td colspan="2">Total no ano</td><td class="num">${fmt(tA)}</td><td class="num amb">${fmt(tA / 12)}</td><td></td></tr></tfoot>` : ''}</table>
@@ -1032,7 +1100,7 @@ function simOut() {
   <div class="card" style="margin:16px 0"><h3>Evolução</h3>
     ${n > 0 ? linhas([{ pts: idx.map(i => S[i]), cor: '#22c55e', area: true }, { pts: idx.map(i => I[i]), cor: '#3b82f6', dash: true }], idx.map(i => i % 12 === 0 ? 'ano ' + i / 12 : Math.floor(i / 12) + 'a' + (i % 12) + 'm'), { zero: true }) : ''}
     <div class="row small muted" style="gap:16px;justify-content:center"><span class="chip"><span class="dot" style="background:#22c55e"></span>Com rendimento</span><span class="chip"><span class="dot" style="background:#3b82f6"></span>Só o que você colocou</span></div></div>
-  <div class="card"><table><thead><tr><th>Prazo</th><th class="num">Você colocou</th><th class="num">Rendimento</th><th class="num">Total</th></tr></thead><tbody>
+  <div class="card"><table class="tl t-sim"><thead><tr><th>Prazo</th><th class="num">Você colocou</th><th class="num">Rendimento</th><th class="num">Total</th></tr></thead><tbody>
     ${marcos.map(a => { const i = Math.round(a * 12); return `<tr><td>${a} ano(s)</td><td class="num">${fmt(I[i])}</td><td class="num vio">${fmt(S[i] - I[i])}</td><td class="num pos"><b>${fmt(S[i])}</b></td></tr>`; }).join('')}
   </tbody></table></div>`;
 }
@@ -1060,11 +1128,11 @@ function vModelo() {
     <div class="card stat"><div class="lbl">Sobra prevista por mês</div><div class="val ${cls(S)}">${fmt(S)}</div><div class="sub">${E > 0 ? 'Meta de aplicação: ' + fmt(E * state.settings.metaPct / 100) : ''}</div></div>
   </div>
   <div class="card" style="margin-bottom:16px"><h3>Entradas fixas <button class="btn p sm" data-a="tplAdd" data-t="entradas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></h3>
-    <table><thead><tr><th>Dia</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
+    <table class="tl t-ent"><thead><tr><th>Dia</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
     ${t.entradas.length ? t.entradas.map(x => row(x, 'entradas', catE)).join('') : '<tr><td colspan="5" class="empty">Nenhuma entrada fixa ainda. Clique em <b>Adicionar</b> para cadastrar seu salário ou qualquer outra renda que se repete todo mês.</td></tr>'}</tbody></table></div>
   <div class="card"><h3>Despesas fixas <span class="row"><button class="btn sm" data-a="tplAplicar">Adicionar itens que faltam em ${ymShort(cur)}</button><button class="btn p sm" data-a="tplAdd" data-t="despesas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></span></h3>
     <div class="small muted" style="margin:-6px 0 10px">Arraste pela alça <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>para definir a prioridade. Os meses novos já começam nesta ordem.</div>
-    <table><thead><tr><th title="Prioridade">Prior.</th><th>Venc.</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
+    <table class="tl t-tpld"><thead><tr><th title="Prioridade">Prior.</th><th>Venc.</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
     ${t.despesas.length ? t.despesas.map((x, i) => row(x, 'despesas', catD, i + 1)).join('') : '<tr><td colspan="6" class="empty">Nenhuma despesa fixa.</td></tr>'}</tbody></table></div>`;
 }
 
@@ -1076,7 +1144,7 @@ function vHistorico() {
   return `
   <div class="card" style="margin-bottom:16px"><h3>Evolução do total aplicado</h3>${graf}</div>
   <div class="card"><h3>Mês a mês <span class="muted small">clique em um mês para abrir</span></h3>
-    <table><thead><tr><th>Mês</th><th class="num">Entradas</th><th class="num">Despesas</th><th class="num">Sobra</th><th class="num">Aplicado</th><th class="num">Reserva</th><th class="num">Objetivos</th><th class="num">Saldo livre</th><th class="num">Total aplicado</th></tr></thead><tbody>
+    <table class="tl t-hist"><thead><tr><th>Mês</th><th class="num">Entradas</th><th class="num">Despesas</th><th class="num">Sobra</th><th class="num">Aplicado</th><th class="num">Reserva</th><th class="num">Objetivos</th><th class="num">Saldo livre</th><th class="num">Total aplicado</th></tr></thead><tbody>
     ${ks.length ? [...ks].reverse().map(k => { const c = calc(k), a = acumulado(k); return `<tr class="click" data-a="goMonth" data-id="${k}"><td><b>${ymLabel(k)}</b></td><td class="num blu">${fmt(c.E)}</td><td class="num neg">${fmt(c.saidas)}</td><td class="num ${cls(c.sobra)}">${fmt(c.sobra)}</td><td class="num pos">${fmt(c.aplicLiq)}</td><td class="num amb">${fmt(c.resLiq)}</td><td class="num vio">${fmt(c.objLiq)}</td><td class="num ${cls(c.livre)}">${fmt(c.livre)}</td><td class="num"><b>${fmt(a.ap)}</b></td></tr>`; }).join('')
       : '<tr><td colspan="9" class="empty">Nenhum mês lançado ainda.</td></tr>'}
     </tbody></table></div>`;
