@@ -44,8 +44,12 @@
   .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1220px}
   .top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
   .tleft{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .monthbar{display:flex;align-items:center;gap:6px}
-  .monthbar h2{margin:0;font-size:15px;font-weight:600;min-width:170px;text-align:center}
+  .monthbar{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.12);border-radius:99px;padding:3px}
+  .monthbar h2{margin:0;font-size:14px;font-weight:600;min-width:150px;text-align:center}
+  .head .monthbar .btn{background:transparent;border:none;padding:6px;border-radius:99px;color:#e9ddff}
+  .head .monthbar .btn:hover{background:rgba(255,255,255,.18);color:#fff}
+  .monthbar .btn .i{width:17px;height:17px}
+  .head .monthbar .hoje{font-size:12px;padding:5px 10px;background:rgba(255,255,255,.18);color:#fff}
   .head .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.24);color:#fff}
   .head .btn:hover{background:rgba(255,255,255,.26)}
   .hx{margin-top:22px;max-width:1220px}
@@ -383,8 +387,10 @@
     .brandm .wm{font-size:19px;color:#fff}
     .brandm .by{margin:0 0 0 1px;font-size:11px;color:#e4d8ff} .brandm .by b{color:#fff}
     .top h1{font-size:18px}
-    .monthbar{width:100%;justify-content:space-between}
-    .monthbar h2{min-width:0;flex:1}
+    .top{gap:10px}
+    .monthbar h2{min-width:52px;font-size:13px}
+    .head .monthbar .btn{padding:5px}
+    .monthbar .btn .i{width:16px;height:16px}
     .hx .hb{font-size:32px}
     .content{padding:0 12px 104px;margin-top:-46px}
     .g4{gap:10px}
@@ -418,7 +424,7 @@
         <button class="btn" data-a="prevMonth" title="Mês anterior" aria-label="Mês anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
         <h2 id="mes"></h2>
         <button class="btn" data-a="nextMonth" title="Próximo mês" aria-label="Próximo mês"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
-        <button class="btn sm" data-a="hoje">Mês atual</button>
+        <button class="btn sm hoje" data-a="hoje" id="btnHoje">Mês atual</button>
       </div>
     </div>
     <div id="headExtra"></div>
@@ -1223,11 +1229,13 @@ function render() {
   $('#btnOlho').innerHTML = ic(OCULTO ? 'eye-off' : 'eye');
   $('#mes').textContent = mob ? ymShort(cur) : ymLabel(cur);
   $('#monthbar').style.display = ['simulador', 'historico', 'config'].includes(view) ? 'none' : 'flex';
+  $('#btnHoje').style.display = cur === todayYM() ? 'none' : '';
+  $('#btnHoje').textContent = mob ? 'Hoje' : 'Mês atual';
   $('#alertas').innerHTML = view === 'config' ? '' : alertas().map(([t, txt, btn]) => `<div class="alert ${t}"><div class="txt">${txt}</div>${btn || ''}</div>`).join('');
   const hx = $('#headExtra');
   if (view === 'resumo' && state.months[cur]) {
     const c = calc(cur), neg = c.livre < -0.004;
-    hx.innerHTML = `<div class="hx ${neg ? 'hneg' : ''}">${state.settings.nome ? `<div class="hg">Olá, ${esc(state.settings.nome)}</div>` : ''}<div class="hl">${neg ? 'Saldo negativo no mês' : 'Disponível para aplicar'}</div><div class="hb">${fmt(c.livre)}</div><div class="hs">Sobra do mês ${fmt(c.sobra)} · Aplicado ${fmt(c.aplicLiq)}</div>${(() => {
+    hx.innerHTML = `<div class="hx ${neg ? 'hneg' : ''}">${state.settings.nome ? `<div class="hg">Olá, ${esc(state.settings.nome)}</div>` : ''}<div class="hl">${neg ? 'Saldo negativo no mês' : 'Valor disponível'}</div><div class="hb">${fmt(c.livre)}</div><div class="hs">Sobra do mês ${fmt(c.sobra)} · Aplicado ${fmt(c.aplicLiq)}</div>${(() => {
       const g = gastoDia(); if (!g || neg) return '';
       if (g.porDia < 0.005) return `<div class="hp">${ic('alert')}<span>Para bater sua meta de aplicação, evite gastos extras este mês.</span></div>`;
       return `<div class="hp">${ic('wallet')}<span>Você pode gastar <b>${fmt(g.porDia)}/dia</b> até o fim do mês${g.falta > 0.004 ? ' sem atrapalhar sua meta de aplicação' : ''} · ${g.dias} dia${g.dias > 1 ? 's' : ''}</span></div>`;
