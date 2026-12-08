@@ -3918,7 +3918,7 @@ function formCat(id, origem) {
     if (catOrigem === 'rapido') { qk.cat = k; abrirRapido(); toast('Categoria criada! Agora toque nela para lançar.'); }
     else { closeModal(); render(); toast('Categoria ' + nome + ' salva.'); }
   };
-  $('#modal').classList.remove('hidden'); setTimeout(() => $('#catNome').focus(), 30);
+  $('#modal').classList.remove('hidden'); setTimeout(() => { const n = $('#catNome'); if (n) n.focus(); }, 30);
 }
 function catsHTML() {
   const L = catsAtivas();
