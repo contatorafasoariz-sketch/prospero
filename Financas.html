@@ -293,7 +293,16 @@
   .cq.off .md .tn{color:color-mix(in srgb,var(--t) 70%,var(--muted))}
   .cqprox .md .tn{display:none}
   .cq.off{color:var(--muted);font-weight:600} .cq.off .md{background:var(--panel2);color:var(--muted);border-style:dashed;border-color:color-mix(in srgb,var(--t) 45%,var(--line))}
-  .cq .nv{position:absolute;top:-4px;left:calc(50% + 12px);background:#7c3aed;color:#fff;font-size:9px;padding:1px 5px;border-radius:99px;font-weight:800}
+  .cq .nv{position:absolute;top:-6px;left:calc(50% + 14px);background:#7c3aed;color:#fff;font-size:9px;padding:1px 5px;border-radius:99px;font-weight:800}
+  .tf{position:relative;display:inline-block;flex:none;line-height:0}
+  .tf svg{display:block} .tfi{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex} .tfi .i{width:var(--is);height:var(--is);stroke-width:2.1}
+  .cq-dots{display:flex;gap:3px;justify-content:center;margin-top:1px} .cq-dots i{width:6px;height:6px;border-radius:50%;border:1px solid #b4b2a9;box-sizing:border-box} .cq-dots i.ok{border:none}
+  .cq small.ok{color:#16a34a;font-weight:700}
+  .cq .cqt{margin-top:2px}
+  .cqst{display:flex;align-items:flex-start;gap:7px;margin-top:6px;color:var(--muted)} .cqst .i{width:16px;height:16px;flex:none;margin-top:1px} .cqst span{flex:1} .cqst em{font-style:normal;font-weight:800;font-size:11px;text-transform:uppercase}
+  .cqst.ok{color:var(--text)} .cqst.ok .i{color:#16a34a}
+  .cmed2{margin:8px auto 6px;display:flex;justify-content:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+  .cqprox .tf{opacity:.85}
   .cqcat{border:1px solid var(--line);border-radius:14px;margin-top:8px;padding:0 12px}
   .cqcat summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;font-size:14px}
   .cqcat summary::-webkit-details-marker{display:none}
@@ -1926,7 +1935,7 @@ function tutorialInstalar(aba) {
 }
 
 /* ================= Conquistas, nota, primeiros passos, futuro, retrato para compartilhar ================= */
-const TIER = { 1: ['Bronze', '#c2410c', 10], 2: ['Prata', '#64748b', 25], 3: ['Ouro', '#d97706', 50], 4: ['Diamante', '#0891b2', 100] };
+const TIER = { 1: ['Bronze', '#993C1D', 10], 2: ['Prata', '#5F5E5A', 25], 3: ['Ouro', '#BA7517', 50], 4: ['Diamante', '#185FA5', 100] };
 const CQ_CATS = [['inicio', 'Começando', 'star'], ['guardar', 'Guardar', 'coins'], ['reserva', 'Reserva de emergência', 'shield'], ['sonhos', 'Sonhos', 'target'], ['verde', 'Dias no verde', 'flame'],
   ['contas', 'Contas em dia', 'receipt'], ['dividas', 'Dívidas', 'banknote'], ['const', 'Constância', 'trending-up'], ['nota', 'Nota de prosperidade', 'activity'], ['comun', 'Comunidade e uso', 'send']];
 // [id, categoria, nome, como ganhar, ícone, nível (1 bronze, 2 prata, 3 ouro, 4 diamante), regra]
@@ -2199,6 +2208,7 @@ function estadoConq() {
     if (Array.isArray(v)) { const [t, n] = v, ok = t >= n - 1e-9; out[c[0]] = { ok, p: ok ? 1 : Math.max(0, Math.min(0.99, (+t || 0) / n)) }; }
     else out[c[0]] = { ok: !!v, p: v ? 1 : null };
   });
+  estadoConq.X = X;
   return out;
 }
 let celPend = null;
@@ -2224,9 +2234,68 @@ function checarConquistas() {
   const L = nivelAtual(), nivel = L.i > antes ? L.n : null;
   if (livre) celebrar(novas, nivel); else celPend = { ids: (celPend ? celPend.ids : []).concat(novas), nivel: nivel || (celPend && celPend.nivel) };
 }
-function medalha(c, g, big) {
-  const t = TIER[c[5]];
-  return `<span class="md ${big ? 'big' : ''}" style="--t:${t[1]}">${ic(g ? c[4] : 'lock')}<em class="tn">${t[0]}</em></span>`;
+// Troféu desenhado: [taça, alças/base, fundo do ícone, cor do ícone]
+const TROF_COR = { 1: ['#F0997B', '#993C1D', '#FAECE7', '#993C1D'], 2: ['#D3D1C7', '#5F5E5A', '#F1EFE8', '#5F5E5A'], 3: ['#FAC775', '#BA7517', '#FAEEDA', '#854F0B'], 4: ['#85B7EB', '#185FA5', '#E6F1FB', '#185FA5'] };
+function trofeu(c, g, px, semTxt, icn) {
+  const t = c[5], k = TROF_COR[t], h = Math.round(px * 72 / 64), nome = TIER[t][0].toUpperCase();
+  const txt = cor => semTxt ? '' : `<text x="32" y="58" text-anchor="middle" style="fill:${cor};font-size:${t === 4 ? 6.6 : 7.4}px;font-weight:800;letter-spacing:.2px">${nome}</text>`;
+  const svg = g
+    ? `<path d="M15 11H8a8 8 0 0 0 9 15" fill="none" stroke="${k[1]}" stroke-width="4"/><path d="M49 11h7a8 8 0 0 1-9 15" fill="none" stroke="${k[1]}" stroke-width="4"/><path d="M14 7h36v15a18 18 0 0 1-36 0z" fill="${k[0]}"/><rect x="28" y="39" width="8" height="10" fill="${k[1]}"/><rect x="17" y="49" width="30" height="12" rx="3" fill="${k[1]}"/>${txt(k[2])}<circle cx="32" cy="22" r="11.5" fill="${k[2]}"/>`
+    : `<path d="M15 11H8a8 8 0 0 0 9 15" fill="none" stroke="#B4B2A9" stroke-width="3" stroke-dasharray="3 2"/><path d="M49 11h7a8 8 0 0 1-9 15" fill="none" stroke="#B4B2A9" stroke-width="3" stroke-dasharray="3 2"/><path d="M14 7h36v15a18 18 0 0 1-36 0z" fill="none" stroke="#B4B2A9" stroke-width="2" stroke-dasharray="4 3"/><rect x="28" y="39" width="8" height="10" fill="#D3D1C7"/><rect x="17" y="49" width="30" height="12" rx="3" fill="#E4E2DA"/>${txt('#6b6880')}`;
+  return `<span class="tf" style="width:${px}px;height:${h}px"><svg width="${px}" height="${h}" viewBox="0 0 64 72" aria-hidden="true">${svg}</svg><span class="tfi" style="top:${Math.round(22 / 72 * h)}px;--is:${Math.round(px * 0.27)}px;color:${g ? k[3] : '#9a988f'}">${ic(g ? (icn || c[4]) : 'lock')}</span></span>`;
+}
+// Conquistas do mesmo objetivo viram um troféu que evolui (bronze → diamante)
+// [ids em ordem, nome, unidade do "faltam"]
+const GRUPOS = [
+  [['fixas3', 'fixas8'], 'Despesas fixas', ['despesa', 'despesas']],
+  [['g100', 'g500', 'g1000', 'g5000'], 'Dinheiro guardado', 'R$'],
+  [['dep10', 'dep50'], 'Depósitos', ['depósito', 'depósitos']],
+  [['tx10', 'tx20'], 'Parte do que ganha', '%'],
+  [['resMeio', 'reserva1', 'res3', 'reserva6', 'res12'], 'Tamanho da reserva', 'reserva'],
+  [['s25', 's50', 's90'], 'Caminho do sonho', '%'],
+  [['sonhoReal', 's3real'], 'Sonhos realizados', ['sonho', 'sonhos']],
+  [['v1', 'v3', 'verde7', 'v15', 'verde30', 'v60', 'v100'], 'Dias no verde', ['dia', 'dias']],
+  [['contas', 'pago2', 'pago6', 'pago12'], 'Contas em dia', ['mês', 'meses']],
+  [['div25', 'div50', 'div90', 'divZero'], 'Pagando as dívidas', '%'],
+  [['divida', 'div2'], 'Dívidas quitadas', ['dívida', 'dívidas']],
+  [['seq3', 'seq6', 'seq12'], 'Guardando todo mês', ['mês', 'meses']],
+  [['sobra3', 'sobra6'], 'Meses no azul', ['mês', 'meses']],
+  [['mes1', 'ano1'], 'Tempo de Próspero', ['dia', 'dias']],
+  [['n40', 'n60', 'n80', 'n95', 'n100'], 'Nota de prosperidade', ['ponto', 'pontos']],
+  [['convite', 'conv5'], 'Convites', ['convite', 'convites']],
+  [['col10', 'col25', 'col50', 'col99'], 'Colecionador', ['conquista', 'conquistas']]
+];
+const GRUPO_DE = {}; GRUPOS.forEach((g, i) => g[0].forEach(id => { GRUPO_DE[id] = i; }));
+function itensCat(cat) {
+  const vistos = new Set(), out = [];
+  CONQ.filter(c => c[1] === cat).forEach(c => {
+    const gi = GRUPO_DE[c[0]];
+    if (gi == null) out.push({ ids: [c[0]], gi: null });
+    else if (!vistos.has(gi)) { vistos.add(gi); out.push({ ids: GRUPOS[gi][0], gi }); }
+  });
+  return out;
+}
+function faltaTxt(gi, c) {
+  let v; try { v = c[6](estadoConq.X); } catch (e) { v = null; }
+  if (!Array.isArray(v) || gi == null) return '';
+  const r = Math.max(0, v[1] - v[0]), u = GRUPOS[gi][2];
+  let f;
+  if (u === 'R$') f = fmt(Math.ceil(r)).replace(',00', '');
+  else if (u === '%') f = Math.max(1, Math.ceil(r * 100 - 1e-9)) + '%';
+  else if (u === 'reserva') f = r < 1 ? Math.max(1, Math.ceil(r * 30)) + ' dias de gastos' : String(Math.ceil(r * 2) / 2).replace('.', ',') + ' meses de gastos';
+  else { const n = Math.max(1, Math.ceil(r - 1e-9)); f = n + ' ' + (n === 1 ? u[0] : u[1]); }
+  return `Faltam ${f} p/ ${TIER[c[5]][0].toLowerCase()}`;
+}
+function cqItemHTML(it, e) {
+  const cs = it.ids.map(id => CONQ_ID[id]);
+  let top = null; cs.forEach(c => { if (state.conq[c[0]]) top = c; });
+  const prox = cs.find(c => !state.conq[c[0]]), mostra = top || prox, nova = cs.some(c => state.conq[c[0]] && !state.conq[c[0]].v);
+  const nome = it.gi != null ? GRUPOS[it.gi][1] : cs[0][2];
+  const dots = cs.length > 1 ? `<span class="cq-dots">${cs.map(c => state.conq[c[0]] ? `<i class="ok" style="background:${TIER[c[5]][1]}"></i>` : '<i></i>').join('')}</span>` : '';
+  let sub;
+  if (!prox) sub = cs.length > 1 ? '<small class="ok">Completo!</small>' : '';
+  else { const ft = faltaTxt(it.gi, prox), p = e[prox[0]].p; sub = ft ? `<small>${ft}</small>` : (!top && p != null && p > 0 ? `<small>${Math.round(p * 100)}%</small>` : ''); }
+  return `<button type="button" class="cq ${top ? '' : 'off'}" data-a="cqInfo" data-id="${cs[0][0]}" data-g="${it.gi == null ? '' : it.gi}">${trofeu(mostra, !!top, 62, false, cs[0][4])}${nova ? '<span class="nv">nova</span>' : ''}<span class="cqt">${nome}</span>${dots}${sub}</button>`;
 }
 function celebrar(ids, nivel) {
   const c = CONQ_ID[ids[0]], cores = ['#7c3aed', '#f59e0b', '#16a34a', '#db2777', '#2563eb', '#fcd34d'];
@@ -2235,7 +2304,7 @@ function celebrar(ids, nivel) {
   f.innerHTML = `<div class="cel"><div class="conf">${conf}</div>
     <div class="small" style="font-weight:800;color:#b45309;letter-spacing:.04em">${nivel ? 'VOCÊ SUBIU DE NÍVEL!' : 'NOVA CONQUISTA'}</div>
     ${nivel ? `<div class="cniv">${nivSvg(nivel, 110)}</div><h3>Nível ${NIVEIS.indexOf(nivel) + 1} · ${nivel[0]}</h3><p>Suas conquistas fizeram você crescer. Continue assim!</p><p class="small">E ganhou: <b>${c[2]}</b>${ids.length > 1 ? ` e mais ${ids.length - 1}` : ''}</p>`
-      : `<div class="cmed" style="--t:${t[1]}">${ic(c[4])}<em class="tn">${t[0]}</em></div><h3>${c[2]}</h3><p>${c[3]}</p><p class="small"><b style="color:${t[1]}">${t[0]}</b> · +${t[2]} pontos</p>
+      : `<div class="cmed2">${trofeu(c, true, 104, false, GRUPO_DE[c[0]] != null ? CONQ_ID[GRUPOS[GRUPO_DE[c[0]]][0][0]][4] : c[4])}</div><h3>${c[2]}</h3><p>${c[3]}</p><p class="small"><b style="color:${t[1]}">${t[0]}</b> · +${t[2]} pontos</p>
     ${ids.length > 1 ? `<p class="small">E mais ${ids.length - 1} conquista${ids.length > 2 ? 's' : ''} nova${ids.length > 2 ? 's' : ''}!</p>` : ''}`}</div>
     <div class="foot" style="margin-top:16px"><button type="button" class="btn" data-a="fecharModal">Continuar</button><button type="button" class="btn p" data-a="conquistas">${ic('trophy')}Ver conquistas</button></div>`;
   f.onsubmit = e => e.preventDefault(); $('#modal').classList.remove('hidden');
@@ -2251,14 +2320,13 @@ function abrirConquistas() {
       <small>${L.prox ? `Faltam <b>${falta} pontos</b> para o nível ${L.i + 2} · ${L.prox[0]}` : 'Você chegou ao nível máximo!'}</small></div></div>
     <div class="nivtrilha">${NIVEIS.map((n, i) => `<button type="button" data-a="nivInfo" data-id="${i}" class="${i < L.i ? 'ja' : i === L.i ? 'on' : ''}" aria-label="Nível ${i + 1}: ${n[0]}">${nivSvg(n, 28)}</button>`).join('')}</div>
     <div class="nivinfo" id="nivInfo">${nivInfoTxt(L.i)}</div>
-    ${prox.length ? `<div class="cqsub">Mais perto de ganhar</div>${prox.map(c => `<div class="cqprox">${medalha(c, true)}<div><b>${c[2]}</b><span>${c[3]}</span><div class="pb"><div style="width:${Math.round(e[c[0]].p * 100)}%"></div></div></div><em>${Math.round(e[c[0]].p * 100)}%</em></div>`).join('')}` : ''}
+    ${prox.length ? `<div class="cqsub">Mais perto de ganhar</div>${prox.map(c => `<div class="cqprox">${trofeu(c, true, 40, true, GRUPO_DE[c[0]] != null ? CONQ_ID[GRUPOS[GRUPO_DE[c[0]]][0][0]][4] : c[4])}<div><b>${c[2]}</b><span>${c[3]}</span><div class="pb"><div style="width:${Math.round(e[c[0]].p * 100)}%"></div></div></div><em>${Math.round(e[c[0]].p * 100)}%</em></div>`).join('')}` : ''}
     <div class="cqsub">Todas as conquistas <span class="muted">· toque para abrir</span></div>
     ${CQ_CATS.map(([cat, nome, icn]) => { const l = CONQ.filter(c => c[1] === cat), n = l.filter(c => state.conq[c[0]]).length, nova = l.some(c => state.conq[c[0]] && !state.conq[c[0]].v);
       return `<details class="cqcat" ${nova ? 'open' : ''}><summary>${ic(icn)}<b>${nome}</b><span class="cqn ${n === l.length ? 'ok' : ''}">${n} de ${l.length}</span>${ic('chevron-down', 'chv')}</summary>
-        <div class="cq-grid">${l.map(c => { const g = state.conq[c[0]], p = e[c[0]].p;
-          return `<button type="button" class="cq ${g ? '' : 'off'}" data-a="cqInfo" data-id="${c[0]}">${medalha(c, g)}${g && !g.v ? '<span class="nv">nova</span>' : ''}<span class="cqt">${c[2]}</span>${!g && p != null && p > 0 ? `<small>${Math.round(p * 100)}%</small>` : ''}</button>`; }).join('')}</div>
-        <div class="cq-info" id="cqi-${cat}">Toque numa medalha para ver como ganhar.</div></details>`; }).join('')}
-    <div class="small muted" style="margin-top:12px;line-height:1.5">Cada conquista dá pontos: <b style="color:${TIER[1][1]}">bronze 10</b>, <b style="color:${TIER[2][1]}">prata 25</b>, <b style="color:${TIER[3][1]}">ouro 50</b> e <b style="color:${TIER[4][1]}">diamante 100</b>. Com os pontos você sobe de nível.</div>
+        <div class="cq-grid">${itensCat(cat).map(it => cqItemHTML(it, e)).join('')}</div>
+        <div class="cq-info" id="cqi-${cat}">Toque num troféu para ver como ganhar.</div></details>`; }).join('')}
+    <div class="small muted" style="margin-top:12px;line-height:1.5">Cada troféu evolui e cada degrau dá pontos: <b style="color:${TIER[1][1]}">bronze 10</b>, <b style="color:${TIER[2][1]}">prata 25</b>, <b style="color:${TIER[3][1]}">ouro 50</b> e <b style="color:${TIER[4][1]}">diamante 100</b>. Com os pontos você sobe de nível.</div>
     <div class="foot" style="margin-top:14px"><button type="button" class="btn" data-a="retratoShare" data-id="${todayYM()}">${ic('share')}Compartilhar</button><button type="button" class="btn p" data-a="fecharModal">Fechar</button></div>`;
   f.onsubmit = e => e.preventDefault(); $('#modal').classList.remove('hidden');
   Object.values(state.conq).forEach(x => { x.v = 1; }); save(); atualizarTrofeu();
@@ -2410,7 +2478,13 @@ function abrirDicas() {
 const ACT = {
   conquistas: () => abrirConquistas(),
   nivInfo: id => { const el = $('#nivInfo'); if (el) el.innerHTML = nivInfoTxt(+id); document.querySelectorAll('.nivtrilha button').forEach(b => b.classList.toggle('sel', b.dataset.id === String(id))); },
-  cqInfo: id => { const c = CONQ_ID[id], g = state.conq[id], el = $('#cqi-' + c[1]), t = TIER[c[5]]; if (el) el.innerHTML = `<b>${c[2]}</b> <span style="color:${t[1]};font-weight:700">· ${t[0]} · ${t[2]} pontos</span><br>${c[3]}${g ? ` <span class="muted">Ganhou em ${fmtData(g.d)}.</span>` : ''}`; },
+  cqInfo: (id, el) => {
+    const c = CONQ_ID[id], box = $('#cqi-' + c[1]); if (!box) return;
+    const gi = el && el.dataset.g !== '' && el.dataset.g != null ? +el.dataset.g : null;
+    const linha = x => { const ok = state.conq[x[0]], t = TIER[x[5]]; return `<div class="cqst ${ok ? 'ok' : ''}">${ic(ok ? 'check-circle' : 'circle')}<span>${x[3]}</span><em style="color:${t[1]}">${t[0]}</em></div>`; };
+    box.innerHTML = gi == null ? `<b>${c[2]}</b>${linha(c)}${state.conq[id] ? `<div class="muted small">Ganhou em ${fmtData(state.conq[id].d)}.</div>` : ''}`
+      : `<b>${GRUPOS[gi][1]}</b>${GRUPOS[gi][0].map(x => linha(CONQ_ID[x])).join('')}`;
+  },
   passosOcultar: () => { state.settings.passosOcultos = 1; save(); render(); toast('Primeiros passos escondidos.'); },
   passoCofre: () => { dicaAba = 'guardar'; abrirDicas(); },
   cofreOk: () => { state.settings.cofrinhoOk = 1; save(); closeModal(); render(); toast('Boa! Agora guarde no cofrinho sempre que guardar aqui.'); },
@@ -2916,7 +2990,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v47';
+const APP_VER = 'prospero-v48';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
