@@ -285,16 +285,41 @@
   /* conquistas */
   .cq-bar{height:8px;border-radius:9px;background:var(--panel2);margin:8px 0 16px;overflow:hidden} .cq-bar div{height:100%;background:#f59e0b;border-radius:9px}
   .cq-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
-  .cq{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;font-size:12px;font-weight:700;line-height:1.25}
-  .cq .md{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fef3c7;color:#b45309;border:2px solid #fcd34d;position:relative}
-  .cq .md .i{width:24px;height:24px}
-  .cq.off{color:var(--muted);font-weight:600} .cq.off .md{background:var(--panel2);color:var(--muted);border-color:var(--line)}
-  .cq .nv{position:absolute;top:-4px;right:-6px;background:#7c3aed;color:#fff;font-size:9px;padding:1px 5px;border-radius:99px;font-weight:800}
+  .cq{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;font-size:12px;font-weight:700;line-height:1.25;position:relative}
+  .md{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;border:2.5px solid var(--t);background:color-mix(in srgb,var(--t) 13%,var(--panel));color:var(--t)}
+  .md .i{width:24px;height:24px}
+  .cq.off{color:var(--muted);font-weight:600} .cq.off .md{background:var(--panel2);color:var(--muted);border-style:dashed;border-color:color-mix(in srgb,var(--t) 45%,var(--line))}
+  .cq .nv{position:absolute;top:-4px;left:calc(50% + 12px);background:#7c3aed;color:#fff;font-size:9px;padding:1px 5px;border-radius:99px;font-weight:800}
+  .cqcat{border:1px solid var(--line);border-radius:14px;margin-top:8px;padding:0 12px}
+  .cqcat summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;font-size:14px}
+  .cqcat summary::-webkit-details-marker{display:none}
+  .cqcat summary>.i{width:18px;height:18px;color:#7c3aed}
+  .cqcat summary b{flex:1}
+  .cqcat .cqn{font-size:12px;color:var(--muted);font-weight:700} .cqcat .cqn.ok{color:#16a34a}
+  .cqcat summary .chv{color:var(--muted);transition:transform .2s} .cqcat[open] summary .chv{transform:rotate(180deg)}
+  .cqcat .cq-grid{padding:4px 0 4px} .cqcat .cq-info{margin:12px 0}
+  .nivcard{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#f5f3ff,#fef3c7);border-radius:16px;padding:14px;margin:8px 0}
+  body.dark .nivcard{background:linear-gradient(135deg,#241f3a,#3a2a0a)}
+  .nivcard>.ne{font-size:46px;line-height:1}
+  .nivcard .nt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .nivcard .nt b{font-size:18px} .nivcard .nt span{font-size:12px;color:var(--muted)} .nivcard small{font-size:12.5px}
+  .nivcard .cq-bar{margin:6px 0 3px;background:rgba(255,255,255,.7)} .nivcard .cq-bar div{background:#7c3aed}
+  .nivtrilha{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);margin:2px 0 4px}
+  .nivtrilha span{white-space:nowrap;opacity:.5} .nivtrilha span.on{opacity:1;font-weight:700;color:var(--text)}
+  .nivtrilha i{flex:1;height:2px;background:var(--line);min-width:4px}
+  .cqsub{font-size:13px;font-weight:800;margin:16px 0 4px}
+  .cqprox{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line2)}
+  .cqprox .md{width:42px;height:42px;opacity:.75} .cqprox .md .i{width:20px;height:20px}
+  .cqprox>div{flex:1;min-width:0} .cqprox b{font-size:13px;display:block} .cqprox span{font-size:12px;color:var(--muted);display:block;line-height:1.35}
+  .cqprox .pb{height:6px;border-radius:9px;background:var(--panel2);margin-top:5px;overflow:hidden} .cqprox .pb div{height:100%;background:#7c3aed;border-radius:9px}
+  .cqprox em{font-style:normal;font-weight:800;font-size:13px;color:#7c3aed}
+  .cel .cniv{font-size:76px;line-height:1;margin:12px 0 8px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+  .nivel{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);color:#fff;padding:3px 10px 3px 7px;border-radius:99px;white-space:nowrap}
+  .nivel .ne{font-size:14px;line-height:1}
   .cq small{font-weight:600;color:var(--muted);font-size:11px}
   .cq-info{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:14px;line-height:1.5;min-height:20px}
-  body.dark .cq .md{background:#3a2a0a;border-color:#92400e;color:#fcd34d}
   .cel{text-align:center;position:relative;padding-top:8px;overflow:hidden}
-  .cel .cmed{width:92px;height:92px;margin:6px auto 10px;border-radius:50%;background:#fef3c7;border:3px solid #fcd34d;color:#b45309;display:flex;align-items:center;justify-content:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+  .cel .cmed{--t:#d97706;width:92px;height:92px;margin:6px auto 10px;border-radius:50%;background:color-mix(in srgb,var(--t) 13%,var(--panel));border:3px solid var(--t);color:var(--t);display:flex;align-items:center;justify-content:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
   .cel .cmed .i{width:42px;height:42px}
   .cel h3{justify-content:center;margin:2px 0 4px;font-size:20px}
   .cel p{margin:0 0 6px;color:var(--muted);font-size:14px}
@@ -352,6 +377,21 @@
   .qval{display:flex;align-items:center;gap:8px;border:1.5px solid var(--brand2);border-radius:14px;padding:6px 14px;margin-bottom:14px}
   .qval span{font-size:20px;font-weight:700;color:var(--muted)}
   .qval input{border:none;box-shadow:none!important;font-size:30px;font-weight:800;padding:6px 0;width:100%;background:transparent;font-variant-numeric:tabular-nums}
+  #tour{position:fixed;inset:0;z-index:400}
+  .tspot{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(20,12,48,.66);border:2px solid #fff;pointer-events:none}
+  .tbal{position:fixed;left:16px;right:16px;max-width:380px;margin:0 auto;background:var(--panel);color:var(--text);border-radius:18px;padding:16px 16px 14px;box-shadow:0 18px 40px rgba(0,0,0,.3);animation:pop .35s ease}
+  .tbal h4{margin:6px 0 6px;font-size:17px} .tbal p{margin:0 0 14px;line-height:1.55;font-size:14px;color:var(--muted)}
+  .tpas{display:flex;align-items:center;gap:5px} .tpas i{width:7px;height:7px;border-radius:50%;background:var(--line)} .tpas i.on{background:#7c3aed;width:18px;border-radius:9px}
+  .tpas span{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+  .tbt{display:flex;justify-content:space-between;gap:10px} .tbt .btn{justify-content:center;min-width:96px}
+  .qpasso{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;margin:2px 0 8px}
+  .qpasso span{width:20px;height:20px;border-radius:50%;background:#7c3aed;color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .qhoras{display:flex;align-items:center;gap:7px;font-size:13px;color:#6d28d9;background:#f5f3ff;border-radius:10px;padding:8px 11px;margin:-6px 0 14px}
+  .qhoras:empty{display:none} .qhoras .i{width:16px;height:16px}
+  body.dark .qhoras{background:#241f3a;color:#c4b5fd}
+  .qmais{margin:4px 0 6px} .qmais summary{list-style:none;cursor:pointer;font-size:13px;color:var(--muted);font-weight:600;display:inline-flex;align-items:center;gap:4px;padding:4px 0}
+  .qmais summary::-webkit-details-marker{display:none} .qmais summary .i{width:15px;height:15px} .qmais[open] summary .i{transform:rotate(180deg)}
+  .qmais label{margin-top:8px}
   .qcats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
   .qcats button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:12px;border:1.5px solid transparent;font-size:11px;font-weight:600;color:var(--muted);text-align:center;line-height:1.2}
   .qcats button.on{border-color:var(--brand2);background:var(--brandSoft);color:var(--brand)}
@@ -616,7 +656,7 @@
       <div class="hacts"><button class="btn sm inst" data-a="convidar" id="btnConv" title="Convidar amigo" aria-label="Convidar amigo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Convidar amigo</span></button><button class="btn sm inst" data-a="instalar" id="btnInst" title="Instalar no celular" aria-label="Instalar no celular"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span>Instalar no celular</span></button><button class="btn sm olho" data-a="olho" id="btnOlho" title="Ocultar / mostrar valores" aria-label="Ocultar ou mostrar valores"></button></div>
     </div>
     <div class="top">
-      <div class="tleft"><h1 id="titulo"></h1></div>
+      <div class="tleft"><h1 id="titulo"></h1><button type="button" class="nivel" id="nivel" data-a="conquistas" style="display:none" aria-label="Meu nível e conquistas"></button></div>
       <div class="monthbar" id="monthbar">
         <button class="btn" data-a="prevMonth" title="Mês anterior" aria-label="Mês anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
         <h2 id="mes"></h2>
@@ -678,7 +718,7 @@ function toast(msg) { toastSeq++; const t = $('#toast'); t.classList.remove('und
 function oferecerDesfazer(snap, msg) {
   const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span><button type="button" class="tundo">Desfazer</button>`;
   t.classList.add('show', 'undo'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show', 'undo'), 7000);
-  t.querySelector('.tundo').onclick = () => { state = normalizar(JSON.parse(snap)); syncTodos(); save(); render(); toast('Pronto, desfeito.'); };
+  t.querySelector('.tundo').onclick = () => { state = normalizar(JSON.parse(snap)); state.settings.desfez = 1; syncTodos(); save(); render(); toast('Pronto, desfeito.'); };
 }
 function baixar(nome, conteudo, tipo) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([conteudo], { type: tipo })); a.download = nome; a.click();
@@ -1623,6 +1663,7 @@ function vConfig() {
   if (!SYNC.iniciado) setTimeout(syncIniciar, 0);
   return `
   <div class="card" id="contaCard" style="margin-bottom:16px">${contaHTML()}</div>
+  <button class="btn" style="margin-bottom:16px" data-a="tour">${ic('info')}Ver de novo como usar o app</button>
   <div class="grid g2">
     <div class="card"><h3>Metas e preferências</h3>
       <label class="flabel">Seu nome (aparece na saudação do resumo)<input type="text" id="cfgNome" value="${esc(s.nome || '')}" placeholder="Ex.: Rafa"></label>
@@ -1827,7 +1868,7 @@ const csvNum = v => String(r2(v)).replace('.', ',');
 /* ================= Convidar amigo ================= */
 const APP_URL = 'https://contatorafasoariz-sketch.github.io/prospero/';
 async function convidarAmigo() {
-  if (!state.settings.convidou) { state.settings.convidou = 1; save(); }
+  const c0 = +state.settings.convites || (state.settings.convidou ? 1 : 0); state.settings.convidou = 1; state.settings.convites = c0 + 1; save();
   const txt = 'Estou usando o Próspero para organizar meu dinheiro: ele mostra quanto posso gastar por dia e me ajuda a guardar para os meus sonhos. É grátis, experimenta:';
   if (navigator.share) { try { await navigator.share({ title: 'Próspero', text: txt, url: APP_URL }); } catch (e) { } return; }
   try { await navigator.clipboard.writeText(txt + ' ' + APP_URL); toast('Convite copiado! Cole no WhatsApp ou onde quiser.'); }
@@ -1878,21 +1919,130 @@ function tutorialInstalar(aba) {
 }
 
 /* ================= Conquistas, nota, primeiros passos, futuro, retrato para compartilhar ================= */
+const TIER = { 1: ['Bronze', '#c2410c', 10], 2: ['Prata', '#64748b', 25], 3: ['Ouro', '#d97706', 50], 4: ['Diamante', '#0891b2', 100] };
+const CQ_CATS = [['inicio', 'Começando', 'star'], ['guardar', 'Guardar', 'coins'], ['reserva', 'Reserva de emergência', 'shield'], ['sonhos', 'Sonhos', 'target'], ['verde', 'Dias no verde', 'flame'],
+  ['contas', 'Contas em dia', 'receipt'], ['dividas', 'Dívidas', 'banknote'], ['const', 'Constância', 'trending-up'], ['nota', 'Nota de prosperidade', 'activity'], ['comun', 'Comunidade e uso', 'send']];
+// [id, categoria, nome, como ganhar, ícone, nível (1 bronze, 2 prata, 3 ouro, 4 diamante), regra]
+// A regra devolve true/false ou [quanto tem, quanto precisa] (para mostrar o progresso).
 const CONQ = [
-  ['passos', 'Primeiros passos', 'Completou os 5 primeiros passos do app.', 'check-circle'],
-  ['guardou', 'Primeiro guardado', 'Guardou dinheiro pela primeira vez.', 'coins'],
-  ['sonho', 'Sonhador', 'Criou o seu primeiro sonho.', 'star'],
-  ['contas', 'Contas em dia', 'Pagou todas as contas do mês.', 'receipt'],
-  ['verde7', '7 dias no verde', 'Ficou 7 dias seguidos dentro do limite do dia.', 'flame'],
-  ['verde30', '30 dias no verde', 'Ficou 30 dias seguidos dentro do limite do dia.', 'flame'],
-  ['mesverde', 'Mês no verde', 'Passou um mês inteiro sem estourar o limite do dia.', 'calendar'],
-  ['reserva1', 'Reserva de 1 mês', 'Sua reserva de emergência cobre 1 mês de despesas.', 'shield'],
-  ['reserva6', 'Reserva completa', 'Sua reserva cobre 6 meses de despesas.', 'shield'],
-  ['seq3', 'Constância', 'Guardou dinheiro 3 meses seguidos.', 'trending-up'],
-  ['sonhoReal', 'Sonho realizado', 'Juntou todo o dinheiro de um sonho.', 'award'],
-  ['divida', 'Livre da dívida', 'Quitou uma dívida.', 'banknote'],
-  ['convite', 'Espalhou prosperidade', 'Convidou um amigo para o Próspero.', 'send']
+  ['bemvindo', 'inicio', 'Bem-vindo', 'Terminou o cadastro no Próspero.', 'smile', 1, X => !!X.s.onboarded],
+  ['entrada1', 'inicio', 'Primeira entrada', 'Cadastrou quanto você ganha.', 'wallet', 1, X => X.temEntrada],
+  ['fixas3', 'inicio', 'Contas no papel', 'Cadastrou 3 despesas fixas com valor.', 'receipt', 1, X => [X.nFixas, 3]],
+  ['fixas8', 'inicio', 'Mapa completo', 'Cadastrou 8 despesas fixas com valor.', 'list', 2, X => [X.nFixas, 8]],
+  ['sonho', 'inicio', 'Sonhador', 'Criou o seu primeiro sonho.', 'star', 1, X => X.nSonhos > 0],
+  ['cofre', 'inicio', 'Cofrinho criado', 'Criou um cofrinho no app do seu banco (veja na lâmpada).', 'coins', 1, X => !!X.s.cofrinhoOk],
+  ['passos', 'inicio', 'Primeiros passos', 'Completou os 5 primeiros passos do Início.', 'check-circle', 2, X => X.passos],
+  ['google', 'inicio', 'Conta segura', 'Entrou com o Google: seus dados ficam guardados mesmo se trocar de celular.', 'shield', 1, X => X.logou],
+  ['curioso', 'inicio', 'Curioso', 'Abriu as dicas da lâmpada.', 'info', 1, X => !!X.s.viuDicas],
+  ['estudante', 'inicio', 'Estudante', 'Leu as dicas de como investir (lâmpada → Investir).', 'book', 1, X => !!X.s.viuInvest],
+
+  ['guardou', 'guardar', 'Primeiro guardado', 'Guardou dinheiro pela primeira vez.', 'coins', 1, X => X.nDep > 0],
+  ['g100', 'guardar', 'R$ 100 guardados', 'Somou R$ 100 guardados.', 'coins', 1, X => [X.guardTot, 100]],
+  ['g500', 'guardar', 'R$ 500 guardados', 'Somou R$ 500 guardados.', 'coins', 2, X => [X.guardTot, 500]],
+  ['g1000', 'guardar', 'R$ 1.000 guardados', 'Somou R$ 1.000 guardados.', 'coins', 3, X => [X.guardTot, 1000]],
+  ['g5000', 'guardar', 'R$ 5.000 guardados', 'Somou R$ 5.000 guardados.', 'award', 4, X => [X.guardTot, 5000]],
+  ['dep10', 'guardar', 'Dez depósitos', 'Guardou dinheiro 10 vezes.', 'repeat', 1, X => [X.nDep, 10]],
+  ['dep50', 'guardar', 'Cinquenta depósitos', 'Guardou dinheiro 50 vezes.', 'repeat', 3, X => [X.nDep, 50]],
+  ['tx10', 'guardar', '10% do que ganhou', 'Em um mês, guardou 10% do que entrou.', 'percent', 2, X => [X.maxTx, 0.1]],
+  ['tx20', 'guardar', '20% do que ganhou', 'Em um mês, guardou 20% do que entrou.', 'percent', 3, X => [X.maxTx, 0.2]],
+  ['cedo', 'guardar', 'Guardei primeiro', 'Guardou até 3 dias depois de receber o salário.', 'zap', 2, X => X.guardouCedo],
+
+  ['res1', 'reserva', 'Primeira proteção', 'Guardou na reserva de emergência pela primeira vez.', 'shield', 1, X => X.depRes],
+  ['resMeio', 'reserva', 'Meio mês protegido', 'Sua reserva cobre 15 dias de despesas.', 'shield', 1, X => [X.rsM, 0.5]],
+  ['reserva1', 'reserva', 'Reserva de 1 mês', 'Sua reserva cobre 1 mês de despesas.', 'shield', 2, X => [X.rsM, 1]],
+  ['res3', 'reserva', 'Reserva de 3 meses', 'Sua reserva cobre 3 meses de despesas.', 'shield', 2, X => [X.rsM, 3]],
+  ['reserva6', 'reserva', 'Reserva completa', 'Sua reserva cobre 6 meses de despesas.', 'shield', 3, X => [X.rsM, 6]],
+  ['res12', 'reserva', 'Fortaleza', 'Sua reserva cobre 12 meses de despesas.', 'landmark', 4, X => [X.rsM, 12]],
+  ['resUsou', 'reserva', 'Escudo usado', 'Usou a reserva numa emergência. É para isso que ela existe!', 'umbrella', 1, X => X.usouRes],
+  ['resRepos', 'reserva', 'Reconstruiu', 'Depois de usar a reserva, voltou a guardar nela.', 'rotate', 2, X => X.repos],
+  ['resIntoc', 'reserva', 'Intocável', 'Passou 6 meses seguidos com reserva sem tirar dinheiro dela.', 'lock', 3, X => [X.intoc, 6]],
+  ['resMeta', 'reserva', 'Meta definida', 'Escolheu quantos meses quer na reserva (Mais → Configurações).', 'target', 1, X => X.s.metaReservaMeses > 0],
+
+  ['sPrazo', 'sonhos', 'Com data marcada', 'Criou um sonho com data para realizar.', 'calendar', 1, X => X.sonhoPrazo],
+  ['s3', 'sonhos', 'Três sonhos', 'Tem 3 sonhos ao mesmo tempo.', 'star', 1, X => [X.nSonhos, 3]],
+  ['s25', 'sonhos', '25% do caminho', 'Juntou 25% do valor de um sonho.', 'trending-up', 1, X => [X.pSonho, 0.25]],
+  ['s50', 'sonhos', 'Metade lá', 'Juntou metade do valor de um sonho.', 'trending-up', 2, X => [X.pSonho, 0.5]],
+  ['s90', 'sonhos', 'Quase lá', 'Juntou 90% do valor de um sonho.', 'trending-up', 3, X => [X.pSonho, 0.9]],
+  ['sonhoReal', 'sonhos', 'Sonho realizado', 'Juntou todo o dinheiro de um sonho.', 'award', 3, X => [X.pSonho, 1]],
+  ['s3real', 'sonhos', 'Realizador', 'Juntou todo o dinheiro de 3 sonhos.', 'award', 4, X => [X.realizados, 3]],
+  ['sRitmo', 'sonhos', 'No ritmo certo', 'Guardou no mês o valor que o plano do sonho pede.', 'check-circle', 2, X => X.ritmo],
+  ['sAdiant', 'sonhos', 'Adiantado', 'Guardou no mês o dobro do que o plano do sonho pede.', 'zap', 3, X => X.adiantado],
+  ['sAnuais', 'sonhos', 'Sem esquecer o ano', 'Guardou para as contas do ano (IPVA, IPTU, presentes).', 'gift', 1, X => X.anuais],
+
+  ['v1', 'verde', 'Primeiro dia no verde', 'Ficou um dia dentro do valor que podia gastar.', 'flame', 1, X => X.algumVerde],
+  ['v3', 'verde', '3 dias no verde', 'Ficou 3 dias seguidos dentro do limite do dia.', 'flame', 1, X => [X.verde, 3]],
+  ['verde7', 'verde', '7 dias no verde', 'Ficou 7 dias seguidos dentro do limite do dia.', 'flame', 1, X => [X.verde, 7]],
+  ['v15', 'verde', '15 dias no verde', 'Ficou 15 dias seguidos dentro do limite do dia.', 'flame', 2, X => [X.verde, 15]],
+  ['verde30', 'verde', '30 dias no verde', 'Ficou 30 dias seguidos dentro do limite do dia.', 'flame', 2, X => [X.verde, 30]],
+  ['v60', 'verde', '60 dias no verde', 'Ficou 60 dias seguidos dentro do limite do dia.', 'flame', 3, X => [X.verde, 60]],
+  ['v100', 'verde', '100 dias no verde', 'Ficou 100 dias seguidos dentro do limite do dia.', 'flame', 4, X => [X.verde, 100]],
+  ['mesverde', 'verde', 'Mês no verde', 'Passou um mês inteiro sem estourar o limite do dia.', 'calendar', 3, X => X.mesVerde],
+  ['voltou', 'verde', 'Volta por cima', 'Voltou para o verde depois de um dia acima do limite.', 'rotate', 1, X => X.voltou],
+  ['fds', 'verde', 'Fim de semana firme', 'Sábado e domingo dentro do limite do dia.', 'sun', 1, X => X.fds],
+
+  ['paga1', 'contas', 'Primeira conta paga', 'Marcou uma conta fixa como paga.', 'check', 1, X => X.algumaPaga],
+  ['contas', 'contas', 'Contas em dia', 'Pagou todas as contas do mês.', 'receipt', 1, X => X.contasMes],
+  ['pago2', 'contas', '2 meses em dia', 'Pagou todas as contas por 2 meses seguidos.', 'receipt', 2, X => [X.seqPago, 2]],
+  ['pago6', 'contas', '6 meses em dia', 'Pagou todas as contas por 6 meses seguidos.', 'receipt', 3, X => [X.seqPago, 6]],
+  ['pago12', 'contas', '1 ano em dia', 'Pagou todas as contas por 12 meses seguidos.', 'award', 4, X => [X.seqPago, 12]],
+  ['semAtraso', 'contas', 'Nada atrasado', 'Chegou ao dia 20 sem nenhuma conta vencida sem pagar.', 'clock', 1, X => X.nadaAtrasado],
+  ['limite', 'contas', 'Com limite', 'Definiu um limite de gasto para uma categoria.', 'target', 1, X => X.limite],
+  ['enxugou', 'contas', 'Enxugou', 'Suas contas fixas ficaram mais baratas que no mês anterior.', 'percent', 2, X => X.enxugou],
+  ['planejou', 'contas', 'Planejador', 'Abriu as contas do próximo mês antes de ele começar.', 'calendar', 1, X => X.planejou],
+  ['rotina', 'contas', 'Rotina', 'Usou suas despesas fixas 3 meses seguidos.', 'repeat', 2, X => [X.seqModelo, 3]],
+
+  ['divCad', 'dividas', 'Encarou de frente', 'Cadastrou uma dívida para montar o plano de saída.', 'alert', 1, X => X.nDiv > 0],
+  ['divPag1', 'dividas', 'Primeiro pagamento', 'Registrou o primeiro pagamento de uma dívida.', 'banknote', 1, X => X.pagouDiv],
+  ['div25', 'dividas', '25% quitado', 'Pagou 25% do total das suas dívidas.', 'banknote', 1, X => [X.pctDiv, 0.25]],
+  ['div50', 'dividas', 'Metade quitada', 'Pagou metade do total das suas dívidas.', 'banknote', 2, X => [X.pctDiv, 0.5]],
+  ['div90', 'dividas', 'Quase livre', 'Pagou 90% do total das suas dívidas.', 'banknote', 3, X => [X.pctDiv, 0.9]],
+  ['divida', 'dividas', 'Livre da dívida', 'Quitou uma dívida.', 'check-circle', 3, X => X.quitadas > 0],
+  ['div2', 'dividas', 'Bola de neve', 'Quitou 2 dívidas.', 'trending-up', 3, X => [X.quitadas, 2]],
+  ['divZero', 'dividas', 'Zero dívidas', 'Quitou todas as suas dívidas.', 'award', 4, X => X.zeroDiv],
+  ['divMais', 'dividas', 'Pagou a mais', 'Pagou mais do que a parcela combinada de uma dívida.', 'zap', 2, X => X.pagouMais],
+  ['divSemNova', 'dividas', 'Sem dívida nova', 'Ficou 3 meses sem cadastrar nenhuma dívida nova.', 'shield', 2, X => X.semNova],
+
+  ['mes1', 'const', 'Primeiro mês', 'Usou o Próspero por um mês.', 'calendar', 1, X => [X.diasUso, 30]],
+  ['seq3', 'const', 'Constância', 'Guardou dinheiro 3 meses seguidos.', 'trending-up', 2, X => [X.seqGuard, 3]],
+  ['seq6', 'const', 'Hábito formado', 'Guardou dinheiro 6 meses seguidos.', 'trending-up', 3, X => [X.seqGuard, 6]],
+  ['seq12', 'const', 'Um ano guardando', 'Guardou dinheiro 12 meses seguidos.', 'award', 4, X => [X.seqGuard, 12]],
+  ['sobra3', 'const', 'No azul', 'Terminou 3 meses seguidos sem gastar mais do que ganhou.', 'smile', 2, X => [X.seqSobra, 3]],
+  ['sobra6', 'const', 'Sempre no azul', 'Terminou 6 meses seguidos sem gastar mais do que ganhou.', 'smile', 3, X => [X.seqSobra, 6]],
+  ['menos', 'const', 'Gastou menos', 'Gastou menos que no mês anterior.', 'trending-up', 1, X => X.gastouMenos],
+  ['ganhou', 'const', 'Ganhou mais', 'Entrou mais dinheiro que no mês anterior.', 'briefcase', 1, X => X.ganhouMais],
+  ['ano1', 'const', 'Aniversário', 'Um ano usando o Próspero.', 'gift', 3, X => [X.diasUso, 365]],
+  ['fiel', 'const', 'Fiel', 'Lançou algo em 20 dias diferentes do mesmo mês.', 'check-circle', 2, X => [X.fiel, 20]],
+
+  ['nota1', 'nota', 'Primeira nota', 'Recebeu sua primeira nota de prosperidade.', 'activity', 1, X => X.temNota],
+  ['n40', 'nota', 'Nota 40', 'Chegou a 40 pontos na nota de prosperidade.', 'activity', 1, X => [X.notaMax, 40]],
+  ['n60', 'nota', 'Nota 60', 'Chegou a 60 pontos na nota de prosperidade.', 'activity', 2, X => [X.notaMax, 60]],
+  ['n80', 'nota', 'Nota 80', 'Chegou a 80 pontos na nota de prosperidade.', 'activity', 3, X => [X.notaMax, 80]],
+  ['n95', 'nota', 'Nota 95', 'Chegou a 95 pontos na nota de prosperidade.', 'award', 4, X => [X.notaMax, 95]],
+  ['subiu', 'nota', 'Subindo', 'Sua nota subiu em relação ao mês anterior.', 'trending-up', 1, X => X.subiu],
+  ['salto', 'nota', 'Salto', 'Sua nota subiu 15 pontos de um mês para o outro.', 'zap', 2, X => X.salto],
+  ['escada', 'nota', 'Escada', 'Sua nota subiu 3 meses seguidos.', 'trending-up', 3, X => [X.escada, 3]],
+  ['equil', 'nota', 'Equilibrado', 'Fez pontos em todos os itens da nota no mesmo mês.', 'check-circle', 2, X => X.equil],
+  ['n100', 'nota', 'Nota máxima', 'Chegou a 100 pontos na nota de prosperidade.', 'award', 4, X => [X.notaMax, 100]],
+
+  ['convite', 'comun', 'Espalhou prosperidade', 'Convidou um amigo para o Próspero.', 'send', 1, X => X.convites > 0],
+  ['conv5', 'comun', 'Embaixador', 'Convidou amigos 5 vezes.', 'send', 2, X => [X.convites, 5]],
+  ['orgulho', 'comun', 'Orgulho', 'Compartilhou o retrato do mês.', 'share', 1, X => !!X.s.compartilhou],
+  ['col10', 'comun', 'Colecionador', 'Ganhou 10 conquistas.', 'trophy', 1, X => [X.nConq, 10]],
+  ['col25', 'comun', 'Grande colecionador', 'Ganhou 25 conquistas.', 'trophy', 2, X => [X.nConq, 25]],
+  ['col50', 'comun', 'Mestre das conquistas', 'Ganhou 50 conquistas.', 'trophy', 3, X => [X.nConq, 50]],
+  ['col99', 'comun', 'Lenda', 'Ganhou 99 conquistas.', 'trophy', 4, X => [X.nConq, 99]],
+  ['desfez', 'comun', 'Ops, desfeito', 'Usou o botão Desfazer depois de um engano.', 'rotate', 1, X => !!X.s.desfez],
+  ['instalou', 'comun', 'No celular', 'Colocou o Próspero na tela de início do celular.', 'smartphone', 1, X => X.instalou],
+  ['coruja', 'comun', 'Coruja', 'Lançou um gasto depois das 22h.', 'moon', 1, X => !!X.s.coruja]
 ];
+const CONQ_ID = Object.fromEntries(CONQ.map(c => [c[0], c]));
+const COL_IDS = ['col10', 'col25', 'col50', 'col99'];
+const NIVEIS = [['Semente', '🌱', 0], ['Broto', '🌿', 100], ['Árvore', '🌳', 600], ['Floresta', '🌲', 1800]];
+function pontosConq() { return Object.keys(state.conq || {}).reduce((s, id) => s + (CONQ_ID[id] ? TIER[CONQ_ID[id][5]][2] : 0), 0); }
+function nivelAtual() {
+  const pts = pontosConq(); let i = 0; NIVEIS.forEach((n, j) => { if (pts >= n[2]) i = j; });
+  return { pts, i, n: NIVEIS[i], prox: NIVEIS[i + 1] || null };
+}
 const ehDeposito = x => x.tipo === 'aplicar' || x.tipo === 'reserva_dep' || x.tipo === 'obj_dep';
 function passosLista() {
   const ms = Object.values(state.months);
@@ -1904,72 +2054,177 @@ function passosLista() {
     ['Guardar dinheiro pela primeira vez', ms.some(m => m.movs.some(ehDeposito)), 'data-a="escolherGuardar"']
   ];
 }
-function estadoConq() {
-  const ks = Object.keys(state.months).sort(), hoje = todayYM();
-  const ac = acumulado('9999-12'), media = mediaSaidas(hoje), rsM = media > 0 ? ac.rs / media : 0;
-  const verde = diasNoVerde(), mt = state.months[hoje];
-  const contas = mt ? mt.despesas.filter(d => d.valor > 0) : [];
-  const va = verdeNoMes(addMonth(hoje, -1));
-  let seq = 0, best = 0, last = null;
-  ks.forEach(k => { if (k > hoje) return; const c = calc(k), g = c.sobra - c.livre > 0.004; seq = g ? (last === addMonth(k, -1) ? seq + 1 : 1) : 0; last = g ? k : null; best = Math.max(best, seq); });
+function ctxConq() {
+  const s = state.settings, hoje = todayYM(), hojeISO = todayISO();
+  const ks = Object.keys(state.months).sort(), ksP = ks.filter(k => k <= hoje), ms = ks.map(k => state.months[k]);
+  const X = { s };
+  if (!s.desde) { let d = hojeISO; ms.forEach(m => m.entradas.forEach(e => { if (e.data && e.data < d) d = e.data; })); s.desde = d; }
+  X.diasUso = Math.max(0, Math.round((new Date(hojeISO + 'T12:00') - new Date(s.desde + 'T12:00')) / 864e5));
+  X.temEntrada = ms.some(m => m.entradas.length);
+  X.nFixas = state.template.despesas.filter(d => d.valor > 0).length;
   const sonhos = state.objetivos.filter(o => o.id !== 'anuais');
-  const pSonho = sonhos.reduce((m, o) => { const a = alvoObj(o); return a > 0 ? Math.max(m, saldoObj(o.id) / a) : m; }, 0);
-  const lp = passosLista(), np = lp.filter(x => x[1]).length;
-  const r = (ok, p) => ({ ok: !!ok, p: ok ? 1 : p == null ? null : Math.max(0, Math.min(.99, p)) });
-  return {
-    passos: r(np === lp.length, np / lp.length),
-    guardou: r(ks.some(k => state.months[k].movs.some(ehDeposito))),
-    sonho: r(sonhos.length),
-    contas: r(contas.length >= 2 && contas.every(d => d.pago), contas.length ? contas.filter(d => d.pago).length / contas.length : null),
-    verde7: r(verde >= 7, verde / 7),
-    verde30: r(verde >= 30, verde / 30),
-    mesverde: r(va.t >= 20 && va.v === va.t),
-    reserva1: r(media > 0 && rsM >= 1, rsM),
-    reserva6: r(media > 0 && rsM >= 6, rsM / 6),
-    seq3: r(best >= 3, best / 3),
-    sonhoReal: r(pSonho >= 1, sonhos.length ? pSonho : null),
-    divida: r((state.dividas || []).some(d => d.saldo <= 0.004)),
-    convite: r(state.settings.convidou)
-  };
+  X.nSonhos = sonhos.length; X.sonhoPrazo = sonhos.some(o => o.prazo);
+  const progs = sonhos.map(o => { const a = alvoObj(o); return a > 0 ? saldoObj(o.id) / a : 0; });
+  X.pSonho = Math.max(0, ...progs); X.realizados = progs.filter(p => p >= 1).length;
+  const lp = passosLista(); X.passos = [lp.filter(x => x[1]).length, lp.length];
+  X.logou = !!(s.logou || (typeof SYNC !== 'undefined' && SYNC.user));
+  // guardar
+  let gt = 0, nd = 0; ms.forEach(m => m.movs.forEach(x => { if (ehDeposito(x)) { gt += +x.valor || 0; nd++; } }));
+  X.guardTot = gt; X.nDep = nd;
+  X.depRes = ms.some(m => m.movs.some(x => x.tipo === 'reserva_dep'));
+  X.anuais = ms.some(m => m.movs.some(x => x.tipo === 'obj_dep' && x.objId === 'anuais'));
+  const pm = ksP.map(k => { const c = calc(k); return { k, c, g: c.sobra - c.livre }; });
+  X.maxTx = 0; X.guardouCedo = false;
+  pm.forEach(({ c, g }) => {
+    if (c.E > 0) X.maxTx = Math.max(X.maxTx, g / c.E);
+    const sal = c.m.entradas.filter(e => e.cat === 'salario' && e.data).map(e => e.data).sort()[0];
+    if (sal && c.m.movs.some(x => ehDeposito(x) && x.data && x.data >= sal && x.data <= addDays(sal, 3))) X.guardouCedo = true;
+  });
+  const seqMax = f => { let n = 0, b = 0, last = null; pm.forEach(o => { const ok = f(o); n = ok ? (last === addMonth(o.k, -1) ? n + 1 : 1) : 0; last = ok ? o.k : null; b = Math.max(b, n); }); return b; };
+  X.seqGuard = seqMax(o => o.g > 0.004);
+  X.seqSobra = seqMax(o => o.c.E > 0 && o.c.livre >= -0.004);
+  const pagoTudo = o => { const d = o.c.m.despesas.filter(x => x.valor > 0); return d.length >= 2 && d.every(x => x.pago); };
+  X.seqPago = seqMax(pagoTudo);
+  X.seqModelo = seqMax(o => o.c.m.despesas.some(x => x.tpl));
+  // reserva
+  const ac = acumulado(hoje), media = mediaSaidas(hoje);
+  X.rsM = media > 0 ? ac.rs / media : 0;
+  const saques = []; ms.forEach(m => { m.movs.forEach(x => { if (x.tipo === 'reserva_saque') saques.push(x.data || ''); }); m.emerg.forEach(x => { if (x.fonte === 'reserva') saques.push(x.data || ''); }); });
+  X.usouRes = saques.length > 0;
+  const prim = saques.filter(Boolean).sort()[0];
+  X.repos = !!prim && ms.some(m => m.movs.some(x => x.tipo === 'reserva_dep' && x.data > prim));
+  X.intoc = seqMax(o => acumulado(o.k).rs > 0.004 && !o.c.m.movs.some(x => x.tipo === 'reserva_saque') && !o.c.m.emerg.some(x => x.fonte === 'reserva'));
+  // sonhos: ritmo do mês atual
+  X.ritmo = X.adiantado = false;
+  sonhos.forEach(o => {
+    const a = alvoObj(o); if (!(a > 0) || !o.prazo || o.prazo < hoje) return;
+    const falta = a - saldoObj(o.id, addMonth(hoje, -1)); if (falta <= 0) return;
+    const plano = falta / (mesesEntre(hoje, o.prazo) + 1), m = state.months[hoje];
+    const dep = m ? sum(m.movs.filter(x => x.objId === o.id), x => x.tipo === 'obj_dep' ? x.valor : -x.valor) : 0;
+    if (dep >= plano - 0.01) X.ritmo = true; if (dep >= plano * 2 - 0.01) X.adiantado = true;
+  });
+  // dias no verde
+  X.verde = diasNoVerde();
+  const va = verdeNoMes(addMonth(hoje, -1)); X.mesVerde = va.t >= 20 && va.v === va.t;
+  const dk = Object.keys(state.diario || {}).sort(); X.algumVerde = X.voltou = X.fds = false;
+  if (dk.length) {
+    const okDia = d => { const r = limDoDia(d, dk); return r ? gastoVarDia(d) <= r.lim + 0.004 : null; };
+    let ant = null;
+    for (let d = dk[0], i = 0; d < hojeISO && i < 450; d = addDays(d, 1), i++) {
+      const ok = okDia(d); if (ok === null) { ant = null; continue; }
+      if (ok) X.algumVerde = true;
+      if (ok && ant === false) X.voltou = true;
+      if (ok && new Date(d + 'T12:00').getDay() === 0 && okDia(addDays(d, -1)) === true) X.fds = true;
+      ant = ok;
+    }
+  }
+  // contas
+  X.algumaPaga = ms.some(m => m.despesas.some(d => d.pago && d.valor > 0 && (d.tpl || d.src)));
+  const mt = state.months[hoje], ct = mt ? mt.despesas.filter(d => d.valor > 0) : [];
+  X.contasMes = ct.length >= 2 && ct.every(d => d.pago);
+  const venc = ct.filter(d => d.data && d.data < hojeISO);
+  X.nadaAtrasado = +hojeISO.slice(8, 10) >= 20 && venc.length >= 3 && venc.every(d => d.pago);
+  X.limite = Object.values(state.limites || {}).some(v => v > 0);
+  const fixo = m => sum(m.despesas.filter(d => d.tpl), d => +d.valor || 0);
+  X.enxugou = ksP.some((k, i) => i > 0 && ksP[i - 1] === addMonth(k, -1) && fixo(state.months[k]) > 0 && fixo(state.months[k]) < fixo(state.months[ksP[i - 1]]) - 0.004);
+  X.planejou = ks.some(k => k > hoje && state.months[k].despesas.length);
+  // dívidas
+  const dv = state.dividas || []; X.nDiv = dv.length;
+  let pagoT = 0; X.pagouDiv = X.pagouMais = false;
+  ms.forEach(m => m.despesas.forEach(x => { const d = divDoPag(x); if (!d) return; pagoT += +x.valor || 0; X.pagouDiv = true; if (+d.parcela > 0 && x.valor > +d.parcela + 0.01) X.pagouMais = true; }));
+  const saldoT = sum(dv, d => Math.max(0, +d.saldo || 0));
+  X.pctDiv = pagoT + saldoT > 0 ? pagoT / (pagoT + saldoT) : 0;
+  X.quitadas = dv.filter(d => d.saldo <= 0.004).length;
+  X.zeroDiv = dv.length > 0 && X.quitadas === dv.length;
+  const lim90 = addDays(hojeISO, -90);
+  X.semNova = dv.length > 0 && X.diasUso >= 90 && dv.every(d => !d.criada || d.criada <= lim90);
+  // constância
+  X.gastouMenos = ksP.some((k, i) => i > 0 && k < hoje && ksP[i - 1] === addMonth(k, -1) && pm[i].c.saidas > 0 && pm[i].c.saidas < pm[i - 1].c.saidas - 0.004);
+  X.ganhouMais = ksP.some((k, i) => i > 0 && ksP[i - 1] === addMonth(k, -1) && pm[i - 1].c.E > 0 && pm[i].c.E > pm[i - 1].c.E + 0.004);
+  X.fiel = 0;
+  ms.forEach(m => { const dias = new Set(); m.entradas.forEach(e => e.data && dias.add(e.data)); m.despesas.forEach(d => { if (!d.tpl && !d.src && d.data) dias.add(d.data); }); m.movs.forEach(x => x.data && dias.add(x.data)); X.fiel = Math.max(X.fiel, dias.size); });
+  // nota
+  const notas = pm.filter(o => o.c.E > 0).map(o => ({ k: o.k, r: notaMes(o.k) }));
+  X.temNota = notas.length > 0; X.notaMax = Math.max(0, ...notas.map(x => x.r.n));
+  X.subiu = X.salto = X.equil = false; X.escada = 0; let sub = 0;
+  notas.forEach((x, i) => {
+    const r = x.r; if (r.tx > 0 && r.meses > 0 && r.vd.v > 0 && r.c.livre >= -0.004) X.equil = true;
+    const a = notas[i - 1];
+    if (a && a.k === addMonth(x.k, -1) && x.r.n > a.r.n) { X.subiu = true; if (x.r.n - a.r.n >= 15) X.salto = true; sub++; } else sub = 0;
+    X.escada = Math.max(X.escada, sub);
+  });
+  // comunidade
+  X.convites = +s.convites || (s.convidou ? 1 : 0);
+  X.instalou = !!s.instalou || instalado();
+  X.nConq = Object.keys(state.conq || {}).filter(id => CONQ_ID[id] && !COL_IDS.includes(id)).length;
+  return X;
+}
+function estadoConq() {
+  const X = ctxConq(), out = {};
+  CONQ.forEach(c => {
+    let v; try { v = c[6](X); } catch (e) { v = false; }
+    if (Array.isArray(v)) { const [t, n] = v, ok = t >= n - 1e-9; out[c[0]] = { ok, p: ok ? 1 : Math.max(0, Math.min(0.99, (+t || 0) / n)) }; }
+    else out[c[0]] = { ok: !!v, p: v ? 1 : null };
+  });
+  return out;
 }
 let celPend = null;
 function atualizarTrofeu() {
   const b = $('#trofBad'); if (!b) return;
   const n = Object.values(state.conq || {}).filter(x => !x.v).length;
   b.textContent = n === 1 ? '1 nova' : n + ' novas'; b.classList.toggle('on', n > 0);
+  const nv = $('#nivel');
+  if (nv) { const L = nivelAtual(); nv.innerHTML = `<span class="ne">${L.n[1]}</span>Nível ${L.n[0]}`; nv.style.display = view === 'resumo' && state.settings.onboarded ? '' : 'none'; }
 }
 function checarConquistas() {
-  if (!state.settings.onboarded || onb) return;
+  if (!state.settings.onboarded || onb || tourAtivo || !state.settings.tourOk) return;
   const livre = $('#modal').classList.contains('hidden');
-  if (celPend && livre) { const c = celPend; celPend = null; celebrar(c); return; }
-  let e; try { e = estadoConq(); } catch (x) { return; }
+  if (celPend && livre) { const c = celPend; celPend = null; celebrar(c.ids, c.nivel); return; }
+  let e; try { e = estadoConq(); } catch (x) { console.warn(x); return; }
+  const antes = nivelAtual().i;
   const novas = CONQ.map(c => c[0]).filter(id => e[id].ok && !state.conq[id]);
   if (!novas.length) { if (!state.settings.conqIni) { state.settings.conqIni = 1; save(); } return; }
   novas.forEach(id => { state.conq[id] = { d: todayISO(), v: 0 }; });
+  const e2 = estadoConq(); COL_IDS.forEach(id => { if (e2[id].ok && !state.conq[id]) { state.conq[id] = { d: todayISO(), v: 0 }; novas.push(id); } });
   const primeira = !state.settings.conqIni; state.settings.conqIni = 1; save(); atualizarTrofeu();
   if (primeira) return;
-  if (livre) celebrar(novas); else celPend = (celPend || []).concat(novas);
+  const L = nivelAtual(), nivel = L.i > antes ? L.n : null;
+  if (livre) celebrar(novas, nivel); else celPend = { ids: (celPend ? celPend.ids : []).concat(novas), nivel: nivel || (celPend && celPend.nivel) };
 }
-function celebrar(ids) {
-  const c = CONQ.find(x => x[0] === ids[0]), cores = ['#7c3aed', '#f59e0b', '#16a34a', '#db2777', '#2563eb', '#fcd34d'];
+function medalha(c, g, big) {
+  const t = TIER[c[5]];
+  return `<span class="md ${big ? 'big' : ''}" style="--t:${t[1]}">${ic(g ? c[4] : 'lock')}</span>`;
+}
+function celebrar(ids, nivel) {
+  const c = CONQ_ID[ids[0]], cores = ['#7c3aed', '#f59e0b', '#16a34a', '#db2777', '#2563eb', '#fcd34d'];
   const conf = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${cores[i % cores.length]};animation-delay:${(i % 7) * 0.12}s"></i>`).join('');
-  const f = $('#mform');
+  const t = TIER[c[5]], f = $('#mform');
   f.innerHTML = `<div class="cel"><div class="conf">${conf}</div>
-    <div class="small" style="font-weight:800;color:#b45309;letter-spacing:.04em">NOVA CONQUISTA</div>
-    <div class="cmed">${ic(c[3])}</div><h3>${c[1]}</h3><p>${c[2]}</p>
-    ${ids.length > 1 ? `<p class="small">E mais ${ids.length - 1} conquista${ids.length > 2 ? 's' : ''} nova${ids.length > 2 ? 's' : ''}!</p>` : ''}</div>
+    <div class="small" style="font-weight:800;color:#b45309;letter-spacing:.04em">${nivel ? 'VOCÊ SUBIU DE NÍVEL!' : 'NOVA CONQUISTA'}</div>
+    ${nivel ? `<div class="cniv">${nivel[1]}</div><h3>Nível ${nivel[0]}</h3><p>Suas conquistas fizeram você crescer. Continue assim!</p><p class="small">E ganhou: <b>${c[2]}</b>${ids.length > 1 ? ` e mais ${ids.length - 1}` : ''}</p>`
+      : `<div class="cmed" style="--t:${t[1]}">${ic(c[4])}</div><h3>${c[2]}</h3><p>${c[3]}</p><p class="small"><b style="color:${t[1]}">${t[0]}</b> · +${t[2]} pontos</p>
+    ${ids.length > 1 ? `<p class="small">E mais ${ids.length - 1} conquista${ids.length > 2 ? 's' : ''} nova${ids.length > 2 ? 's' : ''}!</p>` : ''}`}</div>
     <div class="foot" style="margin-top:16px"><button type="button" class="btn" data-a="fecharModal">Continuar</button><button type="button" class="btn p" data-a="conquistas">${ic('trophy')}Ver conquistas</button></div>`;
   f.onsubmit = e => e.preventDefault(); $('#modal').classList.remove('hidden');
 }
 function abrirConquistas() {
-  const e = estadoConq(), tem = CONQ.filter(c => state.conq[c[0]]).length;
+  const e = estadoConq(), tem = CONQ.filter(c => state.conq[c[0]]).length, L = nivelAtual();
+  const prox = CONQ.filter(c => !state.conq[c[0]] && e[c[0]].p > 0).sort((a, b) => e[b[0]].p - e[a[0]].p).slice(0, 3);
+  const falta = L.prox ? L.prox[2] - L.pts : 0, pNiv = L.prox ? (L.pts - L.n[2]) / (L.prox[2] - L.n[2]) * 100 : 100;
   const f = $('#mform');
   f.innerHTML = `<h3>${ic('trophy')}Suas conquistas</h3>
-    <div class="small muted">Você ganha uma medalha a cada passo para prosperar. <b>${tem} de ${CONQ.length}</b> conquistadas.</div>
-    <div class="cq-bar"><div style="width:${tem / CONQ.length * 100}%"></div></div>
-    <div class="cq-grid">${CONQ.map(([id, nome, , icn]) => { const g = state.conq[id], p = e[id].p;
-      return `<button type="button" class="cq ${g ? '' : 'off'}" data-a="cqInfo" data-id="${id}"><span class="md">${ic(g ? icn : 'lock')}${g && !g.v ? '<span class="nv">nova</span>' : ''}</span>${nome}${!g && p != null && p > 0 ? `<small>${Math.round(p * 100)}%</small>` : ''}</button>`; }).join('')}</div>
-    <div class="cq-info" id="cqInfo">Toque numa medalha para ver como ganhar.</div>
+    <div class="nivcard"><div class="ne">${L.n[1]}</div><div class="nt"><b>Nível ${L.n[0]}</b><span>${L.pts} pontos · ${tem} de ${CONQ.length} conquistas</span>
+      <div class="cq-bar"><div style="width:${Math.max(3, pNiv)}%"></div></div>
+      <small>${L.prox ? `Faltam <b>${falta} pontos</b> para ${L.prox[1]} ${L.prox[0]}` : 'Você chegou ao nível máximo!'}</small></div></div>
+    <div class="nivtrilha">${NIVEIS.map((n, i) => `<span class="${i <= L.i ? 'on' : ''}">${n[1]} ${n[0]}</span>`).join('<i></i>')}</div>
+    ${prox.length ? `<div class="cqsub">Mais perto de ganhar</div>${prox.map(c => `<div class="cqprox">${medalha(c, true)}<div><b>${c[2]}</b><span>${c[3]}</span><div class="pb"><div style="width:${Math.round(e[c[0]].p * 100)}%"></div></div></div><em>${Math.round(e[c[0]].p * 100)}%</em></div>`).join('')}` : ''}
+    <div class="cqsub">Todas as conquistas <span class="muted">· toque para abrir</span></div>
+    ${CQ_CATS.map(([cat, nome, icn]) => { const l = CONQ.filter(c => c[1] === cat), n = l.filter(c => state.conq[c[0]]).length, nova = l.some(c => state.conq[c[0]] && !state.conq[c[0]].v);
+      return `<details class="cqcat" ${nova ? 'open' : ''}><summary>${ic(icn)}<b>${nome}</b><span class="cqn ${n === l.length ? 'ok' : ''}">${n} de ${l.length}</span>${ic('chevron-down', 'chv')}</summary>
+        <div class="cq-grid">${l.map(c => { const g = state.conq[c[0]], p = e[c[0]].p;
+          return `<button type="button" class="cq ${g ? '' : 'off'}" data-a="cqInfo" data-id="${c[0]}">${medalha(c, g)}${g && !g.v ? '<span class="nv">nova</span>' : ''}<span class="cqt">${c[2]}</span>${!g && p != null && p > 0 ? `<small>${Math.round(p * 100)}%</small>` : ''}</button>`; }).join('')}</div>
+        <div class="cq-info" id="cqi-${cat}">Toque numa medalha para ver como ganhar.</div></details>`; }).join('')}
+    <div class="small muted" style="margin-top:12px;line-height:1.5">Cada conquista dá pontos: <b style="color:${TIER[1][1]}">bronze 10</b>, <b style="color:${TIER[2][1]}">prata 25</b>, <b style="color:${TIER[3][1]}">ouro 50</b> e <b style="color:${TIER[4][1]}">diamante 100</b>. Com os pontos você sobe de nível.</div>
     <div class="foot" style="margin-top:14px"><button type="button" class="btn" data-a="retratoShare" data-id="${todayYM()}">${ic('share')}Compartilhar</button><button type="button" class="btn p" data-a="fecharModal">Fechar</button></div>`;
   f.onsubmit = e => e.preventDefault(); $('#modal').classList.remove('hidden');
   Object.values(state.conq).forEach(x => { x.v = 1; }); save(); atualizarTrofeu();
@@ -2062,6 +2317,7 @@ async function compartilharRetrato(ym) {
   toast('Preparando a imagem…');
   let b; try { b = await retratoImagem(ym); } catch (e) { b = null; }
   if (!b) { toast('Não deu para criar a imagem neste aparelho.'); return; }
+  state.settings.compartilhou = 1; save();
   const file = new File([b], 'meu-mes-prospero.png', { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: 'Meu mês no Próspero. Organize o seu também: ' + APP_URL }); } catch (e) { } return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'meu-mes-prospero.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -2084,6 +2340,7 @@ const BANCOS = {
 };
 let dicaAba = 'guardar', dicaBanco = null;
 function abrirDicas() {
+  if (!state.settings.viuDicas || (dicaAba === 'investir' && !state.settings.viuInvest)) { state.settings.viuDicas = 1; if (dicaAba === 'investir') state.settings.viuInvest = 1; save(); }
   const f = $('#mform');
   let corpo;
   if (dicaAba === 'guardar') {
@@ -2118,7 +2375,7 @@ function abrirDicas() {
 
 const ACT = {
   conquistas: () => abrirConquistas(),
-  cqInfo: id => { const c = CONQ.find(x => x[0] === id), g = state.conq[id], el = $('#cqInfo'); if (el) el.innerHTML = `<b>${c[1]}</b>: ${c[2]}${g ? ` <span class="muted">Ganhou em ${fmtData(g.d)}.</span>` : ''}`; },
+  cqInfo: id => { const c = CONQ_ID[id], g = state.conq[id], el = $('#cqi-' + c[1]), t = TIER[c[5]]; if (el) el.innerHTML = `<b>${c[2]}</b> <span style="color:${t[1]};font-weight:700">· ${t[0]} · ${t[2]} pontos</span><br>${c[3]}${g ? ` <span class="muted">Ganhou em ${fmtData(g.d)}.</span>` : ''}`; },
   passosOcultar: () => { state.settings.passosOcultos = 1; save(); render(); toast('Primeiros passos escondidos.'); },
   passoCofre: () => { dicaAba = 'guardar'; abrirDicas(); },
   cofreOk: () => { state.settings.cofrinhoOk = 1; save(); closeModal(); render(); toast('Boa! Agora guarde no cofrinho sempre que guardar aqui.'); },
@@ -2139,7 +2396,7 @@ const ACT = {
   nav: (id, el) => { closeModal(); view = el.dataset.v; render(); window.scrollTo(0, 0); },
   mais: () => {
     const f = $('#mform');
-    f.innerHTML = `<h3>Mais opções</h3><div class="more">${Object.keys(VIEWS).filter(k => !PRINCIPAIS.includes(k)).map(k => `<button type="button" data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${VIEWS[k][1]}</span></button>`).join('')}</div>
+    f.innerHTML = `<h3>Mais opções</h3><div class="more">${Object.keys(VIEWS).filter(k => !PRINCIPAIS.includes(k)).map(k => `<button type="button" data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${VIEWS[k][1]}</span></button>`).join('')}<button type="button" data-a="tour">${ic('info')}<span>Como usar o app</span></button></div>
       <div class="foot" style="margin-top:16px"><button type="button" class="btn" data-a="fecharModal">Fechar</button></div>`;
     f.onsubmit = e => e.preventDefault();
     $('#modal').classList.remove('hidden');
@@ -2211,7 +2468,7 @@ const ACT = {
     if (confirm(`Excluir o objetivo "${o.nome}"?`)) { state.objetivos = state.objetivos.filter(x => x.id !== id); save(); render(); }
   },
   objDep: id => formMov('obj_dep', null, id),
-  addDiv: () => openForm({ title: 'Nova dívida', values: { juros: 0 }, fields: fDiv, onSubmit: v => !v.nome ? 'Dê um nome à dívida.' : v.saldo <= 0 ? 'Informe quanto falta pagar.' : void state.dividas.push({ id: uid(), ...v, juros: Math.max(0, +v.juros || 0) }) }),
+  addDiv: () => openForm({ title: 'Nova dívida', values: { juros: 0 }, fields: fDiv, onSubmit: v => !v.nome ? 'Dê um nome à dívida.' : v.saldo <= 0 ? 'Informe quanto falta pagar.' : void state.dividas.push({ id: uid(), ...v, juros: Math.max(0, +v.juros || 0), criada: todayISO() }) }),
   editDiv: id => { const d = findIn(state.dividas, id); openForm({ title: 'Editar dívida', values: d, fields: fDiv, onSubmit: v => !v.nome ? 'Dê um nome à dívida.' : void Object.assign(d, v, { juros: Math.max(0, +v.juros || 0) }) }); },
   delDiv: id => { const d = findIn(state.dividas, id); if (!confirm(`Excluir a dívida "${d.nome}"?`)) return;
     const pags = []; Object.values(state.months).forEach(m => m.despesas.forEach(x => { if (divDoPag(x) === d) pags.push([m, x]); }));
@@ -2376,36 +2633,87 @@ $('#fileImport').addEventListener('change', e => {
 
 
 
+/* ================= Tour guiado ================= */
+let tourAtivo = false, tourI = 0;
+const TOUR = [
+  ['.hx', 'Quanto você pode gastar hoje', 'Este é o número mais importante do app: quanto dá para gastar <b>hoje</b> sem atrapalhar o mês. Ele muda sozinho conforme você lança seus gastos.'],
+  ['#fab', 'Gastou? Toque no +', 'Digite o valor e toque no tipo do gasto (mercado, lanche, transporte...). <b>Pronto, está lançado.</b>'],
+  ['.nav [data-v="aplicacao"]', 'Guardar dinheiro', 'Aqui você guarda dinheiro para a <b>reserva de emergência</b> e para os seus <b>sonhos</b>.'],
+  ['#fabTrof', 'Suas conquistas', 'Cada passo vira uma medalha e você sobe de nível: 🌱 Semente → 🌿 Broto → 🌳 Árvore → 🌲 Floresta.']
+];
+function tourIniciar() {
+  if (tourAtivo || onb) return;
+  $('#modal').classList.add('hidden'); view = 'resumo'; cur = todayYM(); render(); window.scrollTo(0, 0);
+  tourAtivo = true; tourI = 0; tourMostrar();
+}
+function tourMostrar() {
+  let ov = $('#tour'); if (!ov) { ov = document.createElement('div'); ov.id = 'tour'; document.body.appendChild(ov); }
+  const [sel, tit, txt] = TOUR[tourI], el = document.querySelector(sel);
+  if (!el || !el.getClientRects().length) { if (tourI < TOUR.length - 1) { tourI++; return tourMostrar(); } return tourFim(); }
+  const fixo = getComputedStyle(el).position === 'fixed' || el.closest('aside');
+  if (fixo) window.scrollTo(0, 0); else el.scrollIntoView({ block: 'center' });
+  marcarRolagem();
+  setTimeout(() => {
+    const r = el.getBoundingClientRect(), pad = 6, H = window.innerHeight, baixo = r.top + r.height / 2 > H / 2;
+    ov.innerHTML = `<div class="tspot" style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></div>
+      <div class="tbal" style="${baixo ? `bottom:${Math.max(12, H - r.top + 14)}px` : `top:${r.bottom + 14}px`}">
+        <div class="tpas">${TOUR.map((_, i) => `<i class="${i === tourI ? 'on' : ''}"></i>`).join('')}<span>${tourI + 1} de ${TOUR.length}</span></div>
+        <h4>${tit}</h4><p>${txt}</p>
+        <div class="tbt"><button type="button" class="btn" data-a="tourFim">Pular</button><button type="button" class="btn p" data-a="tourProx">${tourI === TOUR.length - 1 ? 'Entendi!' : 'Próximo'}</button></div></div>`;
+  }, 60);
+}
+function tourFim() {
+  const ov = $('#tour'); if (ov) ov.remove();
+  tourAtivo = false; state.settings.tourOk = 1; save(); marcarRolagem();
+  setTimeout(checarConquistas, 400);
+}
+
 /* ================= Lançamento rápido, agenda, olhinho, tema ================= */
 const Q_DESP = ['mercado', 'restaurante', 'transporte', 'lazer', 'farmacia', 'casa', 'vestuario', 'pessoal', 'saude', 'pets', 'presentes', 'outros'];
 let qk = { tipo: 'd', cat: 'mercado' };
 const curto = c => c[0].split(' / ')[0].split(' (')[0];
+function rendaMes() { const c = calc(todayYM()); return c.E > 0 ? c.E : sum(state.template.entradas || [], e => +e.valor || 0); }
+const numBR = v => String(Math.round(v * 2) / 2).replace('.', ',');
+function horasTxt(v) {
+  const r = rendaMes(); if (!(r > 0) || !(v > 0)) return '';
+  const h = v / (r / 220);
+  const t = h < 1 ? `${Math.max(1, Math.round(h * 60))} minuto${Math.round(h * 60) > 1 ? 's' : ''}` : h < 8 ? `${numBR(h)} hora${h >= 1.25 ? 's' : ''}` : `${numBR(h / 8)} dia${h / 8 >= 1.25 ? 's' : ''}`;
+  return `${ic('clock')}<span>Isso custa <b>${t} do seu trabalho</b></span>`;
+}
 function abrirRapido() {
   const f = $('#mform'), isD = qk.tipo === 'd', CAT = isD ? CAT_DESP : CAT_ENT;
-  const keys = isD ? Q_DESP : Object.keys(CAT_ENT);
-  if (!CAT[qk.cat]) qk.cat = keys[0];
+  let keys = isD ? Q_DESP.slice() : Object.keys(CAT_ENT);
+  if (isD) { const n = {}; for (let i = 0; i < 3; i++) { const m = state.months[addMonth(todayYM(), -i)]; if (m) m.despesas.forEach(d => { if (!d.tpl && !d.src) n[d.cat] = (n[d.cat] || 0) + 1; }); }
+    const extras = Object.keys(n).filter(k => !keys.includes(k) && CAT_DESP[k] && k !== 'dividas'); keys = keys.concat(extras).map((k, i) => [k, i]).sort((a, b) => (n[b[0]] || 0) - (n[a[0]] || 0) || a[1] - b[1]).map(x => x[0]).slice(0, 12); }
   const val = $('#qVal') ? $('#qVal').value : '', desc = $('#qDesc') ? $('#qDesc').value : '';
-  f.innerHTML = `<h3>${ic('zap')}Lançamento rápido</h3>
+  f.innerHTML = `<h3>${ic('zap')}${isD ? 'Lançar gasto' : 'Lançar entrada'}</h3>
     <div class="tabs"><button type="button" data-a="qTipo" data-id="d" class="${isD ? 'on' : ''}">Gasto</button><button type="button" data-a="qTipo" data-id="e" class="${isD ? '' : 'on'}">Entrada</button></div>
-    <div class="qval"><span>R$</span><input type="text" inputmode="decimal" id="qVal" placeholder="0,00" value="${esc(val)}"></div>
-    <div class="qcats">${keys.map(k => `<button type="button" data-a="qCat" data-id="${k}" class="${k === qk.cat ? 'on' : ''}">${cico(CAT[k])}<span>${esc(curto(CAT[k]))}</span></button>`).join('')}</div>
-    <label>Descrição (opcional)<input type="text" id="qDesc" value="${esc(desc)}" placeholder="${esc(curto(CAT[qk.cat]))}"></label>
-    ${isD ? '<label class="ck"><input type="checkbox" id="qPago" checked>Já está pago</label><label class="ck"><input type="checkbox" id="qFixa">Repetir todo mês (vai para Despesas fixas)</label>' : ''}
+    <div class="qpasso"><span>1</span>Digite o valor</div>
+    <div class="qval"><span>R$</span><input type="text" inputmode="decimal" id="qVal" placeholder="0,00" value="${esc(val)}" enterkeyhint="done"></div>
+    ${isD ? `<div class="qhoras" id="qHoras">${horasTxt(parseMoney(val))}</div>` : ''}
+    <div class="qpasso"><span>2</span>Toque ${isD ? 'no tipo do gasto' : 'no tipo da entrada'} e pronto</div>
+    <div class="qcats">${keys.map(k => `<button type="button" data-a="qCat" data-id="${k}">${cico(CAT[k])}<span>${esc(curto(CAT[k]))}</span></button>`).join('')}</div>
     <div class="err"></div>
-    <div class="foot"><button type="button" class="btn" data-a="fecharModal">Cancelar</button><button type="submit" class="btn p">Lançar ${isD ? 'gasto' : 'entrada'}</button></div>`;
-  f.onsubmit = e => {
-    e.preventDefault();
-    const v = parseMoney($('#qVal').value);
-    if (!(v > 0)) { f.querySelector('.err').textContent = 'Digite o valor.'; $('#qVal').focus(); return; }
-    const ym = todayYM();
-    if (!state.months[ym]) aplicarModelo(ym);
-    const m = state.months[ym], C = isD ? catD(qk.cat) : catE(qk.cat);
-    const it = { id: uid(), desc: $('#qDesc').value.trim() || curto(C), valor: v, cat: qk.cat, data: todayISO() };
-    if (isD) { it.pago = $('#qPago').checked; if ($('#qFixa').checked) virarFixa(it); m.despesas.push(it); } else m.entradas.push(it);
-    cur = ym; closeModal(); save(); render();
-    toast((isD ? 'Gasto de ' : 'Entrada de ') + BRL.format(v) + ' lançado em ' + curto(C) + '.');
-  };
+    <details class="qmais"><summary>Mais opções ${ic('chevron-down')}</summary>
+      <label>Descrição (opcional)<input type="text" id="qDesc" value="${esc(desc)}" placeholder="Ex.: padaria, Uber, presente"></label>
+      ${isD ? '<label class="ck"><input type="checkbox" id="qPago" checked>Já está pago</label><label class="ck"><input type="checkbox" id="qFixa">Repetir todo mês (vai para Despesas fixas)</label>' : ''}
+    </details>
+    <div class="foot"><button type="button" class="btn" data-a="fecharModal">Cancelar</button></div>`;
+  f.onsubmit = e => { e.preventDefault(); const q = $('#qVal'); if (q) q.blur(); f.querySelector('.err').textContent = parseMoney(q.value) > 0 ? '' : 'Digite o valor.'; };
+  const q = $('#qVal');
+  q.oninput = () => { const h = $('#qHoras'); if (h) h.innerHTML = horasTxt(parseMoney(q.value)); f.querySelector('.err').textContent = ''; };
   $('#modal').classList.remove('hidden');
+}
+function lancarRapido(cat) {
+  const f = $('#mform'), isD = qk.tipo === 'd', v = parseMoney($('#qVal').value);
+  if (!(v > 0)) { f.querySelector('.err').textContent = 'Primeiro digite o valor, depois toque no tipo.'; $('#qVal').focus(); return; }
+  const antes = JSON.stringify(state), ym = todayYM();
+  if (!state.months[ym]) aplicarModelo(ym);
+  const m = state.months[ym], C = isD ? catD(cat) : catE(cat);
+  const it = { id: uid(), desc: $('#qDesc').value.trim() || curto(C), valor: v, cat, data: todayISO() };
+  if (isD) { it.pago = $('#qPago').checked; if ($('#qFixa').checked) virarFixa(it); m.despesas.push(it); if (new Date().getHours() >= 22) state.settings.coruja = 1; } else m.entradas.push(it);
+  cur = ym; closeModal(); save(); render();
+  oferecerDesfazer(antes, (isD ? 'Gasto de ' : 'Entrada de ') + BRL.format(v) + ' lançado em ' + curto(C) + '.');
 }
 const icsTxt = t => String(t).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
 function gerarAgenda() {
@@ -2447,8 +2755,11 @@ function gerarAgenda() {
 Object.assign(ACT, {
   rapido: () => { qk = { tipo: 'd', cat: 'mercado' }; $('#mform').innerHTML = ''; abrirRapido(); $('#qVal').focus(); },
   qTipo: id => { qk.tipo = id; qk.cat = id === 'd' ? 'mercado' : 'salario'; abrirRapido(); },
-  qCat: id => { qk.cat = id; const ds = $('#qDesc'); document.querySelectorAll('.qcats button').forEach(b => b.classList.toggle('on', b.dataset.id === id)); if (ds) ds.placeholder = curto((qk.tipo === 'd' ? catD : catE)(id)); },
+  qCat: id => lancarRapido(id),
   agenda: () => gerarAgenda(),
+  tour: () => tourIniciar(),
+  tourProx: () => { if (tourI < TOUR.length - 1) { tourI++; tourMostrar(); } else tourFim(); },
+  tourFim: () => tourFim(),
   olho: () => { OCULTO = !OCULTO; state.settings.ocultar = OCULTO; save(); render(); toast(OCULTO ? 'Valores ocultos.' : 'Valores visíveis.'); },
   tema: id => { state.settings.tema = id; save(); aplicarTema(); document.querySelectorAll('#cfgTema button').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }
 });
@@ -2514,7 +2825,7 @@ function syncIniciar() {
   SYNC.iniciado = fbApi().then(api => new Promise(ok => {
     let primeira = true;
     api.onAuth(u => {
-      SYNC.user = u;
+      SYNC.user = u; if (!state.settings.logou) { state.settings.logou = 1; }
       if (u) syncConectar(u); else { syncParar(); SYNC.status = 'off'; renderSyncUI(); }
       if (primeira) { primeira = false; ok(); }
     });
@@ -2570,7 +2881,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v44';
+const APP_VER = 'prospero-v45';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -2746,7 +3057,7 @@ Object.assign(ACT, {
     onb.step++; renderOnb();
   },
   onbBack: () => { onb.step = Math.max(0, onb.step - 1); renderOnb(); },
-  onbVer: () => { fecharOnb(); render(); window.scrollTo(0, 0); toast('Seu mês está pronto!'); },
+  onbVer: () => { fecharOnb(); render(); window.scrollTo(0, 0); if (!state.settings.tourOk) setTimeout(tourIniciar, 500); else toast('Seu mês está pronto!'); },
   onbPular: () => concluirOnb(true),
   onbFim: () => concluirOnb(false),
   onbBackup: () => $('#fileImport').click(),
@@ -2778,7 +3089,11 @@ if (!novo) state.settings.onboarded = true;
 fixasNoMesAtual();
 save();
 render();
-if (novo) abrirOnb(); else talvezRetrato();
+const pedeGasto = /[?&]gasto=1/.test(location.search);
+if (pedeGasto) history.replaceState(null, '', location.pathname);
+if (novo) abrirOnb(); else if (pedeGasto) setTimeout(() => ACT.rapido(), 300); else {
+  if (!state.settings.tourOk) setTimeout(tourIniciar, 400); else talvezRetrato();
+}
 checarVersao();
 // Funciona sem internet quando aberto pelo site (celular)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
