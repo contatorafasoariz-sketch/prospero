@@ -61,7 +61,7 @@
   .hx .hb{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:2px 0 6px;font-variant-numeric:tabular-nums}
   .hx .hs{font-size:13px;color:#e4d8ff}
   .hx.hneg .hb{color:#fecdd3}
-  .content{padding:0 36px 60px;margin-top:-50px;max-width:1292px}
+  .content{padding:0 36px 130px;margin-top:-50px;max-width:1292px}
   /* botões */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:13.5px;line-height:1.2;text-decoration:none}
   .btn:hover{border-color:#d6d2e6;background:var(--panel2)}
@@ -277,6 +277,8 @@
   .fab.dica .i{width:22px;height:22px;stroke-width:2}
   .fab.trof{bottom:154px;width:46px;height:46px;right:34px;background:#fef3c7;color:#b45309;border:1.5px solid #fcd34d;box-shadow:0 8px 20px rgba(180,83,9,.2)}
   .fab.trof .i{width:22px;height:22px;stroke-width:2}
+  .fab.trof,.fab.dica{transition:opacity .25s,transform .25s}
+  body.rolou .fab.trof,body.rolou .fab.dica{opacity:0;transform:scale(.5);pointer-events:none}
   .tbad{position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%);background:#f59e0b;color:#422006;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap;display:none;box-shadow:0 4px 10px rgba(180,83,9,.25)}
   .tbad.on{display:block}
   body.dark .fab.trof{background:#3a2a0a;border-color:#92400e;color:#fcd34d}
@@ -584,7 +586,7 @@
     .head .monthbar .btn{padding:5px}
     .monthbar .btn .i{width:16px;height:16px}
     .hx .hb{font-size:32px}
-    .content{padding:0 12px 104px;margin-top:-46px}
+    .content{padding:0 12px 170px;margin-top:-46px}
     .g4{gap:10px}
     .grid{gap:10px;margin-bottom:10px}
     .card{padding:15px}
@@ -1671,6 +1673,8 @@ const VIEWS = {
 };
 const mobile = () => window.matchMedia('(max-width:760px)').matches;
 const PRINCIPAIS = ['resumo', 'modelo', 'aplicacao'];
+function marcarRolagem() { document.body.classList.toggle('rolou', window.scrollY > 120); }
+window.addEventListener('scroll', marcarRolagem, { passive: true });
 function render() {
   const mob = mobile();
   const navBtn = k => `<button data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${mob ? VIEWS[k][2] : VIEWS[k][1]}</span></button>`;
@@ -2566,7 +2570,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v43';
+const APP_VER = 'prospero-v44';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
