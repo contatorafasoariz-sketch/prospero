@@ -391,6 +391,17 @@
   body.dark .gtop .gval{color:#4ade80} body.dark .gsobra{background:rgba(22,163,74,.15);color:#86efac}
   body.dark .sadd.a{background:rgba(217,119,6,.18);color:#fcd34d}
 
+
+  /* ===== Começo em 2 perguntas ===== */
+  .ob-q{font-size:12px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+  .ob-val{margin-top:4px}
+  .ob-prev{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:#ecfdf5;color:#065f46;font-size:14px}
+  .ob-prev .i{width:18px;height:18px;flex:none} .ob-prev b{font-size:16px}
+  .ob-res{display:flex;flex-direction:column;align-items:center;gap:2px;margin:18px 0 16px;padding:22px 16px;border-radius:16px;background:linear-gradient(135deg,#4c1d95,#7c3aed);color:#fff;text-align:center}
+  .ob-res span{font-size:14px;color:#e4d8ff} .ob-res b{font-size:40px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .ob-lin{margin-top:4px}
+  body.dark .ob-prev{background:rgba(22,163,74,.15);color:#86efac}
+
   /* ===== Modo escuro ===== */
   body.dark{--bg:#0f0d18; --panel:#191626; --panel2:#211d31; --line:#2d2840; --line2:#242036; --text:#ece9f6; --muted:#a19cb8;
     --brandSoft:#2b2246; --green:#4ade80; --red:#f87171; --amber:#fbbf24; --blue:#7aa7ff; --violet:#c4b5fd; --shadow:0 1px 2px rgba(0,0,0,.3)}
@@ -1910,7 +1921,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v21';
+const APP_VER = 'prospero-v22';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1993,60 +2004,58 @@ Object.assign(ACT, {
 
 /* ================= Boas-vindas (primeiro uso) ================= */
 let onb = null;
-const ONB_SUG = [['Salário', 'salario', 5, 'util'], ['Freelance', 'extra', 10, 'corrido'], ['Aluguel recebido', 'outros', 10, 'corrido'], ['Pensão', 'outros', 10, 'corrido'], ['Rendimentos', 'rendimentos', 1, 'corrido']];
 function abrirOnb() {
-  onb = { step: 0, nome: state.settings.nome || '', entradas: state.template.entradas.map(e => ({ ...e })), sug: null };
+  onb = { step: 0, nome: state.settings.nome || '', renda: 0 };
   renderOnb(); $('#onb').classList.remove('hidden'); document.body.style.overflow = 'hidden';
 }
 function fecharOnb() { $('#onb').classList.add('hidden'); document.body.style.overflow = ''; onb = null; }
 function renderOnb() {
   const st = onb.step;
-  const top = `<div class="ob-top"><div class="ob-brand"><img src="icons/logo.svg" alt=""><span class="wm">Próspero</span><span class="by">by <b>R4F4</b></span></div>${st ? `<button class="ob-skip" data-a="onbPular">Pular por enquanto</button>` : ''}</div>
-    <div class="ob-dots">${[0, 1, 2].map(i => `<span class="${i <= st ? 'on' : ''}"></span>`).join('')}</div>`;
+  const top = `<div class="ob-top"><div class="ob-brand"><img src="icons/logo.svg" alt=""><span class="wm">Próspero</span><span class="by">by <b>R4F4</b></span></div>${st && st < 3 ? `<button class="ob-skip" data-a="onbPular">Pular por enquanto</button>` : ''}</div>
+    ${st < 3 ? `<div class="ob-dots">${[0, 1, 2].map(i => `<span class="${i <= st ? 'on' : ''}"></span>`).join('')}</div>` : ''}`;
   let body = '';
   if (st === 0) body = `<div class="ob-hero"><img src="icons/logo.svg" alt=""><h2>Boas-vindas ao Próspero</h2>
-      <p class="ob-sub" style="margin-bottom:0">Organize seu mês e descubra quanto sobra para investir.</p></div>
+      <p class="ob-sub" style="margin-bottom:0">Seu dinheiro organizado, sem complicação. Leva 1 minuto.</p></div>
     <div class="ob-feats">
-      <div><span class="sb b">${ic('wallet')}</span>Lance suas entradas e despesas e veja na hora quanto sobra.</div>
-      <div><span class="sb v">${ic('trending-up')}</span>Aplique a sobra todo mês e acompanhe o quanto você já guardou.</div>
-      <div><span class="sb a">${ic('shield')}</span>Monte sua reserva de emergência e seus objetivos.</div>
+      <div><span class="sb b">${ic('wallet')}</span>Saiba quanto você pode gastar por dia sem apertar no fim do mês.</div>
+      <div><span class="sb r">${ic('receipt')}</span>Cadastre suas contas fixas uma vez: elas entram sozinhas todo mês.</div>
+      <div><span class="sb g">${ic('coins')}</span>Guarde o que sobra e veja seu dinheiro crescer.</div>
     </div>
     <label class="flabel">Como você quer ser chamado(a)?<input type="text" id="onbNome" value="${esc(onb.nome)}" placeholder="Seu nome ou apelido" maxlength="30"></label>
     <div class="ob-foot"><div style="display:flex;flex-direction:column;gap:10px"><button class="ob-link" data-a="onbConta">${ic('repeat')} Já tenho uma conta</button><button class="ob-link" data-a="onbBackup">${ic('upload')} Já tenho um backup</button></div><button class="btn p" data-a="onbNext">Começar ${ic('chev-right')}</button></div>`;
-  if (st === 1) {
-    const sg = onb.sug || ['', 'salario', 5, 'util'];
-    body = `<h2>De onde vem o seu dinheiro?</h2>
-    <p class="ob-sub">Cadastre as rendas que entram todo mês: salário, freelance, pensão… Se o valor muda de um mês para o outro, deixe em branco e preencha depois.</p>
-    <div class="ob-sugs">${ONB_SUG.map((x, i) => `<button data-a="onbSug" data-id="${i}">${ic('plus')} ${x[0]}</button>`).join('')}</div>
-    <form class="ob-add" id="onbForm" autocomplete="off">
-      <label class="full">Nome da entrada<input type="text" id="oeDesc" value="${esc(sg[0])}" placeholder="Ex.: Salário"></label>
-      <label>Valor (opcional)<input type="text" inputmode="decimal" id="oeValor" placeholder="0,00"></label>
-      <label>Categoria<select id="oeCat">${Object.entries(CAT_ENT).map(([k, c]) => `<option value="${k}" ${k === sg[1] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select></label>
-      <label class="full">Cai no dia<div class="ob-dia"><input type="number" id="oeDia" min="1" max="31" value="${sg[2]}"><select id="oeTipo"><option value="corrido" ${sg[3] === 'corrido' ? 'selected' : ''}>do mês (ex.: todo dia 10)</option><option value="util" ${sg[3] === 'util' ? 'selected' : ''}>º dia útil (ex.: 5º dia útil)</option></select></div></label>
-      <div class="full"><button type="submit" class="btn p" style="width:100%">${ic('plus')} Adicionar entrada</button></div>
-    </form>
-    <div class="ob-list">${onb.entradas.map((e, i) => `<div class="ob-item">${cico(catE(e.cat))}<div class="t"><b>${esc(e.desc)}</b><span>${diaLabel(e)} · ${e.valor ? fmt(e.valor) : 'valor varia'}</span></div><button class="ico" data-a="onbDelEnt" data-id="${i}" title="Remover">${ic('trash')}</button></div>`).join('')}</div>
-    <div class="ob-foot"><button class="btn" data-a="onbBack">${ic('chev-left')} Voltar</button><button class="btn p" data-a="onbNext">${onb.entradas.length ? 'Continuar' : 'Pular esta etapa'} ${ic('chev-right')}</button></div>`;
-  }
-  if (st === 2) body = `<h2>Quais são suas despesas fixas?</h2>
-    <p class="ob-sub">Desmarque o que você não tem e coloque o valor de cada uma. Se ainda não souber o valor, deixe em branco. Dá para mudar tudo depois em "Despesas fixas".</p>
+  if (st === 1) body = `<div class="ob-q">Pergunta 1 de 2</div><h2>Quanto você ganha por mês?</h2>
+    <p class="ob-sub">Some salário e outras rendas. Pode ser um valor aproximado.</p>
+    <div class="qval ob-val"><span>R$</span><input type="text" inputmode="decimal" id="onbRenda" placeholder="0,00" value="${onb.renda ? moneyInput(onb.renda) : ''}"></div>
+    <p class="small muted" style="margin:10px 0 0">Entra como a entrada deste mês. Nos próximos meses é só tocar em <b>Adicionar entrada</b>.</p>
+    <div class="ob-foot"><button class="btn" data-a="onbBack">${ic('chev-left')} Voltar</button><button class="btn p" data-a="onbNext">Continuar ${ic('chev-right')}</button></div>`;
+  if (st === 2) body = `<div class="ob-q">Pergunta 2 de 2</div><h2>Quais contas você paga todo mês?</h2>
+    <p class="ob-sub">Desmarque o que você não tem e coloque o valor. Se não souber agora, deixe em branco.</p>
     <div class="ob-desp">${state.template.despesas.map(d => `<label class="ob-row"><input type="checkbox" data-od="${d.id}" checked>${cico(catD(d.cat))}<span class="t">${esc(d.desc)}<small>${diaLabel(d)}</small></span><input type="text" inputmode="decimal" data-ov="${d.id}" placeholder="0,00" value="${d.valor ? moneyInput(d.valor) : ''}"></label>`).join('')}</div>
-    <div class="ob-tot"><span>Despesas marcadas</span><b id="onbTot">${fmt(0)}</b></div>
-    <div class="ob-foot"><button class="btn" data-a="onbBack">${ic('chev-left')} Voltar</button><button class="btn p" data-a="onbFim">Começar meu mês ${ic('chev-right')}</button></div>`;
+    <div class="ob-tot"><span>Contas por mês</span><b id="onbTot">${fmt(0)}</b></div>
+    ${onb.renda > 0 ? `<div class="ob-prev">${ic('wallet')}<span>Assim, você poderá gastar <b id="onbDia">—</b> por dia</span></div>` : ''}
+    <div class="ob-foot"><button class="btn" data-a="onbBack">${ic('chev-left')} Voltar</button><button class="btn p" data-a="onbFim">Ver meu resultado ${ic('chev-right')}</button></div>`;
+  if (st === 3) {
+    const g = gastoDia(), c = calc(cur), meta = c.E * state.settings.metaPct / 100;
+    body = `<div class="ob-hero"><h2>Pronto${onb.nome ? ', ' + esc(onb.nome) : ''}!</h2><p class="ob-sub" style="margin-bottom:0">Com o que você informou:</p></div>
+    <div class="ob-res"><span>Você pode gastar</span><b>${fmt(g ? g.porDia : 0)}</b><span>por dia até o fim do mês</span></div>
+    <div class="glin ob-lin">
+      <div><span>${cico(['', '#2563eb', 'wallet'])}Entra</span><b class="blu">${fmt(c.E)}</b></div>
+      <div><span>${cico(['', '#dc2626', 'receipt'])}Contas fixas</span><b class="neg">− ${fmt(c.saidas)}</b></div>
+      ${meta > 0.004 ? `<div><span>${cico(['', '#16a34a', 'coins'])}Para guardar (${state.settings.metaPct}%)</span><b class="pos">− ${fmt(meta)}</b></div>` : ''}
+    </div>
+    <p class="small muted" style="margin:14px 0 0;line-height:1.5">Esse valor fica sempre no topo do <b>Início</b> e diminui na hora quando você lança um gasto.</p>
+    <div class="ob-foot" style="justify-content:flex-end"><button class="btn p" data-a="onbVer">Ver meu mês ${ic('chev-right')}</button></div>`;
+  }
   $('#onb').innerHTML = `<div class="ob-wrap">${top}<div class="ob-card">${body}</div></div>`;
   $('#onb').scrollTop = 0;
-  if (st === 1) $('#onbForm').onsubmit = e => {
-    e.preventDefault();
-    const desc = $('#oeDesc').value.trim(); if (!desc) { $('#oeDesc').focus(); return; }
-    const tipoDia = $('#oeTipo').value, dia = Math.min(tipoDia === 'util' ? 23 : 31, Math.max(1, Math.round(+$('#oeDia').value || 1)));
-    onb.entradas.push({ id: uid(), desc, cat: $('#oeCat').value, valor: parseMoney($('#oeValor').value), dia, tipoDia });
-    onb.sug = null; renderOnb();
-  };
   if (st === 2) totOnb();
+  if (st === 1) { const r = $('#onbRenda'); r.onkeydown = e => { if (e.key === 'Enter') ACT.onbNext(); }; setTimeout(() => r.focus(), 50); }
 }
 function totOnb() {
   let t = 0; document.querySelectorAll('[data-od]').forEach(c => { if (c.checked) t += parseMoney(document.querySelector(`[data-ov="${c.dataset.od}"]`).value); });
   const el = $('#onbTot'); if (el) el.textContent = fmt(t);
+  const d = $('#onbDia');
+  if (d) { const hoje = +todayISO().slice(8, 10), dias = diasNoMes(todayYM()) - hoje + 1, livre = onb.renda - t - onb.renda * state.settings.metaPct / 100; d.textContent = fmt(Math.max(0, livre) / dias); }
 }
 function concluirOnb(pulou) {
   if (onb.step === 2) {
@@ -2054,21 +2063,22 @@ function concluirOnb(pulou) {
     state.template.despesas.forEach(d => { const c = document.querySelector(`[data-od="${d.id}"]`); if (!c || c.checked) { if (c) d.valor = parseMoney(document.querySelector(`[data-ov="${d.id}"]`).value); keep.push(d); } });
     state.template.despesas = keep;
   }
-  state.template.entradas = onb.entradas;
   state.settings.onboarded = true;
   cur = todayYM(); view = 'resumo';
   if (!pulou && !state.months[cur]) aplicarModelo(cur);
+  if (!pulou && onb.renda > 0) getM(cur).entradas.push({ id: uid(), desc: 'Salário', cat: 'salario', valor: onb.renda, data: todayISO() });
+  if (!pulou && onb.renda > 0) { save(); onb.step = 3; renderOnb(); return; }
   fecharOnb(); save(); render(); window.scrollTo(0, 0);
   toast(pulou ? 'Tudo bem! Você pode configurar depois em "Despesas fixas".' : 'Seu mês está pronto. Bons investimentos!');
 }
 Object.assign(ACT, {
   onbNext: () => {
     if (onb.step === 0) { onb.nome = $('#onbNome').value.trim(); state.settings.nome = onb.nome; }
+    if (onb.step === 1) onb.renda = parseMoney($('#onbRenda').value);
     onb.step++; renderOnb();
   },
   onbBack: () => { onb.step = Math.max(0, onb.step - 1); renderOnb(); },
-  onbSug: id => { onb.sug = ONB_SUG[+id]; renderOnb(); const v = $('#oeValor'); v.focus(); v.scrollIntoView({ block: 'center' }); },
-  onbDelEnt: id => { onb.entradas.splice(+id, 1); renderOnb(); },
+  onbVer: () => { fecharOnb(); render(); window.scrollTo(0, 0); toast('Seu mês está pronto!'); },
   onbPular: () => concluirOnb(true),
   onbFim: () => concluirOnb(false),
   onbBackup: () => $('#fileImport').click()
