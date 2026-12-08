@@ -287,7 +287,11 @@
   .cq-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
   .cq{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;font-size:12px;font-weight:700;line-height:1.25;position:relative}
   .md{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;border:2.5px solid var(--t);background:color-mix(in srgb,var(--t) 13%,var(--panel));color:var(--t)}
-  .md .i{width:24px;height:24px}
+  .md{width:60px;height:60px;flex-direction:column;gap:1px}
+  .md .i{width:22px;height:22px}
+  .md .tn{font-style:normal;font-size:7.5px;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1;color:var(--t)}
+  .cq.off .md .tn{color:color-mix(in srgb,var(--t) 70%,var(--muted))}
+  .cqprox .md .tn{display:none}
   .cq.off{color:var(--muted);font-weight:600} .cq.off .md{background:var(--panel2);color:var(--muted);border-style:dashed;border-color:color-mix(in srgb,var(--t) 45%,var(--line))}
   .cq .nv{position:absolute;top:-4px;left:calc(50% + 12px);background:#7c3aed;color:#fff;font-size:9px;padding:1px 5px;border-radius:99px;font-weight:800}
   .cqcat{border:1px solid var(--line);border-radius:14px;margin-top:8px;padding:0 12px}
@@ -300,27 +304,27 @@
   .cqcat .cq-grid{padding:4px 0 4px} .cqcat .cq-info{margin:12px 0}
   .nivcard{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#f5f3ff,#fef3c7);border-radius:16px;padding:14px;margin:8px 0}
   body.dark .nivcard{background:linear-gradient(135deg,#241f3a,#3a2a0a)}
-  .nivcard>.ne{font-size:46px;line-height:1}
+  .nivcard>.ne{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;flex:none} body.dark .nivcard>.ne{background:rgba(255,255,255,.12)}
   .nivcard .nt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .nivcard .nt b{font-size:18px} .nivcard .nt span{font-size:12px;color:var(--muted)} .nivcard small{font-size:12.5px}
   .nivcard .cq-bar{margin:6px 0 3px;background:rgba(255,255,255,.7)} .nivcard .cq-bar div{background:#7c3aed}
-  .nivtrilha{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);margin:2px 0 4px}
-  .nivtrilha span{white-space:nowrap;opacity:.5} .nivtrilha span.on{opacity:1;font-weight:700;color:var(--text)}
-  .nivtrilha i{flex:1;height:2px;background:var(--line);min-width:4px}
+  .nivtrilha{display:flex;justify-content:space-between;align-items:center;margin:2px 0 4px}
+  .nivtrilha span{display:flex;opacity:.28;filter:grayscale(1)} .nivtrilha span.ja{opacity:.9;filter:none}
+  .nivtrilha span.on{opacity:1;filter:none;background:#f5f3ff;border:2px solid #7c3aed;border-radius:50%;padding:2px;margin:-4px} body.dark .nivtrilha span.on{background:#241f3a}
   .cqsub{font-size:13px;font-weight:800;margin:16px 0 4px}
   .cqprox{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line2)}
   .cqprox .md{width:42px;height:42px;opacity:.75} .cqprox .md .i{width:20px;height:20px}
   .cqprox>div{flex:1;min-width:0} .cqprox b{font-size:13px;display:block} .cqprox span{font-size:12px;color:var(--muted);display:block;line-height:1.35}
   .cqprox .pb{height:6px;border-radius:9px;background:var(--panel2);margin-top:5px;overflow:hidden} .cqprox .pb div{height:100%;background:#7c3aed;border-radius:9px}
   .cqprox em{font-style:normal;font-weight:800;font-size:13px;color:#7c3aed}
-  .cel .cniv{font-size:76px;line-height:1;margin:12px 0 8px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+  .cel .cniv{width:130px;height:130px;border-radius:50%;background:#f5f3ff;display:flex;align-items:center;justify-content:center;margin:12px auto 8px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
   .nivel{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);color:#fff;padding:3px 10px 3px 7px;border-radius:99px;white-space:nowrap}
-  .nivel .ne{font-size:14px;line-height:1}
+  .nivel .ne{width:22px;height:22px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center}
   .cq small{font-weight:600;color:var(--muted);font-size:11px}
   .cq-info{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:14px;line-height:1.5;min-height:20px}
   .cel{text-align:center;position:relative;padding-top:8px;overflow:hidden}
   .cel .cmed{--t:#d97706;width:92px;height:92px;margin:6px auto 10px;border-radius:50%;background:color-mix(in srgb,var(--t) 13%,var(--panel));border:3px solid var(--t);color:var(--t);display:flex;align-items:center;justify-content:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
-  .cel .cmed .i{width:42px;height:42px}
+  .cel .cmed{flex-direction:column;gap:3px} .cel .cmed .i{width:40px;height:40px} .cel .cmed .tn{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--t)}
   .cel h3{justify-content:center;margin:2px 0 4px;font-size:20px}
   .cel p{margin:0 0 6px;color:var(--muted);font-size:14px}
   .conf{position:absolute;inset:0;pointer-events:none}
@@ -2037,7 +2041,20 @@ const CONQ = [
 ];
 const CONQ_ID = Object.fromEntries(CONQ.map(c => [c[0], c]));
 const COL_IDS = ['col10', 'col25', 'col50', 'col99'];
-const NIVEIS = [['Semente', '🌱', 0], ['Broto', '🌿', 100], ['Árvore', '🌳', 600], ['Floresta', '🌲', 1800]];
+// [nome, desenho (SVG 56x56), pontos para chegar]
+const NIVEIS = [
+  ['Semente', '<rect x="6" y="40" width="44" height="6" rx="3" fill="#BA7517"/><ellipse cx="28" cy="36" rx="7" ry="5" fill="#854F0B"/><path d="M26 33 q2 -3 4 0" stroke="#FAC775" stroke-width="1.5" fill="none"/>', 0],
+  ['Broto', '<rect x="6" y="40" width="44" height="6" rx="3" fill="#BA7517"/><path d="M28 40 V30" stroke="#3B6D11" stroke-width="2.5" stroke-linecap="round"/><path d="M28 31 q-7 -1 -8 -7 q6 0 8 7z" fill="#639922"/><path d="M28 31 q7 -1 8 -7 q-6 0 -8 7z" fill="#97C459"/>', 40],
+  ['Muda', '<rect x="6" y="40" width="44" height="6" rx="3" fill="#BA7517"/><path d="M28 40 V20" stroke="#3B6D11" stroke-width="2.5" stroke-linecap="round"/><path d="M28 34 q-8 0 -10 -6 q7 -1 10 6z" fill="#639922"/><path d="M28 28 q8 0 10 -6 q-7 -1 -10 6z" fill="#97C459"/><path d="M28 22 q-6 -1 -7 -7 q6 1 7 7z" fill="#639922"/>', 120],
+  ['Planta', '<rect x="6" y="40" width="44" height="6" rx="3" fill="#BA7517"/><path d="M28 40 V18 M28 30 L20 24 M28 26 L36 20" stroke="#3B6D11" stroke-width="2.5" stroke-linecap="round"/><circle cx="19" cy="22" r="5" fill="#639922"/><circle cx="37" cy="18" r="5" fill="#97C459"/><circle cx="28" cy="15" r="6" fill="#639922"/>', 250],
+  ['Arbusto', '<rect x="6" y="40" width="44" height="6" rx="3" fill="#BA7517"/><circle cx="20" cy="32" r="9" fill="#639922"/><circle cx="36" cy="32" r="9" fill="#639922"/><circle cx="28" cy="26" r="10" fill="#97C459"/>', 450],
+  ['Árvore jovem', '<rect x="6" y="40" width="44" height="6" rx="3" fill="#BA7517"/><rect x="26" y="26" width="4" height="15" rx="1" fill="#854F0B"/><circle cx="28" cy="20" r="10" fill="#639922"/>', 700],
+  ['Árvore', '<rect x="6" y="40" width="44" height="6" rx="3" fill="#BA7517"/><rect x="25" y="24" width="6" height="17" rx="1" fill="#854F0B"/><circle cx="20" cy="20" r="9" fill="#3B6D11"/><circle cx="36" cy="20" r="9" fill="#3B6D11"/><circle cx="28" cy="13" r="11" fill="#639922"/>', 1000],
+  ['Dando frutos', '<rect x="6" y="40" width="44" height="6" rx="3" fill="#BA7517"/><rect x="25" y="24" width="6" height="17" rx="1" fill="#854F0B"/><circle cx="20" cy="20" r="9" fill="#3B6D11"/><circle cx="36" cy="20" r="9" fill="#3B6D11"/><circle cx="28" cy="13" r="11" fill="#639922"/><circle cx="20" cy="21" r="2.6" fill="#EF9F27"/><circle cx="35" cy="22" r="2.6" fill="#EF9F27"/><circle cx="29" cy="11" r="2.6" fill="#EF9F27"/><circle cx="24" cy="15" r="2.6" fill="#EF9F27"/>', 1400],
+  ['Pomar', '<rect x="4" y="40" width="48" height="6" rx="3" fill="#BA7517"/><rect x="11" y="30" width="3" height="11" fill="#854F0B"/><circle cx="12.5" cy="26" r="7" fill="#639922"/><circle cx="11" cy="25" r="2" fill="#EF9F27"/><rect x="42" y="30" width="3" height="11" fill="#854F0B"/><circle cx="43.5" cy="26" r="7" fill="#639922"/><circle cx="45" cy="25" r="2" fill="#EF9F27"/><rect x="26.5" y="26" width="3" height="15" fill="#854F0B"/><circle cx="28" cy="19" r="9" fill="#3B6D11"/><circle cx="26" cy="18" r="2.2" fill="#EF9F27"/><circle cx="31" cy="21" r="2.2" fill="#EF9F27"/>', 1900],
+  ['Floresta próspera', '<circle cx="44" cy="10" r="5" fill="#EF9F27"/><rect x="3" y="40" width="50" height="6" rx="3" fill="#BA7517"/><path d="M10 40 L16 22 L22 40z" fill="#3B6D11"/><path d="M34 40 L40 22 L46 40z" fill="#3B6D11"/><path d="M19 40 L28 14 L37 40z" fill="#639922"/><path d="M4 40 L8 30 L12 40z" fill="#97C459"/><path d="M44 40 L48 30 L52 40z" fill="#97C459"/>', 2600]
+];
+const nivSvg = (n, px, cls) => `<svg class="nsvg ${cls || ''}" width="${px}" height="${px}" viewBox="0 0 56 56" aria-hidden="true">${n[1]}</svg>`;
 function pontosConq() { return Object.keys(state.conq || {}).reduce((s, id) => s + (CONQ_ID[id] ? TIER[CONQ_ID[id][5]][2] : 0), 0); }
 function nivelAtual() {
   const pts = pontosConq(); let i = 0; NIVEIS.forEach((n, j) => { if (pts >= n[2]) i = j; });
@@ -2174,7 +2191,7 @@ function atualizarTrofeu() {
   const n = Object.values(state.conq || {}).filter(x => !x.v).length;
   b.textContent = n === 1 ? '1 nova' : n + ' novas'; b.classList.toggle('on', n > 0);
   const nv = $('#nivel');
-  if (nv) { const L = nivelAtual(); nv.innerHTML = `<span class="ne">${L.n[1]}</span>Nível ${L.n[0]}`; nv.style.display = view === 'resumo' && state.settings.onboarded ? '' : 'none'; }
+  if (nv) { const L = nivelAtual(); nv.innerHTML = `<span class="ne">${nivSvg(L.n, 18)}</span>Nível ${L.i + 1} · ${L.n[0]}`; nv.style.display = view === 'resumo' && state.settings.onboarded ? '' : 'none'; }
 }
 function checarConquistas() {
   if (!state.settings.onboarded || onb || tourAtivo || !state.settings.tourOk) return;
@@ -2193,7 +2210,7 @@ function checarConquistas() {
 }
 function medalha(c, g, big) {
   const t = TIER[c[5]];
-  return `<span class="md ${big ? 'big' : ''}" style="--t:${t[1]}">${ic(g ? c[4] : 'lock')}</span>`;
+  return `<span class="md ${big ? 'big' : ''}" style="--t:${t[1]}">${ic(g ? c[4] : 'lock')}<em class="tn">${t[0]}</em></span>`;
 }
 function celebrar(ids, nivel) {
   const c = CONQ_ID[ids[0]], cores = ['#7c3aed', '#f59e0b', '#16a34a', '#db2777', '#2563eb', '#fcd34d'];
@@ -2201,8 +2218,8 @@ function celebrar(ids, nivel) {
   const t = TIER[c[5]], f = $('#mform');
   f.innerHTML = `<div class="cel"><div class="conf">${conf}</div>
     <div class="small" style="font-weight:800;color:#b45309;letter-spacing:.04em">${nivel ? 'VOCÊ SUBIU DE NÍVEL!' : 'NOVA CONQUISTA'}</div>
-    ${nivel ? `<div class="cniv">${nivel[1]}</div><h3>Nível ${nivel[0]}</h3><p>Suas conquistas fizeram você crescer. Continue assim!</p><p class="small">E ganhou: <b>${c[2]}</b>${ids.length > 1 ? ` e mais ${ids.length - 1}` : ''}</p>`
-      : `<div class="cmed" style="--t:${t[1]}">${ic(c[4])}</div><h3>${c[2]}</h3><p>${c[3]}</p><p class="small"><b style="color:${t[1]}">${t[0]}</b> · +${t[2]} pontos</p>
+    ${nivel ? `<div class="cniv">${nivSvg(nivel, 110)}</div><h3>Nível ${NIVEIS.indexOf(nivel) + 1} · ${nivel[0]}</h3><p>Suas conquistas fizeram você crescer. Continue assim!</p><p class="small">E ganhou: <b>${c[2]}</b>${ids.length > 1 ? ` e mais ${ids.length - 1}` : ''}</p>`
+      : `<div class="cmed" style="--t:${t[1]}">${ic(c[4])}<em class="tn">${t[0]}</em></div><h3>${c[2]}</h3><p>${c[3]}</p><p class="small"><b style="color:${t[1]}">${t[0]}</b> · +${t[2]} pontos</p>
     ${ids.length > 1 ? `<p class="small">E mais ${ids.length - 1} conquista${ids.length > 2 ? 's' : ''} nova${ids.length > 2 ? 's' : ''}!</p>` : ''}`}</div>
     <div class="foot" style="margin-top:16px"><button type="button" class="btn" data-a="fecharModal">Continuar</button><button type="button" class="btn p" data-a="conquistas">${ic('trophy')}Ver conquistas</button></div>`;
   f.onsubmit = e => e.preventDefault(); $('#modal').classList.remove('hidden');
@@ -2213,10 +2230,10 @@ function abrirConquistas() {
   const falta = L.prox ? L.prox[2] - L.pts : 0, pNiv = L.prox ? (L.pts - L.n[2]) / (L.prox[2] - L.n[2]) * 100 : 100;
   const f = $('#mform');
   f.innerHTML = `<h3>${ic('trophy')}Suas conquistas</h3>
-    <div class="nivcard"><div class="ne">${L.n[1]}</div><div class="nt"><b>Nível ${L.n[0]}</b><span>${L.pts} pontos · ${tem} de ${CONQ.length} conquistas</span>
+    <div class="nivcard"><div class="ne">${nivSvg(L.n, 64)}</div><div class="nt"><b>Nível ${L.i + 1} · ${L.n[0]}</b><span>${L.pts} pontos · ${tem} de ${CONQ.length} conquistas</span>
       <div class="cq-bar"><div style="width:${Math.max(3, pNiv)}%"></div></div>
-      <small>${L.prox ? `Faltam <b>${falta} pontos</b> para ${L.prox[1]} ${L.prox[0]}` : 'Você chegou ao nível máximo!'}</small></div></div>
-    <div class="nivtrilha">${NIVEIS.map((n, i) => `<span class="${i <= L.i ? 'on' : ''}">${n[1]} ${n[0]}</span>`).join('<i></i>')}</div>
+      <small>${L.prox ? `Faltam <b>${falta} pontos</b> para o nível ${L.i + 2} · ${L.prox[0]}` : 'Você chegou ao nível máximo!'}</small></div></div>
+    <div class="nivtrilha">${NIVEIS.map((n, i) => `<span class="${i < L.i ? 'ja' : i === L.i ? 'on' : ''}" title="${n[0]}">${nivSvg(n, 28)}</span>`).join('')}</div>
     ${prox.length ? `<div class="cqsub">Mais perto de ganhar</div>${prox.map(c => `<div class="cqprox">${medalha(c, true)}<div><b>${c[2]}</b><span>${c[3]}</span><div class="pb"><div style="width:${Math.round(e[c[0]].p * 100)}%"></div></div></div><em>${Math.round(e[c[0]].p * 100)}%</em></div>`).join('')}` : ''}
     <div class="cqsub">Todas as conquistas <span class="muted">· toque para abrir</span></div>
     ${CQ_CATS.map(([cat, nome, icn]) => { const l = CONQ.filter(c => c[1] === cat), n = l.filter(c => state.conq[c[0]]).length, nova = l.some(c => state.conq[c[0]] && !state.conq[c[0]].v);
@@ -2639,7 +2656,7 @@ const TOUR = [
   ['.hx', 'Quanto você pode gastar hoje', 'Este é o número mais importante do app: quanto dá para gastar <b>hoje</b> sem atrapalhar o mês. Ele muda sozinho conforme você lança seus gastos.'],
   ['#fab', 'Gastou? Toque no +', 'Digite o valor e toque no tipo do gasto (mercado, lanche, transporte...). <b>Pronto, está lançado.</b>'],
   ['.nav [data-v="aplicacao"]', 'Guardar dinheiro', 'Aqui você guarda dinheiro para a <b>reserva de emergência</b> e para os seus <b>sonhos</b>.'],
-  ['#fabTrof', 'Suas conquistas', 'Cada passo vira uma medalha e você sobe de nível: 🌱 Semente → 🌿 Broto → 🌳 Árvore → 🌲 Floresta.']
+  ['#fabTrof', 'Suas conquistas', 'Cada passo vira uma medalha e dá pontos. Com os pontos você sobe de nível: da semente até a floresta próspera.']
 ];
 function tourIniciar() {
   if (tourAtivo || onb) return;
@@ -2881,7 +2898,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v45';
+const APP_VER = 'prospero-v46';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
