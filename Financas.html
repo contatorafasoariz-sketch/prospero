@@ -903,6 +903,7 @@
   .gmv{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)}
   .gmt{flex:1;min-width:0} .gmt b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .gmt small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .gmval{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px} .gmv .acts{display:flex;gap:0}
+  .dsitem.click{cursor:pointer}
 </style>
 </head>
 <body>
@@ -3318,7 +3319,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v69';
+const APP_VER = 'prospero-v70';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -3791,14 +3792,14 @@ function abrirDesafios() {
   const e = desafioEstado(), feitos = state.desafiosFeitos || [];
   const f = $('#mform');
   const item = D => { const n = feitos.filter(x => x.id === D[0]).length, ativo = e && e.D[0] === D[0];
-      return `<div class="dsitem ${ativo ? 'on' : ''}">${cico(['', 'var(--brand2)', D[2]])}<div><b>${D[1]}</b><span>${D[3]}</span>${n ? `<em>${ic('trophy')}Vencido ${n === 1 ? '1 vez' : n + ' vezes'}</em>` : ''}</div>
-        ${ativo ? '<span class="dtag">Fazendo</span>' : e ? '' : `<button type="button" class="btn sm p" data-a="desComecar" data-id="${D[0]}">Começar</button>`}</div>`; };
+      return `<div class="dsitem ${ativo ? 'on' : 'click'}"${ativo ? '' : ` data-a="desComecar" data-id="${D[0]}"`}>${cico(['', 'var(--brand2)', D[2]])}<div><b>${D[1]}</b><span>${D[3]}</span>${n ? `<em>${ic('trophy')}Vencido ${n === 1 ? '1 vez' : n + ' vezes'}</em>` : ''}</div>
+        ${ativo ? '<span class="dtag">Fazendo</span>' : `<button type="button" class="btn sm ${e ? '' : 'p'}" data-a="desComecar" data-id="${D[0]}">${e ? 'Trocar' : 'Começar'}</button>`}</div>`; };
   f.innerHTML = `<h3>${ic('flag')}Desafios</h3>
     <p class="small muted" style="margin-top:-4px;line-height:1.5">Pequenas mudanças viram hábito. Comece por uma meta da semana: são só 7 dias. Acompanhe no Início.</p>
     ${e ? `<div class="dsatual"><b>Agora:</b> ${e.D[1]} · ${e.feitos} de ${e.dur} <button type="button" class="lk" data-a="desDesistir">Desistir</button></div>` : ''}
     <div class="dsgrp">Meta da semana · 7 dias</div>${DESAF.filter(desSemana).map(item).join('')}
     <div class="dsgrp">Desafios de 30 dias · valem troféu</div>${DESAF.filter(D => !desSemana(D)).map(item).join('')}
-    ${e ? '<div class="small muted" style="margin-top:8px">Termine (ou desista) do desafio atual para começar outro.</div>' : ''}
+    ${e ? '<div class="small muted" style="margin-top:8px">Dá para fazer um desafio por vez. Trocar apaga o progresso do atual.</div>' : ''}
     <div class="foot" style="margin-top:14px"><button type="button" class="btn p" data-a="fecharModal">Fechar</button></div>`;
   f.onsubmit = x => x.preventDefault(); $('#modal').classList.remove('hidden');
 }
@@ -3838,7 +3839,10 @@ Object.assign(ACT, {
   bioAtivar: () => bioAtivar(),
   bioNao: () => { closeModal(); render(); toast('Pronto! O app vai pedir a senha ao abrir.'); },
   desafios: () => abrirDesafios(),
-  desComecar: id => { state.desafio = { id, ini: todayISO(), dias: {} }; save(); closeModal(); view = 'resumo'; cur = todayYM(); render(); window.scrollTo(0, 0); toast('Desafio começou! Ele aparece aqui no Início.'); },
+  desComecar: id => {
+    const a = state.desafio, D = DESAF.find(x => x[0] === id); if (!D || (a && a.id === id)) return;
+    if (a) { const A = DESAF.find(x => x[0] === a.id); if (!confirm(`Trocar "${A ? A[1] : 'o desafio atual'}" por "${D[1]}"? O progresso do desafio atual vai sumir.`)) return; }
+    state.desafio = { id, ini: todayISO(), dias: {} }; save(); closeModal(); view = 'resumo'; cur = todayYM(); render(); window.scrollTo(0, 0); toast('Desafio começou! Ele aparece aqui no Início.'); },
   desRecomecar: () => { if (state.desafio) { state.desafio.ini = todayISO(); state.desafio.dias = {}; save(); render(); toast('Recomeçou! Dia 1 de ' + (desafioEstado()?.dur || 30) + '.'); } },
   desDesistir: () => { if (state.desafio && confirm('Desistir do desafio? O progresso dele vai sumir.')) { state.desafio = null; save(); if (!$('#modal').classList.contains('hidden')) abrirDesafios(); render(); } },
   desCheck: () => {
