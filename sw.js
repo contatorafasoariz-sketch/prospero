@@ -1,6 +1,6 @@
 // Faz o app abrir mesmo sem internet. Sempre tenta buscar a versÃ£o nova;
 // se estiver offline, usa a cÃ³pia guardada.
-const CACHE = 'prospero-v24';
+const CACHE = 'prospero-v25';
 const ARQUIVOS = ['./', './Financas.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/logo.svg', './icons/favicon.png'];
 
 self.addEventListener('install', e => {

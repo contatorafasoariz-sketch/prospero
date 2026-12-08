@@ -347,7 +347,8 @@
   .hx .hst i{width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.3)}
   .hx .hst.y i{background:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.3)}
   .hx .hst.r i{background:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.3)}
-  .hx .hst + .hs{margin-top:10px}
+  .hx .hpills + .hs{margin-top:10px}
+  .hpills{display:flex;flex-wrap:wrap;gap:6px} .hx .hst.fogo{background:rgba(251,146,60,.22)} .hx .hst.fogo .i{width:15px;height:15px;color:#fdba74}
   .r3card{margin-bottom:16px}
   .r3{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)}
   .r3 span{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;font-weight:500}
@@ -406,6 +407,28 @@
   .ob-lin{margin-top:4px}
   .pdia{font-size:15px;font-weight:600;opacity:.8;margin-left:4px;letter-spacing:0}
   body.dark .ob-prev{background:rgba(22,163,74,.15);color:#86efac}
+
+
+  /* ===== Prosperar ===== */
+  .sonho{padding:12px 0;border-top:1px solid var(--line2)} .sonho:first-of-type{border-top:none;padding-top:2px}
+  .sonho .sh{display:flex;justify-content:space-between;align-items:center} .sonho .sh b{font-size:15px}
+  .sonho .sv{font-size:13px;color:var(--muted);margin:2px 0 6px} .sonho .sv span{font-size:18px;font-weight:800;color:var(--brand)}
+  .sonho .sp{font-size:13px;line-height:1.5;margin:8px 0 10px}
+  .sb2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .termo .bar{margin:0}
+  .raiox{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:12px;border-radius:12px;background:#fdf2f8;color:#831843;font-size:13px;line-height:1.5}
+  .raiox .i{width:20px;height:20px;flex:none;margin-top:1px}
+  .ret-top{display:flex;flex-direction:column;align-items:center;margin:4px 0 12px;padding:16px;border-radius:14px;background:linear-gradient(135deg,#4c1d95,#7c3aed);color:#fff}
+  .ret-top span{font-size:13px;color:#e4d8ff} .ret-top b{font-size:32px;font-weight:800}
+  .ret-l{margin:12px 0 0;padding-left:18px;line-height:1.6;font-size:13.5px}
+  .gval.neg{color:var(--red)}
+  .divi{padding:12px 0;border-top:1px solid var(--line2)} .divi:first-of-type{border-top:none}
+  .divi .dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .divi .dh b{font-size:15px}
+  .divi .dn{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;border-radius:8px;background:var(--panel2);font-size:12px;font-weight:700}
+  .divi .dn .i{width:14px;height:14px;color:#16a34a}
+  .divi .dl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:6px 0 4px}
+  .divi .sb2{margin-top:8px} .divi.paga{opacity:.6}
+  body.dark .raiox{background:rgba(244,114,182,.12);color:#f9a8d4}
 
   /* ===== Modo escuro ===== */
   body.dark{--bg:#0f0d18; --panel:#191626; --panel2:#211d31; --line:#2d2840; --line2:#242036; --text:#ece9f6; --muted:#a19cb8;
@@ -573,7 +596,7 @@ const optsOf = obj => Object.entries(obj).map(([k, v]) => [k, v[0]]);
 const MOV = {
   aplicar: ['Guardei', 'pos', '+', -1], resgatar: ['Usei do guardado', 'neg', '−', 1],
   reserva_dep: ['Guardei na reserva', 'amb', '+', -1], reserva_saque: ['Usei da reserva', 'neg', '−', 1],
-  obj_dep: ['Guardado em objetivo', 'vio', '+', -1], obj_saque: ['Retirada de objetivo', 'neg', '−', 1]
+  obj_dep: ['Guardei para um sonho', 'vio', '+', -1], obj_saque: ['Tirei de um sonho', 'neg', '−', 1]
 };
 
 const ICONS = {
@@ -607,6 +630,7 @@ function normalizar(s) {
   s.inicial = { ...d.inicial, ...(s.inicial || {}) };
   s.template = s.template || d.template;
   s.compras = s.compras || []; s.anuais = s.anuais || []; s.objetivos = s.objetivos || []; s.limites = s.limites || {};
+  s.dividas = s.dividas || []; s.diario = s.diario || {};
   Object.values(s.months).forEach(m => { m.entradas = m.entradas || []; m.despesas = m.despesas || []; m.movs = m.movs || []; m.emerg = m.emerg || []; });
   if ((s.version || 1) < 2) migrarV2(s);
   s.version = 3;
@@ -788,9 +812,157 @@ const rendTxt = ym => { const r = aplicComRend(ym); return r.rend > 0.005 ? `Com
 function gastoDia() {
   if (cur !== todayYM() || !state.months[cur]) return null;
   const c = calc(cur), hoje = +todayISO().slice(8, 10), dias = diasNoMes(cur) - hoje + 1;
-  const meta = c.E * state.settings.metaPct / 100, falta = Math.max(0, meta - c.aplicLiq);
+  const meta = c.E * state.settings.metaPct / 100, falta = Math.max(0, meta - (c.sobra - c.livre));
   return { dias, porDia: Math.max(0, c.livre - falta) / dias, falta, livre: c.livre };
 }
+
+/* ================= Prosperar: dias no verde, sonhos, reserva, retrato, dívidas ================= */
+const gastoVarDia = iso => { const m = state.months[iso.slice(0, 7)]; return m ? sum(m.despesas.filter(d => d.data === iso && !d.tpl && !d.src)) : 0; };
+function registrarDia(lim) {
+  state.diario = state.diario || {};
+  state.diario[todayISO()] = { lim: r2(lim) };
+  const ks = Object.keys(state.diario).sort(); if (ks.length > 420) ks.slice(0, ks.length - 420).forEach(k => delete state.diario[k]);
+}
+function limDoDia(iso, ks) { let r = null; for (const k of ks) { if (k <= iso) r = state.diario[k]; else break; } return r; }
+function diasNoVerde() {
+  const ks = Object.keys(state.diario || {}).sort(); if (!ks.length) return 0;
+  let n = 0, d = addDays(todayISO(), -1);
+  for (let i = 0; i < 400 && d >= ks[0]; i++, d = addDays(d, -1)) {
+    const r = limDoDia(d, ks); if (!r) break;
+    if (gastoVarDia(d) <= r.lim + 0.004) n++; else break;
+  }
+  return n;
+}
+function verdeNoMes(ym) {
+  const ks = Object.keys(state.diario || {}).sort(); let v = 0, t = 0;
+  for (let i = 1; i <= diasNoMes(ym); i++) {
+    const d = ym + '-' + String(i).padStart(2, '0'); if (d >= todayISO() || !ks.length || d < ks[0]) continue;
+    const r = limDoDia(d, ks); if (!r) continue; t++; if (gastoVarDia(d) <= r.lim + 0.004) v++;
+  }
+  return { v, t };
+}
+function ritmoObj(id) {
+  let s = 0; for (let i = 0; i < 3; i++) { const m = state.months[addMonth(cur, -i)]; if (m) m.movs.forEach(x => { if (x.objId === id) s += x.tipo === 'obj_dep' ? x.valor : -x.valor; }); }
+  return s / 3;
+}
+function sonhosHTML() {
+  const sonhos = state.objetivos.filter(o => o.id !== 'anuais');
+  const itens = sonhos.map(o => {
+    const saldo = saldoObj(o.id), alvo = alvoObj(o), pct = alvo > 0 ? Math.min(100, saldo / alvo * 100) : 0, ritmo = ritmoObj(o.id);
+    let plano;
+    if (saldo >= alvo && alvo > 0) plano = `<b class="pos">Sonho alcançado!</b>`;
+    else if (ritmo > 0.004) { const n = Math.ceil((alvo - saldo) / ritmo); plano = `Guardando ${fmt(ritmo)} por mês, você chega lá em <b>${ymLabel(addMonth(cur, n))}</b>.`; }
+    else if (o.prazo && mesesEntre(cur, o.prazo) >= 0) { const n = mesesEntre(cur, o.prazo) + 1; plano = `Guarde <b>${fmt((alvo - saldo) / n)} por mês</b> para chegar lá em ${ymLabel(o.prazo)}.`; }
+    else plano = 'Comece guardando qualquer valor: cada real conta.';
+    return `<div class="sonho"><div class="sh"><b>${esc(o.nome)}</b><button class="ico" data-a="editObj" data-id="${o.id}" title="Editar">${ic('edit')}</button></div>
+      <div class="sv"><span>${fmt(saldo)}</span> de ${fmt(alvo)} · ${pct.toFixed(0)}%</div>
+      <div class="bar vi"><div style="width:${pct}%"></div></div>
+      <div class="sp">${plano}</div>
+      <div class="sb2"><button class="btn sm p" data-a="objDep" data-id="${o.id}">${ic('plus')}Guardar</button><button class="btn sm" data-a="objSaque" data-id="${o.id}">Tirar</button></div></div>`;
+  }).join('');
+  return `<div class="card"><h3><span>${ic('star')} Meus sonhos</span><button class="btn p sm" data-a="addObj">${ic('plus')}Novo sonho</button></h3>
+    ${itens || `<div class="empty" style="padding:14px 6px">Qual é o seu sonho? Viagem, carro, casa própria…<br>Crie um e veja quando você chega lá.</div>`}</div>`;
+}
+function reservaHTML(ac) {
+  const media = mediaSaidas(cur), metaM = state.settings.metaReservaMeses || 6, meses = media > 0 ? ac.rs / media : 0, pct = Math.min(100, meses / metaM * 100);
+  const txt = media <= 0 ? 'Lance suas despesas para o app calcular quanto você precisa.'
+    : meses >= metaM ? `<b class="pos">Você está protegido!</b> Sua reserva cobre ${meses.toFixed(1).replace('.', ',')} meses das suas despesas.`
+    : `Se a renda parar, sua reserva cobre <b>${meses.toFixed(1).replace('.', ',')} ${meses >= 0.95 && meses < 1.05 ? 'mês' : 'meses'}</b> das suas despesas. A meta é ${metaM} meses (${fmt(media * metaM)}).`;
+  return `<div class="termo"><div class="bar am"><div style="width:${pct}%"></div></div><div class="small" style="margin-top:8px;line-height:1.5">${txt}</div></div>`;
+}
+function retratoHTML(ym) {
+  const c = calc(ym), ant = addMonth(ym, -1), guard = c.sobra - c.livre, vd = verdeNoMes(ym), nome = MESES[+ym.slice(5) - 1];
+  const linhas = [];
+  if (c.E > 0 && guard > 0.004) linhas.push(`Você guardou <b>${(guard / c.E * 100).toFixed(0)}%</b> do que ganhou.`);
+  if (vd.t >= 3) linhas.push(`Ficou <b>${vd.v} de ${vd.t} dias</b> dentro do limite de gasto.`);
+  if (state.months[ant]) {
+    const gv = k => { const r = {}; (state.months[k] ? state.months[k].despesas : []).filter(d => !d.tpl && !d.src).forEach(d => { r[d.cat] = (r[d.cat] || 0) + (+d.valor || 0); }); return r; };
+    const ga = gv(ym), gb = gv(ant);
+    const dif = [...new Set([...Object.keys(ga), ...Object.keys(gb)])].map(k => ({ k, d: (ga[k] || 0) - (gb[k] || 0) })).filter(x => Math.abs(x.d) > 10).sort((a, b) => a.d - b.d);
+    if (dif.length && dif[0].d < 0) linhas.push(`Gastou <b class="pos">${fmt(-dif[0].d)} a menos</b> em ${esc(catD(dif[0].k)[0])} que em ${MESES[+ant.slice(5) - 1]}.`);
+    const up = dif[dif.length - 1]; if (up && up.d > 0) linhas.push(`Atenção: ${esc(catD(up.k)[0])} subiu <b class="neg">${fmt(up.d)}</b>.`);
+  }
+  return `<h3>${ic('calendar')}Seu ${nome}</h3>
+    <div class="ret-top"><span>${guard > 0.004 ? 'Você guardou' : 'Sobrou'}</span><b>${fmt(guard > 0.004 ? guard : c.livre)}</b></div>
+    <div class="glin">
+      <div><span>${cico(['', '#2563eb', 'wallet'])}Entrou</span><b class="blu">${fmt(c.E)}</b></div>
+      <div><span>${cico(['', '#dc2626', 'receipt'])}Gastou</span><b class="neg">${fmt(c.saidas)}</b></div>
+      <div><span>${cico(['', '#16a34a', 'coins'])}Guardou</span><b class="pos">${fmt(Math.max(0, guard))}</b></div>
+      <div><span>${cico(['', '#7c3aed', 'wallet'])}Sobrou</span><b>${fmt(c.livre)}</b></div>
+    </div>
+    ${linhas.length ? `<ul class="ret-l">${linhas.map(l => `<li>${l}</li>`).join('')}</ul>` : ''}
+    <div class="foot" style="margin-top:16px"><button type="button" class="btn p" data-a="fecharModal">${ym < todayYM() ? 'Começar ' + MESES[+todayYM().slice(5) - 1] : 'Fechar'}</button></div>`;
+}
+function abrirRetrato(ym) {
+  const f = $('#mform'); f.innerHTML = retratoHTML(ym); f.onsubmit = e => e.preventDefault(); $('#modal').classList.remove('hidden');
+}
+function talvezRetrato() {
+  const ant = addMonth(todayYM(), -1), m = state.months[ant];
+  if (!state.settings.onboarded || state.settings.retratoVisto === ant || !m || !(m.entradas.length || m.despesas.length)) return;
+  state.settings.retratoVisto = ant; save();
+  setTimeout(() => { if ($('#modal').classList.contains('hidden')) abrirRetrato(ant); }, 700);
+}
+function planoDividas(extra) {
+  const ds = state.dividas.filter(d => d.saldo > 0.004).map(d => ({ ...d, s: +d.saldo, fim: null }));
+  if (!ds.length) return { meses: 0, juros: 0, ds };
+  const orc = sum(ds, d => +d.parcela || 0) + (+extra || 0);
+  let juros = 0, mes = 0;
+  while (ds.some(d => d.s > 0.004) && mes < 600) {
+    mes++; let resto = orc;
+    ds.forEach(d => { if (d.s > 0.004) { const j = d.s * (+d.juros || 0) / 100; d.s += j; juros += j; } });
+    ds.forEach(d => { if (d.s > 0.004) { const p = Math.min(d.s, +d.parcela || 0, resto); d.s -= p; resto -= p; } });
+    [...ds].sort((a, b) => b.juros - a.juros).forEach(d => { if (d.s > 0.004 && resto > 0) { const p = Math.min(d.s, resto); d.s -= p; resto -= p; } });
+    ds.forEach(d => { if (d.s <= 0.004 && d.fim === null) d.fim = mes; });
+  }
+  return { meses: ds.some(d => d.s > 0.004) ? null : mes, juros, ds };
+}
+function vDividas() {
+  const extra = state.settings.dividaExtra || 0, pl = planoDividas(extra), total = sum(state.dividas.filter(d => d.saldo > 0), d => +d.saldo);
+  const ordem = [...state.dividas].sort((a, b) => (b.saldo > 0) - (a.saldo > 0) || b.juros - a.juros);
+  const fimDe = id => { const d = pl.ds.find(x => x.id === id); return d && d.fim ? ymLabel(addMonth(todayYM(), d.fim - 1)) : null; };
+  return `
+  <div class="card gtop">
+    ${state.dividas.length ? `<div class="glbl">Você deve hoje</div><div class="gval neg">${fmt(total)}</div>
+    ${total <= 0.004 ? '<div class="gsobra"><b>Parabéns: você não tem dívidas!</b></div>'
+      : pl.meses === null ? `<div class="warn">${ic('alert')}<span>Com esses pagamentos a dívida não acaba: os juros são maiores do que você paga. Aumente o valor que pode pagar por mês.</span></div>`
+      : `<div class="gsobra">Seguindo o plano, você fica <b>livre das dívidas em ${ymLabel(addMonth(todayYM(), pl.meses - 1))}</b> (${pl.meses} ${pl.meses === 1 ? 'mês' : 'meses'}). Juros até lá: ${fmt(pl.juros)}.</div>`}
+    <label class="flabel" style="margin-top:12px">Quanto você consegue pagar <b>a mais</b> por mês?<input type="text" inputmode="decimal" id="divExtra" value="${extra ? moneyInput(extra) : ''}" placeholder="0,00"></label>
+    <div class="small muted" style="margin-top:6px">Qualquer valor a mais encurta muito o prazo e os juros.</div>`
+    : `<div class="glbl">Sair das dívidas</div><p style="margin:6px 0 0;line-height:1.55">Cadastre o que você deve (cartão, empréstimo, cheque especial, financiamento) e o app monta um plano com a ordem de pagamento e a data em que você fica livre.</p>`}
+    <div class="r3btns" style="grid-template-columns:1fr"><button class="sadd r" data-a="addDiv">${ic('plus')}Adicionar dívida</button></div>
+  </div>
+  ${state.dividas.length ? `<div class="card"><h3>Ordem de pagamento</h3>
+    <div class="small muted" style="margin:-6px 0 12px;line-height:1.5">Pague o mínimo de todas e coloque o dinheiro a mais na de <b>juros mais altos</b>. Quando ela acabar, o valor dela passa para a próxima.</div>
+    ${ordem.map((d, i) => `<div class="divi ${d.saldo > 0.004 ? '' : 'paga'}">
+      <div class="dh"><span class="dn">${d.saldo > 0.004 ? i + 1 + 'º' : ic('check')}</span><b>${esc(d.nome)}</b>${i === 0 && d.saldo > 0.004 ? '<span class="selo r">Pague primeiro</span>' : ''}</div>
+      <div class="dl"><span>Falta <b>${fmt(d.saldo)}</b></span><span>${String(d.juros).replace('.', ',')}% ao mês</span><span>Paga ${fmt(d.parcela)}/mês</span></div>
+      ${d.saldo > 0.004 ? `<div class="small muted">${fimDe(d.id) ? 'Quitada em ' + fimDe(d.id) : ''}</div>` : '<div class="small pos">Quitada!</div>'}
+      <div class="sb2">${d.saldo > 0.004 ? `<button class="btn sm p" data-a="pagarDiv" data-id="${d.id}">Registrar pagamento</button>` : ''}<button class="ico" data-a="editDiv" data-id="${d.id}">${ic('edit')}</button><button class="ico" data-a="delDiv" data-id="${d.id}">${ic('trash')}</button></div></div>`).join('')}
+  </div>` : ''}`;
+}
+const fDiv = [{ name: 'nome', label: 'Nome (ex.: Cartão Nubank, Empréstimo)' }, { name: 'saldo', label: 'Quanto falta pagar hoje', type: 'money' },
+  { name: 'juros', label: 'Juros ao mês (%) — cartão ~14, cheque especial ~8, empréstimo ~3', type: 'number', attrs: 'step="0.01" min="0" inputmode="decimal"' },
+  { name: 'parcela', label: 'Quanto você paga por mês (mínimo ou parcela)', type: 'money' }];
+function lembreteDiario() {
+  const d = todayISO().replace(/-/g, ''), stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', tit = 'Próspero: lançou seus gastos de hoje?';
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Prospero//Diario//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT', 'UID:diario@prospero', 'DTSTAMP:' + stamp, 'DTSTART:' + d + 'T210000', 'DTEND:' + d + 'T210500', 'RRULE:FREQ=DAILY',
+    'SUMMARY:' + icsTxt(tit), 'DESCRIPTION:' + icsTxt('Abra o Próspero e lance o que gastou hoje: ' + SITE), 'URL:' + SITE, 'TRANSP:TRANSPARENT',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsTxt(tit), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+  baixar('prospero-lembrete-diario.ics', L.join('\r\n'), 'text/calendar;charset=utf-8');
+  const f = $('#mform');
+  f.innerHTML = `<h3>${ic('bell')}Lembrete diário</h3>
+    <p style="margin-top:0;line-height:1.6">Todo dia às <b>21h</b> o seu celular vai lembrar: <i>"lançou seus gastos de hoje?"</i>. Lançar os gastos todo dia é o hábito que mais ajuda a guardar dinheiro.</p>
+    <ol class="steps">
+      <li><span>Abra o arquivo <b>prospero-lembrete-diario.ics</b> que acabou de ser baixado.</span></li>
+      <li><span><b>iPhone:</b> toque em <b>Adicionar tudo</b>. <b>Android:</b> escolha o <b>Google Agenda</b> e toque em <b>Salvar</b>.</span></li>
+      <li><span>Para mudar o horário ou parar, edite o evento na agenda do celular.</span></li>
+    </ol>
+    <div class="foot" style="margin-top:14px"><button type="button" class="btn p" data-a="fecharModal">Entendi</button></div>`;
+  f.onsubmit = e => e.preventDefault();
+  $('#modal').classList.remove('hidden');
+}
+
 function hojeInfo() {
   const g = gastoDia(); if (!g) return null;
   const hoje = todayISO();
@@ -801,7 +973,9 @@ function hojeInfo() {
   else if (base < 0.005) { tom = 'r'; txt = 'O dinheiro deste mês já acabou'; }
   else if (resta < -0.004) { tom = 'r'; txt = 'Você passou ' + fmt(-resta) + ' do limite de hoje'; }
   else if (resta < porDia * 0.3) { tom = 'y'; txt = 'Atenção: quase no limite de hoje'; }
-  return { ...g, gHoje, porDia, resta, tom, txt };
+  registrarDia(porDia);
+  const seq = resta >= -0.004 && base >= 0.005 ? diasNoVerde() + 1 : 0;
+  return { ...g, gHoje, porDia, resta, tom, txt, seq };
 }
 function saldoObj(id, ym = '9999-12') {
   let s = 0;
@@ -900,7 +1074,7 @@ function vResumo() {
   if (!state.months[cur] && cur >= todayYM() && state.settings.onboarded) aplicarModelo(cur);
   if (!state.months[cur]) return banner();
   const c = calc(cur), ac = acumulado(cur), s = state.settings;
-  const meta = c.E * s.metaPct / 100, pctMeta = meta > 0 ? Math.min(100, Math.max(0, c.aplicLiq / meta * 100)) : 0;
+  const meta = c.E * s.metaPct / 100, pctMeta = meta > 0 ? Math.min(100, Math.max(0, (c.sobra - c.livre) / meta * 100)) : 0;
   const media = mediaSaidas(cur), metaRes = media * s.metaReservaMeses, pctRes = metaRes > 0 ? Math.min(100, Math.max(0, ac.rs / metaRes * 100)) : 0;
   const gc = gastosPorCat(cur);
   const items = Object.entries(gc).filter(([, v]) => v > 0).map(([k, v]) => ({ label: catD(k)[0], cor: catD(k)[1], valor: v }));
@@ -939,7 +1113,8 @@ function vResumo() {
   <div class="card r3card">
     <div class="r3"><span>${cico(['', '#2563eb', 'wallet'])}Entrou</span><b class="blu">${fmt(c.E)}</b></div>
     <div class="r3"><span>${cico(['', '#dc2626', 'receipt'])}Contas e gastos</span><b class="neg">${fmt(c.saidas)}</b></div>
-    <div class="r3 tot"><span>Sobra</span><b class="${cls(c.sobra)}">${fmt(c.sobra)}</b></div>
+    ${Math.abs(c.sobra - c.livre) > 0.004 ? `<div class="r3"><span>${cico(['', '#16a34a', 'coins'])}${c.sobra - c.livre > 0 ? 'Guardado' : 'Tirado do guardado'}</span><b class="pos">${c.sobra - c.livre > 0 ? '− ' : '+ '}${fmt(Math.abs(c.sobra - c.livre))}</b></div>` : ''}
+    <div class="r3 tot"><span>Sobra</span><b class="${cls(c.livre)}">${fmt(c.livre)}</b></div>
     <div class="r3btns"><button class="sadd b" data-a="addEntrada">${ic('plus')}Adicionar entrada</button><button class="sadd r" data-a="addDespesa">${ic('plus')}Adicionar despesa</button></div>
   </div>
 
@@ -952,18 +1127,19 @@ function vResumo() {
       <div class="cv">${fmt(d.valor)}</div></div>`).join('')}</div>
     ${falta > 0.004 ? `<div class="cfalta">Falta pagar <b>${fmt(falta)}</b></div>` : `<div class="cfalta ok">${ic('check')}Tudo pago este mês</div>`}`
     : `<div class="empty">Nenhuma conta neste mês.<br><br><button class="btn sm" data-a="nav" data-v="modelo">Cadastrar despesas fixas</button></div>`}
-    <div class="clinks"><button class="btn sm" data-a="nav" data-v="lancamentos">${ic('list')}Ver todos os lançamentos</button><button class="btn sm" data-a="agenda">${ic('bell')}Lembretes na agenda</button></div>
+    <div class="clinks"><button class="btn sm" data-a="nav" data-v="lancamentos">${ic('list')}Ver todos os lançamentos</button><button class="btn sm" data-a="agenda">${ic('bell')}Lembretes das contas</button><button class="btn sm" data-a="lembrete">${ic('clock')}Lembrete diário às 21h</button></div>
   </div>
 
   <details class="card mais">
     <summary>Mais detalhes do mês ${ic('chevron-down')}</summary>
+    ${state.months[addMonth(cur, -1)] ? `<button class="btn sm" style="margin-bottom:14px" data-a="retrato">${ic('calendar')}Ver o retrato de ${MESES[+addMonth(cur, -1).slice(5) - 1]}</button>` : ''}
     <div class="grid g2">
       <div class="card"><h3>Despesas por categoria</h3>${donut(items)}</div>
       <div class="card"><div class="metas" style="border:none;padding:0">
         <div class="ml"><span class="sb v">${ic('target')}</span>Meta de guardar (${s.metaPct}% das entradas)</div>
-        <div class="mv">${fmt(c.aplicLiq)} <span class="muted" style="font-size:14px;font-weight:400">de ${fmt(meta)}</span></div>
+        <div class="mv">${fmt((c.sobra - c.livre))} <span class="muted" style="font-size:14px;font-weight:400">de ${fmt(meta)}</span></div>
         <div class="bar"><div style="width:${pctMeta}%"></div></div>
-        <div class="small muted">${meta <= 0 ? 'Lance suas entradas para calcular a meta.' : pctMeta >= 100 ? 'Meta do mês batida!' : 'Faltam ' + fmt(meta - c.aplicLiq) + ' para a meta.'}</div>
+        <div class="small muted">${meta <= 0 ? 'Lance suas entradas para calcular a meta.' : pctMeta >= 100 ? 'Meta do mês batida!' : 'Faltam ' + fmt(meta - (c.sobra - c.livre)) + ' para a meta.'}</div>
         <div class="ml" style="margin-top:24px"><span class="sb a">${ic('shield')}</span>Reserva de emergência</div>
         <div class="mv amb">${fmt(ac.rs)} <span class="muted" style="font-size:14px;font-weight:400">${metaRes > 0 ? 'de ' + fmt(metaRes) : ''}</span></div>
         <div class="bar am"><div style="width:${pctRes}%"></div></div>
@@ -995,7 +1171,7 @@ function vLancamentos() {
   <div class="grid g3">
     <div class="card stat"><div class="lbl">Entradas</div><div class="val blu">${fmt(c.E)}</div></div>
     <div class="card stat"><div class="lbl">Despesas</div><div class="val neg">${fmt(c.D)}</div><div class="sub">Pagas ${fmt(c.pagas)} · A pagar ${fmt(c.D - c.pagas)}</div></div>
-    <div class="card stat"><div class="lbl">Sobra após despesas</div><div class="val ${cls(c.sobra)}">${fmt(c.sobra)}</div><div class="sub">Vá em “Guardado” para guardar</div></div>
+    <div class="card stat"><div class="lbl">Sobra</div><div class="val ${cls(c.livre)}">${fmt(c.livre)}</div><div class="sub">${Math.abs(c.sobra - c.livre) > 0.004 ? 'Já descontado o guardado: ' + fmt(c.sobra - c.livre) : 'Vá em “Guardado” para guardar'}</div></div>
   </div>
   <div class="card" style="margin-bottom:16px"><h3>Entradas / aportes <button class="btn p sm" data-a="addEntrada"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova entrada</button></h3>
     <table class="tl t-ent"><thead><tr><th style="width:60px">Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
@@ -1128,14 +1304,16 @@ function vAplicacao() {
     <div class="glin">
       <div><span>${cico(['', '#16a34a', 'trending-up'])}Investido${rendTxt(cur) ? ' <small>' + rendTxt(cur) + '</small>' : ''}</span><b>${fmt(ac.ap)}</b></div>
       <div><span>${cico(['', '#d97706', 'shield'])}Reserva de emergência</span><b>${fmt(ac.rs)}</b></div>
-      ${ac.ob > 0.004 ? `<div><span>${cico(['', '#7c3aed', 'target'])}Objetivos</span><b>${fmt(ac.ob)}</b></div>` : ''}
+      ${ac.ob > 0.004 ? `<div><span>${cico(['', '#7c3aed', 'star'])}Sonhos</span><b>${fmt(ac.ob)}</b></div>` : ''}
     </div>
     ${c.livre > 0.004 ? `<div class="gsobra">Sobrou <b>${fmt(c.livre)}</b> em ${ymLabel(cur)}. Que tal guardar?</div>` : ''}
     <div class="r3btns"><button class="sadd g" data-a="mov" data-t="aplicar">${ic('plus')}Guardar dinheiro</button><button class="sadd n" data-a="mov" data-t="resgatar">${ic('rotate')}Usar guardado</button></div>
   </div>
+  ${sonhosHTML()}
   <div class="card">
     <h3><span>${ic('shield')} Reserva de emergência</span><b class="amb">${fmt(ac.rs)}</b></h3>
-    <div class="small muted" style="margin:-4px 0 12px">Dinheiro separado para imprevistos (conserto, saúde, ficar sem renda).</div>
+    <div class="small muted" style="margin:-4px 0 10px">Dinheiro separado para imprevistos (conserto, saúde, ficar sem renda).</div>
+    ${reservaHTML(ac)}
     <div class="r3btns"><button class="sadd a" data-a="mov" data-t="reserva_dep">${ic('plus')}Guardar na reserva</button><button class="sadd n" data-a="mov" data-t="reserva_saque">${ic('rotate')}Usar a reserva</button></div>
     <button class="btn sm" style="margin-top:12px" data-a="addEmerg">${ic('alert')}Tive uma emergência</button>
   </div>
@@ -1249,6 +1427,8 @@ function vModelo() {
     <td class="acts"><button class="ico" data-a="tplEdit" data-t="despesas" data-id="${x.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="tplDel" data-t="despesas" data-id="${x.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td></tr>`;
   const cardD = `<div class="card" style="margin-bottom:16px"><h3>Despesas fixas <span class="row"><button class="btn p sm" data-a="tplAdd" data-t="despesas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></span></h3>
     <div class="dtot">Total por mês <b>${fmt(D)}</b></div>
+    ${(() => { const as = t.despesas.filter(x => ['streaming', 'assinaturas'].includes(x.cat) && x.valor > 0), v = sum(as); if (!as.length) return '';
+      return `<div class="raiox">${ic('tv')}<div><b>Raio-x das assinaturas</b><br>Você paga <b>${fmt(v)} por mês</b> em ${as.map(x => esc(x.desc)).join(', ')}. Isso dá <b>${fmt(v * 12)} por ano</b> e ${fmt(v * 60)} em 5 anos. Cancele o que você não usa.</div></div>`; })()}
     <div class="small muted" style="margin:-6px 0 10px">Arraste pela alça <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>para definir a prioridade. Os meses novos já começam nesta ordem.</div>
     <table class="tl t-tpld"><thead><tr><th title="Prioridade">Prior.</th><th>Despesa</th><th class="num">Valor</th><th></th></tr></thead><tbody>
     ${t.despesas.length ? t.despesas.map((x, i) => rowD(x, i + 1)).join('') : '<tr><td colspan="4" class="empty">Nenhuma despesa fixa.</td></tr>'}</tbody></table></div>`;
@@ -1330,6 +1510,7 @@ const VIEWS = {
   fluxo: ['calendar', 'Fluxo do mês', 'Fluxo', vFluxo],
   cartao: ['card', 'Cartão e parcelas', 'Cartão', vCartao],
   objetivos: ['target', 'Objetivos e limites', 'Objetivos', vObjetivos],
+  dividas: ['banknote', 'Sair das dívidas', 'Dívidas', vDividas],
   simulador: ['calculator', 'Simulador', 'Simular', vSimulador],
   historico: ['clock', 'Histórico', 'Histórico', vHistorico],
   config: ['settings', 'Configurações', 'Config.', vConfig]
@@ -1355,7 +1536,7 @@ function render() {
     hx.innerHTML = h ? `<div class="hx">${ola}
       <div class="hl">${h.gHoje > 0.004 ? 'Hoje ainda dá para gastar' : 'Hoje você pode gastar'}</div>
       <div class="hb">${fmt(Math.max(0, h.resta))}<span class="pdia">/dia</span></div>
-      <div class="hst ${h.tom}"><i></i>${h.txt}</div>
+      <div class="hpills"><div class="hst ${h.tom}"><i></i>${h.txt}</div>${h.seq >= 2 ? `<div class="hst fogo">${ic('flame')}${h.seq} dias no verde</div>` : ''}</div>
       <div class="hs">${h.gHoje > 0.004 ? `Gasto hoje ${fmt(h.gHoje)} de ${fmt(h.porDia)} · ` : ''}${h.dias} dia${h.dias > 1 ? 's' : ''} até o fim do mês${h.falta > 0.004 ? ` · já separando ${fmt(h.falta)} para guardar` : ''}</div></div>`
       : `<div class="hx ${c.livre < -0.004 ? 'hneg' : ''}">${ola}<div class="hl">Sobra de ${ymLabel(cur)}</div><div class="hb">${fmt(c.livre)}</div><div class="hs">Entrou ${fmt(c.E)} · Saiu ${fmt(c.saidas)}</div></div>`;
   } else hx.innerHTML = '';
@@ -1405,7 +1586,7 @@ const MESES_OPTS = MESES.map((m, i) => [i + 1, m]);
 
 function formMov(tipo, item, objId) {
   const c = calc(cur), ac = acumulado(cur), isObj = tipo.startsWith('obj_');
-  if (isObj && !state.objetivos.length) { toast('Crie um objetivo primeiro.'); view = 'objetivos'; render(); return; }
+  if (isObj && !state.objetivos.length) { toast('Crie um sonho primeiro.'); view = 'aplicacao'; render(); return; }
   const oid = item ? item.objId : objId || (state.objetivos[0] && state.objetivos[0].id);
   const sug = item ? item.valor : tipo === 'aplicar' || tipo === 'reserva_dep' ? Math.max(0, c.livre)
     : tipo === 'obj_dep' && oid === 'anuais' ? Math.min(Math.max(0, c.livre), r2(totalAnuais() / 12)) : 0;
@@ -1415,11 +1596,11 @@ function formMov(tipo, item, objId) {
     obj_dep: `Sobrou este mês: <b>${fmt(c.livre)}</b>`, obj_saque: `O valor retirado volta para o disponível do mês.`
   };
   const fields = [{ type: 'hint', text: hints[tipo] }];
-  if (isObj) fields.push({ name: 'objId', label: 'Objetivo', type: 'select', options: state.objetivos.map(o => [o.id, `${o.nome} (${fmt(saldoObj(o.id))})`]) });
+  if (isObj) fields.push({ name: 'objId', label: 'Sonho', type: 'select', options: state.objetivos.map(o => [o.id, `${o.nome} (${fmt(saldoObj(o.id))})`]) });
   fields.push({ name: 'valor', label: 'Valor', type: 'money' },
     { name: 'desc', label: tipo === 'aplicar' || tipo === 'resgatar' ? 'Onde? (opcional — ex.: poupança, CDB, Tesouro)' : 'Observação (opcional)' }, { name: 'data', label: 'Data', type: 'date' });
   openForm({
-    title: (item ? 'Editar: ' + MOV[tipo][0] : ({ aplicar: 'Guardar dinheiro', resgatar: 'Usar dinheiro guardado', reserva_dep: 'Guardar na reserva de emergência', reserva_saque: 'Usar a reserva de emergência', obj_dep: 'Guardar para um objetivo', obj_saque: 'Tirar de um objetivo' })[tipo]), values: item || { data: defaultDate(), valor: sug, objId: oid }, fields,
+    title: (item ? 'Editar: ' + MOV[tipo][0] : ({ aplicar: 'Guardar dinheiro', resgatar: 'Usar dinheiro guardado', reserva_dep: 'Guardar na reserva de emergência', reserva_saque: 'Usar a reserva de emergência', obj_dep: 'Guardar para um sonho', obj_saque: 'Tirar de um sonho' })[tipo]), values: item || { data: defaultDate(), valor: sug, objId: oid }, fields,
     onSubmit: v => {
       if (vVal(v)) return vVal(v);
       const delta = v.valor - (item && (!isObj || item.objId === v.objId) ? item.valor : 0);
@@ -1584,12 +1765,12 @@ const ACT = {
   delCompra: id => { const it = findIn(state.compras, id); if (confirm(`Excluir a compra "${it.desc}"? As parcelas saem de todos os meses.`)) { state.compras = state.compras.filter(x => x.id !== id); syncTodos(); save(); render(); } },
 
   // Objetivos
-  addObj: () => openForm({ title: 'Novo objetivo', values: { prazo: addMonth(todayYM(), 12) },
-    fields: [{ name: 'nome', label: 'Nome (ex.: Viagem, Carro, Casa própria)' }, { name: 'alvo', label: 'Quanto quer juntar', type: 'money' }, { name: 'prazo', label: 'Até quando (mês)', type: 'month' }],
-    onSubmit: v => !v.nome ? 'Dê um nome ao objetivo.' : v.alvo <= 0 ? 'Informe quanto quer juntar.' : void state.objetivos.push({ id: uid(), ...v }) }),
-  editObj: id => { const o = findIn(state.objetivos, id); openForm({ title: 'Editar objetivo', values: o,
+  addObj: () => openForm({ title: 'Novo sonho', values: { prazo: addMonth(todayYM(), 12) },
+    fields: [{ name: 'nome', label: 'Qual é o sonho? (ex.: Viagem, Carro, Casa própria)' }, { name: 'alvo', label: 'Quanto custa', type: 'money' }, { name: 'prazo', label: 'Quando quer realizar (opcional)', type: 'month' }],
+    onSubmit: v => !v.nome ? 'Dê um nome ao sonho.' : v.alvo <= 0 ? 'Informe quanto custa.' : void state.objetivos.push({ id: uid(), ...v }) }),
+  editObj: id => { const o = findIn(state.objetivos, id); openForm({ title: 'Editar sonho', values: o,
     fields: [{ name: 'nome', label: 'Nome' }, { name: 'alvo', label: 'Quanto quer juntar', type: 'money' }, { name: 'prazo', label: 'Até quando (mês)', type: 'month' }],
-    onSubmit: v => !v.nome ? 'Dê um nome ao objetivo.' : void Object.assign(o, v) }); },
+    onSubmit: v => !v.nome ? 'Dê um nome ao sonho.' : void Object.assign(o, v) }); },
   delObj: id => {
     const o = findIn(state.objetivos, id), s = saldoObj(id);
     if (s > 0.004) { alert(`Este objetivo ainda tem ${fmt(s)} guardados. Retire o valor antes de excluir.`); return; }
@@ -1597,6 +1778,14 @@ const ACT = {
     if (confirm(`Excluir o objetivo "${o.nome}"?`)) { state.objetivos = state.objetivos.filter(x => x.id !== id); save(); render(); }
   },
   objDep: id => formMov('obj_dep', null, id),
+  addDiv: () => openForm({ title: 'Nova dívida', values: { juros: 0 }, fields: fDiv, onSubmit: v => !v.nome ? 'Dê um nome à dívida.' : v.saldo <= 0 ? 'Informe quanto falta pagar.' : void state.dividas.push({ id: uid(), ...v, juros: Math.max(0, +v.juros || 0) }) }),
+  editDiv: id => { const d = findIn(state.dividas, id); openForm({ title: 'Editar dívida', values: d, fields: fDiv, onSubmit: v => !v.nome ? 'Dê um nome à dívida.' : void Object.assign(d, v, { juros: Math.max(0, +v.juros || 0) }) }); },
+  delDiv: id => { const d = findIn(state.dividas, id); if (confirm(`Excluir a dívida "${d.nome}"?`)) { state.dividas = state.dividas.filter(x => x.id !== id); save(); render(); } },
+  pagarDiv: id => { const d = findIn(state.dividas, id); openForm({ title: 'Pagamento: ' + d.nome, values: { valor: Math.min(d.saldo, d.parcela || d.saldo) },
+    fields: [{ type: 'hint', text: `Falta pagar: <b>${fmt(d.saldo)}</b>. O pagamento entra como despesa paga de ${ymLabel(todayYM())}.` }, { name: 'valor', label: 'Quanto pagou', type: 'money' }],
+    onSubmit: v => { if (vVal(v)) return vVal(v); d.saldo = r2(Math.max(0, d.saldo - v.valor)); getM(todayYM()).despesas.push({ id: uid(), desc: 'Dívida: ' + d.nome, cat: 'dividas', valor: v.valor, data: todayISO(), pago: true }); toast(d.saldo > 0.004 ? 'Pagamento registrado. Falta ' + fmt(d.saldo) + '.' : d.nome + ' quitada! Parabéns!'); } }); },
+  retrato: () => abrirRetrato(addMonth(cur, -1)),
+  lembrete: () => lembreteDiario(),
   objSaque: id => formMov('obj_saque', null, id),
 
   // Gastos anuais
@@ -1928,7 +2117,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v24';
+const APP_VER = 'prospero-v25';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -2091,6 +2280,7 @@ Object.assign(ACT, {
   onbBackup: () => $('#fileImport').click()
 });
 document.addEventListener('input', e => { if (e.target.matches('[data-ov]')) totOnb(); });
+document.addEventListener('change', e => { if (e.target.id === 'divExtra') { state.settings.dividaExtra = parseMoney(e.target.value); save(); render(); } });
 document.addEventListener('change', e => { if (e.target.matches('[data-od]')) totOnb(); });
 
 // Sempre abre no Resumo do mês atual. Primeiro uso: boas-vindas.
@@ -2102,7 +2292,7 @@ if (!novo) state.settings.onboarded = true;
 fixasNoMesAtual();
 save();
 render();
-if (novo) abrirOnb();
+if (novo) abrirOnb(); else talvezRetrato();
 checarVersao();
 // Funciona sem internet quando aberto pelo site (celular)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
