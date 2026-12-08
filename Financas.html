@@ -231,6 +231,7 @@
   .ob-feats .sb{width:36px;height:36px}
   .ob-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:24px}
   .ob-foot .btn.p{padding:11px 20px;font-size:14px}
+  .ob-inst .steps{margin:16px 0 0} .ob-inst .btn.p{width:100%}
   .ob-link{all:unset;cursor:pointer;color:var(--brand);font-weight:600;font-size:13px}
   .ob-link:hover{text-decoration:underline}
   .ob-add{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -1741,14 +1742,10 @@ async function convidarAmigo() {
 const SITE = 'https://contatorafasoariz-sketch.github.io/prospero/';
 const instalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let promptInstalar = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; if (onb && onb.step === -1) renderOnb(); });
 window.addEventListener('appinstalled', () => { promptInstalar = null; closeModal(); toast('Próspero instalado!'); });
 const svgCompartilhar = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
-function tutorialInstalar(aba) {
-  const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const ehAndroid = /android/i.test(navigator.userAgent);
-  aba = aba || (ehIOS ? 'ios' : 'android');
-  const noCelular = ehIOS || ehAndroid;
+function passosInstalar(aba) {
   const ios = `<ol class="steps">
       <li><span>Abra o link do Próspero no <b>Safari</b> (no iPhone, só o Safari permite instalar).</span></li>
       <li><span>Toque no botão <span class="kbd">${svgCompartilhar} Compartilhar</span> na barra de baixo da tela.</span></li>
@@ -1762,6 +1759,15 @@ function tutorialInstalar(aba) {
       <li><span>Toque em <span class="kbd"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Instalar app</span> — em alguns celulares aparece como <span class="kbd">Adicionar à tela inicial</span>.</span></li>
       <li><span>Confirme tocando em <span class="kbd">Instalar</span>.</span></li>
       <li><span>Pronto! O ícone roxo aparece junto com seus apps.</span></li></ol>`;
+  return aba === 'ios' ? ios : android;
+}
+const ehCelular = () => /iphone|ipad|ipod|android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function tutorialInstalar(aba) {
+  const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ehAndroid = /android/i.test(navigator.userAgent);
+  aba = aba || (ehIOS ? 'ios' : 'android');
+  const noCelular = ehIOS || ehAndroid;
+  const ios = passosInstalar('ios'), android = passosInstalar('android');
   const f = $('#mform');
   f.innerHTML = `<h3>Instalar o Próspero no celular</h3>
     ${noCelular ? '' : `<div class="hint" style="margin:0 0 10px">Primeiro, abra este link no celular (mande para você mesmo pelo WhatsApp ou e-mail):</div>`}
@@ -1769,7 +1775,7 @@ function tutorialInstalar(aba) {
     ${noCelular ? '' : `<a class="btn sm" style="display:block;text-align:center;text-decoration:none;margin:-4px 0 14px" href="https://wa.me/?text=${encodeURIComponent('Próspero: ' + SITE)}" target="_blank" rel="noopener">Enviar o link pelo WhatsApp</a>`}
     <div class="tabs"><button type="button" class="${aba === 'ios' ? 'on' : ''}" data-a="instAba" data-id="ios">iPhone</button><button type="button" class="${aba === 'android' ? 'on' : ''}" data-a="instAba" data-id="android">Android</button></div>
     ${aba === 'ios' ? ios : android}
-    <div class="hint" style="margin:12px 0 0">Os dados ficam guardados em cada aparelho. Para levar o que você já lançou no computador, use <b>Configurações → Exportar backup</b> e depois <b>Importar backup</b> no celular.</div>
+    <div class="hint" style="margin:12px 0 0">Para ter os mesmos dados no celular e no computador, entre com o <b>Google</b> nos dois (Configurações → Conta e sincronização).</div>
     <div class="foot" style="margin-top:14px"><button type="button" class="btn p" data-a="fecharModal">Entendi</button></div>`;
   f.onsubmit = e => e.preventDefault();
   $('#modal').classList.remove('hidden');
@@ -2212,7 +2218,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v34';
+const APP_VER = 'prospero-v35';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -2304,15 +2310,20 @@ Object.assign(ACT, {
 /* ================= Boas-vindas (primeiro uso) ================= */
 let onb = null;
 function abrirOnb() {
-  onb = { step: 0, nome: state.settings.nome || '', renda: 0 };
+  onb = { step: ehCelular() && !instalado() ? -1 : 0, nome: state.settings.nome || '', renda: 0, aba: /android/i.test(navigator.userAgent) ? 'android' : 'ios' };
   renderOnb(); $('#onb').classList.remove('hidden'); document.body.style.overflow = 'hidden';
 }
 function fecharOnb() { $('#onb').classList.add('hidden'); document.body.style.overflow = ''; onb = null; }
 function renderOnb() {
   const st = onb.step;
-  const top = `<div class="ob-top"><div class="ob-brand"><img src="icons/logo.svg" alt=""><span class="wm">Próspero</span><span class="by">by <b>R4F4</b></span></div>${st && st < 3 ? `<button class="ob-skip" data-a="onbPular">Pular por enquanto</button>` : ''}</div>
-    ${st < 3 ? `<div class="ob-dots">${[0, 1, 2].map(i => `<span class="${i <= st ? 'on' : ''}"></span>`).join('')}</div>` : ''}`;
+  const top = `<div class="ob-top"><div class="ob-brand"><img src="icons/logo.svg" alt=""><span class="wm">Próspero</span><span class="by">by <b>R4F4</b></span></div>${st > 0 && st < 3 ? `<button class="ob-skip" data-a="onbPular">Pular por enquanto</button>` : ''}</div>
+    ${st >= 0 && st < 3 ? `<div class="ob-dots">${[0, 1, 2].map(i => `<span class="${i <= st ? 'on' : ''}"></span>`).join('')}</div>` : ''}`;
   let body = '';
+  if (st === -1) body = `<div class="ob-hero"><img src="icons/logo.svg" alt=""><h2>Boas-vindas ao Próspero</h2>
+      <p class="ob-sub" style="margin-bottom:0">Primeiro, coloque o Próspero na tela de início do seu celular. Ele abre como um app, sem ocupar espaço.</p></div>
+    <div class="ob-inst">${passosInstalar(onb.aba)}</div>
+    <div class="hint" style="margin:12px 0 0">Depois de instalar, <b>abra o Próspero pelo ícone roxo</b> na tela de início para criar sua conta.</div>
+    <div class="ob-foot"><div style="display:flex;flex-direction:column;gap:10px"><button class="ob-link" data-a="onbAba">${ic('smartphone')} ${onb.aba === 'ios' ? 'Meu celular é Android' : 'Meu celular é iPhone'}</button><button class="ob-link" data-a="onbNoNavegador">Continuar no navegador</button></div></div>`;
   if (st === 0) body = `<div class="ob-hero"><img src="icons/logo.svg" alt=""><h2>Boas-vindas ao Próspero</h2>
       <p class="ob-sub" style="margin-bottom:0">Seu dinheiro organizado, sem complicação. Leva 1 minuto.</p></div>
     <div class="ob-feats">
@@ -2384,6 +2395,8 @@ Object.assign(ACT, {
   onbPular: () => concluirOnb(true),
   onbFim: () => concluirOnb(false),
   onbBackup: () => $('#fileImport').click(),
+  onbAba: () => { onb.aba = onb.aba === 'ios' ? 'android' : 'ios'; renderOnb(); },
+  onbNoNavegador: () => { onb.step = 0; renderOnb(); },
   onbGoogle: async (id, el) => {
     el.disabled = true;
     try {
