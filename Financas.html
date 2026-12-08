@@ -508,8 +508,6 @@
   .conta .cd small{font-size:12px;color:var(--muted)}
   .conta .cd small.late{color:var(--red);font-weight:600} .conta .cd small.today{color:#b45309;font-weight:600}
   .conta .cv{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .conta.paga .cd b,.conta.paga .cv{color:var(--muted);text-decoration:line-through;font-weight:500}
-  .conta.paga .cico{opacity:.5}
   .cfalta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding:11px 12px;border-radius:10px;background:var(--panel2);font-size:13.5px;color:var(--muted)}
   .cfalta b{color:var(--red);font-size:16px} .cfalta.ok{justify-content:center;color:#15803d;font-weight:600} .cfalta .i{width:16px;height:16px}
   .selos{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 6px}
@@ -904,6 +902,12 @@
   .gmt{flex:1;min-width:0} .gmt b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .gmt small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .gmval{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px} .gmv .acts{display:flex;gap:0}
   .dsitem.click{cursor:pointer}
+  .conta .cdt{display:flex;align-items:center;min-width:0} .conta .cdt b{min-width:0} .conta .cdt .tag{flex:none;font-size:11px;padding:2px 8px}
+  .avbanco{display:flex;gap:12px;align-items:flex-start;background:var(--brandSoft);border:1px solid color-mix(in srgb,var(--brand2) 30%,transparent);border-radius:14px;padding:12px 14px;margin:0 0 18px;text-align:left}
+  .avbanco>.i{width:22px;height:22px;flex:none;color:var(--brand);margin-top:1px} .avbanco b{display:block;font-size:14px;color:var(--brand);margin-bottom:2px} .avbanco span{display:block;font-size:13px;line-height:1.5;color:var(--text,#2a2540)}
+  #mform .avbanco{margin:4px 0 0}
+  body.dark .avbanco>.i,body.dark .avbanco b{color:var(--t3)} body.dark .avbanco span{color:#d9d3ee}
+  .avmini{display:flex;gap:8px;align-items:flex-start;color:var(--brand)} .avmini .i{width:16px;height:16px;flex:none;margin-top:2px} body.dark .avmini{color:var(--t3)}
 </style>
 </head>
 <body>
@@ -1571,7 +1575,7 @@ function contasDados(m) {
   const abertas = contas.filter(d => !d.pago && d.valor > 0), lim = addDays(hoje, 3);
   const nVenc = abertas.filter(d => d.data < hoje).length, nLogo = abertas.filter(d => d.data >= hoje && d.data <= lim).length;
   const selos = nVenc || nLogo ? `<div class="selos">${nVenc ? `<span class="selo r">${ic('alert')}${nVenc} vencida${nVenc > 1 ? 's' : ''}</span>` : ''}${nLogo ? `<span class="selo y">${ic('clock')}${nLogo} vence${nLogo > 1 ? 'm' : ''} logo</span>` : ''}</div>` : '';
-  const quando = d => d.pago ? '<small>Paga</small>' : !(d.valor > 0) ? '<small class="today">Toque para colocar o valor</small>'
+  const quando = d => d.pago ? `<small>Vencimento ${fmtData(d.data)}</small>` : !(d.valor > 0) ? '<small class="today">Toque para colocar o valor</small>'
     : d.data < hoje ? `<small class="late">Venceu ${fmtData(d.data)}</small>` : d.data === hoje ? '<small class="today">Vence hoje</small>' : `<small>Vence ${fmtData(d.data)}</small>`;
   return { hoje, contas, total, pagas, falta, nVenc, nLogo, selos, quando };
 }
@@ -1584,7 +1588,7 @@ function contasMesHTML() {
     ${contas.length ? `<div class="contas">${contas.map(d => `<div class="conta ${d.pago ? 'paga' : ''}">
       <input type="checkbox" data-chk="${d.id}" ${d.pago ? 'checked' : ''} aria-label="Marcar ${esc(d.desc)} como paga">
       ${cico(catD(d.cat))}
-      <div class="cd" data-a="editDespesa" data-id="${d.id}"><b>${esc(d.desc)}</b>${quando(d)}</div>
+      <div class="cd" data-a="editDespesa" data-id="${d.id}"><div class="cdt"><b>${esc(d.desc)}</b>${d.pago ? '<span class="tag g">Pago</span>' : ''}</div>${quando(d)}</div>
       <div class="cv">${fmt(d.valor)}</div></div>`).join('')}</div>
     ${falta > 0.004 ? `<div class="cfalta">Falta pagar <b>${fmt(falta)}</b></div>` : `<div class="cfalta ok">${ic('check')}Tudo pago este mês</div>`}`
     : `<div class="empty">Nenhuma conta neste mês.<br><br><button class="btn sm" data-a="nav" data-v="modelo" data-aba="fixas">Cadastrar despesas fixas</button></div>`}
@@ -2137,9 +2141,10 @@ function formMov(tipo, item, objId) {
   const hints = {
     aplicar: `Sobrou ${sob}: <b>${fmt(c.livre)}</b>`, resgatar: `Você tem guardado: <b>${fmt(ac.ap)}</b>. O valor volta para o dinheiro do mês.`,
     reserva_dep: `Sobrou ${sob}: <b>${fmt(c.livre)}</b> · Reserva hoje: <b>${fmt(ac.rs)}</b>`, reserva_saque: `Reserva hoje: <b>${fmt(ac.rs)}</b>. O valor volta para o dinheiro do mês.`,
-    obj_dep: `Sobrou ${sob}: <b>${fmt(c.livre)}</b>`, obj_saque: `O valor retirado volta para o disponível do mês.`
+    obj_dep: `Sobrou ${sob}: <b>${fmt(c.livre)}</b>`, obj_saque: `O valor retirado volta para o dinheiro do mês.`
   };
   const fields = [{ type: 'hint', text: hints[tipo] }];
+  if (!item) fields.push({ type: 'hint', text: `<span class="avmini">${ic('landmark')}${MOV[tipo][2] === '+' ? 'Faça a transferência também no app do seu banco. O Próspero só anota.' : 'Tire o dinheiro também no app do seu banco. O Próspero só anota.'}</span>` });
   if (isObj) fields.push({ name: 'objId', label: 'Sonho', type: 'select', options: state.objetivos.map(o => [o.id, `${o.nome} (${fmt(saldoObj(o.id))})`]) });
   fields.push({ name: 'valor', label: 'Valor', type: 'money' },
     { name: 'desc', label: tipo === 'aplicar' || tipo === 'resgatar' ? 'Onde? (opcional — ex.: poupança, CDB, Tesouro)' : 'Observação (opcional)' }, { name: 'data', label: 'Data', type: 'date' });
@@ -3319,7 +3324,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v70';
+const APP_VER = 'prospero-v71';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -3409,8 +3414,18 @@ Object.assign(ACT, {
 });
 
 /* ================= Boas-vindas (primeiro uso) ================= */
+const AVISO_BANCO = `<div class="avbanco">${ic('landmark')}<div><b>O Próspero não mexe no seu banco</b><span>Ele é o seu caderno de contas. Pagar, guardar e investir você faz no app do seu banco, e depois anota aqui para acompanhar.</span></div></div>`;
+function avisoBancoAbrir() {
+  const f = $('#mform');
+  f.innerHTML = `<h3>${ic('info')}Um lembrete importante</h3>${AVISO_BANCO}
+    <p class="small muted" style="line-height:1.5;margin:12px 0 0">Exemplo: tocou em <b>Guardar na reserva</b> aqui? Faça também a transferência para a sua reserva no app do banco. Assim o Próspero mostra exatamente o que acontece na sua conta.</p>
+    <div class="foot" style="margin-top:16px"><button type="button" class="btn p" data-a="avisoBancoOk">Entendi</button></div>`;
+  f.onsubmit = e => e.preventDefault(); $('#modal').classList.remove('hidden');
+}
+ACT.avisoBancoOk = () => { state.settings.avisoBanco = 1; save(); closeModal(); };
 let onb = null;
 function abrirOnb() {
+  state.settings.avisoBanco = 1;
   onb = { step: ehCelular() && !instalado() ? -1 : 0, nome: state.settings.nome || '', renda: 0, aba: /android/i.test(navigator.userAgent) ? 'android' : 'ios' };
   renderOnb(); $('#onb').classList.remove('hidden'); document.body.style.overflow = 'hidden';
 }
@@ -3433,6 +3448,7 @@ function renderOnb() {
       <div><span class="sb r">${ic('receipt')}</span>Cadastre suas contas fixas uma vez: elas entram sozinhas todo mês.</div>
       <div><span class="sb g">${ic('coins')}</span>Guarde o que sobra e veja seu dinheiro crescer.</div>
     </div>
+    ${AVISO_BANCO}
     <button class="btn gbtn" data-a="onbGoogle">${GLOGO}Entrar com Google</button>
     <p class="small muted" style="margin:8px 0 0;text-align:center">Seus dados ficam salvos e aparecem em todos os seus aparelhos.</p>
     <div class="ou"><span>ou comece sem conta</span></div>
@@ -4715,7 +4731,7 @@ trancar();
 const pedeGasto = /[?&]gasto=1/.test(location.search);
 if (pedeGasto) history.replaceState(null, '', location.pathname);
 if (novo) abrirOnb(); else if (pedeGasto) setTimeout(() => ACT.rapido(), 300); else {
-  if (!state.settings.tourOk) setTimeout(tourIniciar, 400); else talvezRetrato();
+  if (!state.settings.tourOk) setTimeout(tourIniciar, 400); else if (!state.settings.avisoBanco) setTimeout(avisoBancoAbrir, 400); else talvezRetrato();
 }
 checarVersao();
 // Funciona sem internet quando aberto pelo site (celular)
