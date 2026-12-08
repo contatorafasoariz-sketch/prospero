@@ -2162,54 +2162,42 @@ function tutorialInstalar(aba) {
 
 /* ================= Conquistas, nota, primeiros passos, futuro, retrato para compartilhar ================= */
 const TIER = { 1: ['Bronze', '#993C1D', 10], 2: ['Prata', '#5F5E5A', 25], 3: ['Ouro', '#BA7517', 50], 4: ['Diamante', '#185FA5', 100] };
-const CQ_CATS = [['inicio', 'Começando', 'star'], ['guardar', 'Guardar', 'coins'], ['reserva', 'Reserva de emergência', 'shield'], ['sonhos', 'Sonhos', 'target'], ['verde', 'Dias no verde', 'flame'],
-  ['contas', 'Contas em dia', 'receipt'], ['dividas', 'Dívidas', 'banknote'], ['const', 'Constância', 'trending-up'], ['nota', 'Nota de prosperidade', 'activity'], ['desafios', 'Desafios de 30 dias', 'flag'], ['comun', 'Comunidade e uso', 'send']];
+const CQ_CATS = [['guardar', 'Guardar', 'coins'], ['reserva', 'Reserva de emergência', 'shield'], ['sonhos', 'Sonhos', 'target'], ['verde', 'Dias no verde', 'flame'],
+  ['contas', 'Contas em dia', 'receipt'], ['dividas', 'Dívidas', 'banknote'], ['const', 'Constância', 'trending-up'], ['nota', 'Nota de prosperidade', 'activity'], ['desafios', 'Desafios de 30 dias', 'flag'], ['comun', 'Comunidade', 'send']];
 // [id, categoria, nome, como ganhar, ícone, nível (1 bronze, 2 prata, 3 ouro, 4 diamante), regra]
 // A regra devolve true/false ou [quanto tem, quanto precisa] (para mostrar o progresso).
 const CONQ = [
-  ['bemvindo', 'inicio', 'Bem-vindo', 'Terminou o cadastro no Próspero.', 'smile', 1, X => !!X.s.onboarded],
-  ['entrada1', 'inicio', 'Primeira entrada', 'Cadastrou quanto você ganha.', 'wallet', 1, X => X.temEntrada],
-  ['fixas3', 'inicio', 'Contas no papel', 'Cadastrou 3 despesas fixas com valor.', 'receipt', 1, X => [X.nFixas, 3]],
-  ['fixas8', 'inicio', 'Mapa completo', 'Cadastrou 8 despesas fixas com valor.', 'list', 2, X => [X.nFixas, 8]],
-  ['sonho', 'inicio', 'Sonhador', 'Criou o seu primeiro sonho.', 'star', 1, X => X.nSonhos > 0],
-  ['cofre', 'inicio', 'Cofrinho criado', 'Criou um cofrinho no app do seu banco (veja na lâmpada).', 'coins', 1, X => !!X.s.cofrinhoOk],
-  ['passos', 'inicio', 'Primeiros passos', 'Completou os 5 primeiros passos do Início.', 'check-circle', 2, X => X.passos],
-  ['google', 'inicio', 'Conta segura', 'Entrou com o Google: seus dados ficam guardados mesmo se trocar de celular.', 'shield', 1, X => X.logou],
-  ['curioso', 'inicio', 'Curioso', 'Abriu as dicas da lâmpada.', 'info', 1, X => !!X.s.viuDicas],
-  ['estudante', 'inicio', 'Estudante', 'Leu as dicas de como investir (lâmpada → Investir).', 'book', 1, X => !!X.s.viuInvest],
-
-  ['guardou', 'guardar', 'Primeiro guardado', 'Guardou dinheiro pela primeira vez.', 'coins', 1, X => X.nDep > 0],
   ['g100', 'guardar', 'R$ 100 guardados', 'Somou R$ 100 guardados.', 'coins', 1, X => [X.guardTot, 100]],
   ['g500', 'guardar', 'R$ 500 guardados', 'Somou R$ 500 guardados.', 'coins', 2, X => [X.guardTot, 500]],
   ['g1000', 'guardar', 'R$ 1.000 guardados', 'Somou R$ 1.000 guardados.', 'coins', 3, X => [X.guardTot, 1000]],
   ['g5000', 'guardar', 'R$ 5.000 guardados', 'Somou R$ 5.000 guardados.', 'award', 4, X => [X.guardTot, 5000]],
-  ['dep10', 'guardar', 'Dez depósitos', 'Guardou dinheiro 10 vezes.', 'repeat', 1, X => [X.nDep, 10]],
+  ['guardou', 'guardar', 'Primeiro guardado', 'Guardou dinheiro pela primeira vez.', 'repeat', 1, X => [X.nDep, 1]],
+  ['dep10', 'guardar', 'Dez depósitos', 'Guardou dinheiro 10 vezes.', 'repeat', 2, X => [X.nDep, 10]],
   ['dep50', 'guardar', 'Cinquenta depósitos', 'Guardou dinheiro 50 vezes.', 'repeat', 3, X => [X.nDep, 50]],
+  ['dep100', 'guardar', 'Cem depósitos', 'Guardou dinheiro 100 vezes.', 'repeat', 4, X => [X.nDep, 100]],
+  ['tx5', 'guardar', '5% do que ganhou', 'Em um mês, guardou 5% do que entrou.', 'percent', 1, X => [X.maxTx, 0.05]],
   ['tx10', 'guardar', '10% do que ganhou', 'Em um mês, guardou 10% do que entrou.', 'percent', 2, X => [X.maxTx, 0.1]],
   ['tx20', 'guardar', '20% do que ganhou', 'Em um mês, guardou 20% do que entrou.', 'percent', 3, X => [X.maxTx, 0.2]],
-  ['cedo', 'guardar', 'Guardei primeiro', 'Guardou até 3 dias depois de receber o salário.', 'zap', 2, X => X.guardouCedo],
+  ['tx30', 'guardar', '30% do que ganhou', 'Em um mês, guardou 30% do que entrou.', 'percent', 4, X => [X.maxTx, 0.3]],
+  ['seq2', 'guardar', 'Dois meses guardando', 'Guardou dinheiro 2 meses seguidos.', 'trending-up', 1, X => [X.seqGuard, 2]],
+  ['seq3', 'guardar', 'Constância', 'Guardou dinheiro 3 meses seguidos.', 'trending-up', 2, X => [X.seqGuard, 3]],
+  ['seq6', 'guardar', 'Hábito formado', 'Guardou dinheiro 6 meses seguidos.', 'trending-up', 3, X => [X.seqGuard, 6]],
+  ['seq12', 'guardar', 'Um ano guardando', 'Guardou dinheiro 12 meses seguidos.', 'award', 4, X => [X.seqGuard, 12]],
 
-  ['res1', 'reserva', 'Primeira proteção', 'Guardou na reserva de emergência pela primeira vez.', 'shield', 1, X => X.depRes],
   ['resMeio', 'reserva', 'Meio mês protegido', 'Sua reserva cobre 15 dias de despesas.', 'shield', 1, X => [X.rsM, 0.5]],
   ['reserva1', 'reserva', 'Reserva de 1 mês', 'Sua reserva cobre 1 mês de despesas.', 'shield', 2, X => [X.rsM, 1]],
   ['res3', 'reserva', 'Reserva de 3 meses', 'Sua reserva cobre 3 meses de despesas.', 'shield', 2, X => [X.rsM, 3]],
   ['reserva6', 'reserva', 'Reserva completa', 'Sua reserva cobre 6 meses de despesas.', 'shield', 3, X => [X.rsM, 6]],
   ['res12', 'reserva', 'Fortaleza', 'Sua reserva cobre 12 meses de despesas.', 'landmark', 4, X => [X.rsM, 12]],
-  ['resUsou', 'reserva', 'Escudo usado', 'Usou a reserva numa emergência. É para isso que ela existe!', 'umbrella', 1, X => X.usouRes],
-  ['resRepos', 'reserva', 'Reconstruiu', 'Depois de usar a reserva, voltou a guardar nela.', 'rotate', 2, X => X.repos],
-  ['resIntoc', 'reserva', 'Intocável', 'Passou 6 meses seguidos com reserva sem tirar dinheiro dela.', 'lock', 3, X => [X.intoc, 6]],
-  ['resMeta', 'reserva', 'Meta definida', 'Escolheu quantos meses quer na reserva (Mais → Configurações).', 'target', 1, X => X.s.metaReservaMeses > 0],
 
-  ['sPrazo', 'sonhos', 'Com data marcada', 'Criou um sonho com data para realizar.', 'calendar', 1, X => X.sonhoPrazo],
-  ['s3', 'sonhos', 'Três sonhos', 'Tem 3 sonhos ao mesmo tempo.', 'star', 1, X => [X.nSonhos, 3]],
   ['s25', 'sonhos', '25% do caminho', 'Juntou 25% do valor de um sonho.', 'trending-up', 1, X => [X.pSonho, 0.25]],
   ['s50', 'sonhos', 'Metade lá', 'Juntou metade do valor de um sonho.', 'trending-up', 2, X => [X.pSonho, 0.5]],
   ['s90', 'sonhos', 'Quase lá', 'Juntou 90% do valor de um sonho.', 'trending-up', 3, X => [X.pSonho, 0.9]],
-  ['sonhoReal', 'sonhos', 'Sonho realizado', 'Juntou todo o dinheiro de um sonho.', 'award', 3, X => [X.pSonho, 1]],
-  ['s3real', 'sonhos', 'Realizador', 'Juntou todo o dinheiro de 3 sonhos.', 'award', 4, X => [X.realizados, 3]],
-  ['sRitmo', 'sonhos', 'No ritmo certo', 'Guardou no mês o valor que o plano do sonho pede.', 'check-circle', 2, X => X.ritmo],
-  ['sAdiant', 'sonhos', 'Adiantado', 'Guardou no mês o dobro do que o plano do sonho pede.', 'zap', 3, X => X.adiantado],
-  ['sAnuais', 'sonhos', 'Sem esquecer o ano', 'Guardou para as contas do ano (IPVA, IPTU, presentes).', 'gift', 1, X => X.anuais],
+  ['sonhoReal', 'sonhos', 'Sonho realizado', 'Juntou todo o dinheiro de um sonho.', 'award', 4, X => [X.pSonho, 1]],
+  ['real2', 'sonhos', 'Dois sonhos realizados', 'Juntou todo o dinheiro de 2 sonhos.', 'award', 1, X => [X.realizados, 2]],
+  ['s3real', 'sonhos', 'Realizador', 'Juntou todo o dinheiro de 3 sonhos.', 'award', 2, X => [X.realizados, 3]],
+  ['real5', 'sonhos', 'Cinco sonhos realizados', 'Juntou todo o dinheiro de 5 sonhos.', 'award', 3, X => [X.realizados, 5]],
+  ['real10', 'sonhos', 'Dez sonhos realizados', 'Juntou todo o dinheiro de 10 sonhos.', 'award', 4, X => [X.realizados, 10]],
 
   ['v1', 'verde', 'Primeiro dia no verde', 'Ficou um dia dentro do valor que podia gastar.', 'flame', 1, X => X.algumVerde],
   ['v3', 'verde', '3 dias no verde', 'Ficou 3 dias seguidos dentro do limite do dia.', 'flame', 1, X => [X.verde, 3]],
@@ -2218,68 +2206,53 @@ const CONQ = [
   ['verde30', 'verde', '30 dias no verde', 'Ficou 30 dias seguidos dentro do limite do dia.', 'flame', 2, X => [X.verde, 30]],
   ['v60', 'verde', '60 dias no verde', 'Ficou 60 dias seguidos dentro do limite do dia.', 'flame', 3, X => [X.verde, 60]],
   ['v100', 'verde', '100 dias no verde', 'Ficou 100 dias seguidos dentro do limite do dia.', 'flame', 4, X => [X.verde, 100]],
-  ['mesverde', 'verde', 'Mês no verde', 'Passou um mês inteiro sem estourar o limite do dia.', 'calendar', 3, X => X.mesVerde],
-  ['voltou', 'verde', 'Volta por cima', 'Voltou para o verde depois de um dia acima do limite.', 'rotate', 1, X => X.voltou],
-  ['fds', 'verde', 'Fim de semana firme', 'Sábado e domingo dentro do limite do dia.', 'sun', 1, X => X.fds],
 
-  ['paga1', 'contas', 'Primeira conta paga', 'Marcou uma conta fixa como paga.', 'check', 1, X => X.algumaPaga],
-  ['contas', 'contas', 'Contas em dia', 'Pagou todas as contas do mês.', 'receipt', 1, X => X.contasMes],
+  ['contas', 'contas', 'Contas em dia', 'Pagou todas as contas de um mês.', 'receipt', 1, X => [X.seqPago, 1]],
   ['pago2', 'contas', '2 meses em dia', 'Pagou todas as contas por 2 meses seguidos.', 'receipt', 2, X => [X.seqPago, 2]],
   ['pago6', 'contas', '6 meses em dia', 'Pagou todas as contas por 6 meses seguidos.', 'receipt', 3, X => [X.seqPago, 6]],
   ['pago12', 'contas', '1 ano em dia', 'Pagou todas as contas por 12 meses seguidos.', 'award', 4, X => [X.seqPago, 12]],
-  ['semAtraso', 'contas', 'Nada atrasado', 'Chegou ao dia 20 sem nenhuma conta vencida sem pagar.', 'clock', 1, X => X.nadaAtrasado],
-  ['limite', 'contas', 'Com limite', 'Definiu um limite de gasto para uma categoria.', 'target', 1, X => X.limite],
-  ['enxugou', 'contas', 'Enxugou', 'Suas contas fixas ficaram mais baratas que no mês anterior.', 'percent', 2, X => X.enxugou],
-  ['planejou', 'contas', 'Planejador', 'Abriu as contas do próximo mês antes de ele começar.', 'calendar', 1, X => X.planejou],
-  ['rotina', 'contas', 'Rotina', 'Usou suas despesas fixas 3 meses seguidos.', 'repeat', 2, X => [X.seqModelo, 3]],
 
-  ['divCad', 'dividas', 'Encarou de frente', 'Cadastrou uma dívida para montar o plano de saída.', 'alert', 1, X => X.nDiv > 0],
-  ['divPag1', 'dividas', 'Primeiro pagamento', 'Registrou o primeiro pagamento de uma dívida.', 'banknote', 1, X => X.pagouDiv],
   ['div25', 'dividas', '25% quitado', 'Pagou 25% do total das suas dívidas.', 'banknote', 1, X => [X.pctDiv, 0.25]],
   ['div50', 'dividas', 'Metade quitada', 'Pagou metade do total das suas dívidas.', 'banknote', 2, X => [X.pctDiv, 0.5]],
   ['div90', 'dividas', 'Quase livre', 'Pagou 90% do total das suas dívidas.', 'banknote', 3, X => [X.pctDiv, 0.9]],
-  ['divida', 'dividas', 'Livre da dívida', 'Quitou uma dívida.', 'check-circle', 3, X => X.quitadas > 0],
-  ['div2', 'dividas', 'Bola de neve', 'Quitou 2 dívidas.', 'trending-up', 3, X => [X.quitadas, 2]],
   ['divZero', 'dividas', 'Zero dívidas', 'Quitou todas as suas dívidas.', 'award', 4, X => X.zeroDiv],
-  ['divMais', 'dividas', 'Pagou a mais', 'Pagou mais do que a parcela combinada de uma dívida.', 'zap', 2, X => X.pagouMais],
-  ['divSemNova', 'dividas', 'Sem dívida nova', 'Ficou 3 meses sem cadastrar nenhuma dívida nova.', 'shield', 2, X => X.semNova],
+  ['divida', 'dividas', 'Livre da dívida', 'Quitou uma dívida.', 'check-circle', 1, X => [X.quitadas, 1]],
+  ['div2', 'dividas', 'Bola de neve', 'Quitou 2 dívidas.', 'check-circle', 2, X => [X.quitadas, 2]],
+  ['div3', 'dividas', 'Três dívidas quitadas', 'Quitou 3 dívidas.', 'check-circle', 3, X => [X.quitadas, 3]],
+  ['div5', 'dividas', 'Cinco dívidas quitadas', 'Quitou 5 dívidas.', 'check-circle', 4, X => [X.quitadas, 5]],
 
-  ['mes1', 'const', 'Primeiro mês', 'Usou o Próspero por um mês.', 'calendar', 1, X => [X.diasUso, 30]],
-  ['seq3', 'const', 'Constância', 'Guardou dinheiro 3 meses seguidos.', 'trending-up', 2, X => [X.seqGuard, 3]],
-  ['seq6', 'const', 'Hábito formado', 'Guardou dinheiro 6 meses seguidos.', 'trending-up', 3, X => [X.seqGuard, 6]],
-  ['seq12', 'const', 'Um ano guardando', 'Guardou dinheiro 12 meses seguidos.', 'award', 4, X => [X.seqGuard, 12]],
+  ['sobra1', 'const', 'Primeiro mês no azul', 'Terminou um mês sem gastar mais do que ganhou.', 'smile', 1, X => [X.seqSobra, 1]],
   ['sobra3', 'const', 'No azul', 'Terminou 3 meses seguidos sem gastar mais do que ganhou.', 'smile', 2, X => [X.seqSobra, 3]],
   ['sobra6', 'const', 'Sempre no azul', 'Terminou 6 meses seguidos sem gastar mais do que ganhou.', 'smile', 3, X => [X.seqSobra, 6]],
-  ['menos', 'const', 'Gastou menos', 'Gastou menos que no mês anterior.', 'trending-up', 1, X => X.gastouMenos],
-  ['ganhou', 'const', 'Ganhou mais', 'Entrou mais dinheiro que no mês anterior.', 'briefcase', 1, X => X.ganhouMais],
+  ['sobra12', 'const', 'Um ano no azul', 'Terminou 12 meses seguidos sem gastar mais do que ganhou.', 'smile', 4, X => [X.seqSobra, 12]],
+  ['an5', 'const', 'Anotou 5 dias', 'Lançou algo em 5 dias diferentes do mesmo mês.', 'check-circle', 1, X => [X.fiel, 5]],
+  ['an10', 'const', 'Anotou 10 dias', 'Lançou algo em 10 dias diferentes do mesmo mês.', 'check-circle', 2, X => [X.fiel, 10]],
+  ['fiel', 'const', 'Fiel', 'Lançou algo em 20 dias diferentes do mesmo mês.', 'check-circle', 3, X => [X.fiel, 20]],
+  ['an28', 'const', 'Todo dia', 'Lançou algo em 28 dias diferentes do mesmo mês.', 'check-circle', 4, X => [X.fiel, 28]],
+  ['mes1', 'const', 'Primeiro mês', 'Usou o Próspero por um mês.', 'calendar', 1, X => [X.diasUso, 30]],
+  ['mes3', 'const', 'Três meses', 'Usou o Próspero por 3 meses.', 'calendar', 2, X => [X.diasUso, 90]],
   ['ano1', 'const', 'Aniversário', 'Um ano usando o Próspero.', 'gift', 3, X => [X.diasUso, 365]],
-  ['fiel', 'const', 'Fiel', 'Lançou algo em 20 dias diferentes do mesmo mês.', 'check-circle', 2, X => [X.fiel, 20]],
+  ['ano2', 'const', 'Dois anos', 'Dois anos usando o Próspero.', 'gift', 4, X => [X.diasUso, 730]],
 
-  ['nota1', 'nota', 'Primeira nota', 'Recebeu sua primeira nota de prosperidade.', 'activity', 1, X => X.temNota],
   ['n40', 'nota', 'Nota 40', 'Chegou a 40 pontos na nota de prosperidade.', 'activity', 1, X => [X.notaMax, 40]],
   ['n60', 'nota', 'Nota 60', 'Chegou a 60 pontos na nota de prosperidade.', 'activity', 2, X => [X.notaMax, 60]],
   ['n80', 'nota', 'Nota 80', 'Chegou a 80 pontos na nota de prosperidade.', 'activity', 3, X => [X.notaMax, 80]],
   ['n95', 'nota', 'Nota 95', 'Chegou a 95 pontos na nota de prosperidade.', 'award', 4, X => [X.notaMax, 95]],
-  ['subiu', 'nota', 'Subindo', 'Sua nota subiu em relação ao mês anterior.', 'trending-up', 1, X => X.subiu],
-  ['salto', 'nota', 'Salto', 'Sua nota subiu 15 pontos de um mês para o outro.', 'zap', 2, X => X.salto],
-  ['escada', 'nota', 'Escada', 'Sua nota subiu 3 meses seguidos.', 'trending-up', 3, X => [X.escada, 3]],
-  ['equil', 'nota', 'Equilibrado', 'Fez pontos em todos os itens da nota no mesmo mês.', 'check-circle', 2, X => X.equil],
   ['n100', 'nota', 'Nota máxima', 'Chegou a 100 pontos na nota de prosperidade.', 'award', 4, X => [X.notaMax, 100]],
 
-  ['convite', 'comun', 'Espalhou prosperidade', 'Convidou um amigo para o Próspero.', 'send', 1, X => X.convites > 0],
-  ['conv5', 'comun', 'Embaixador', 'Convidou amigos 5 vezes.', 'send', 2, X => [X.convites, 5]],
-  ['orgulho', 'comun', 'Orgulho', 'Compartilhou o retrato do mês.', 'share', 1, X => !!X.s.compartilhou],
-  ['col10', 'comun', 'Colecionador', 'Ganhou 10 conquistas.', 'trophy', 1, X => [X.nConq, 10]],
-  ['col25', 'comun', 'Grande colecionador', 'Ganhou 25 conquistas.', 'trophy', 2, X => [X.nConq, 25]],
-  ['col50', 'comun', 'Mestre das conquistas', 'Ganhou 50 conquistas.', 'trophy', 3, X => [X.nConq, 50]],
-  ['col99', 'comun', 'Lenda', 'Ganhou 99 conquistas.', 'trophy', 4, X => [X.nConq, 99]],
-  ['desfez', 'comun', 'Ops, desfeito', 'Usou o botão Desfazer depois de um engano.', 'rotate', 1, X => !!X.s.desfez],
-  ['instalou', 'comun', 'No celular', 'Colocou o Próspero na tela de início do celular.', 'smartphone', 1, X => X.instalou],
-  ['coruja', 'comun', 'Coruja', 'Lançou um gasto depois das 22h.', 'moon', 1, X => !!X.s.coruja],
   ['des1', 'desafios', 'Primeiro desafio', 'Venceu um desafio de 30 dias.', 'flag', 1, X => [X.desafios, 1]],
   ['des3', 'desafios', 'Determinado', 'Venceu 3 desafios de 30 dias.', 'flag', 2, X => [X.desafios, 3]],
   ['des5', 'desafios', 'Imparável', 'Venceu 5 desafios de 30 dias.', 'flag', 3, X => [X.desafios, 5]],
-  ['des10', 'desafios', 'Mestre dos hábitos', 'Venceu 10 desafios de 30 dias.', 'flag', 4, X => [X.desafios, 10]]
+  ['des10', 'desafios', 'Mestre dos hábitos', 'Venceu 10 desafios de 30 dias.', 'flag', 4, X => [X.desafios, 10]],
+
+  ['convite', 'comun', 'Espalhou prosperidade', 'Convidou um amigo para o Próspero.', 'send', 1, X => [X.convites, 1]],
+  ['conv5', 'comun', 'Embaixador', 'Convidou amigos 5 vezes.', 'send', 2, X => [X.convites, 5]],
+  ['conv10', 'comun', 'Grande embaixador', 'Convidou amigos 10 vezes.', 'send', 3, X => [X.convites, 10]],
+  ['conv25', 'comun', 'Lenda do convite', 'Convidou amigos 25 vezes.', 'send', 4, X => [X.convites, 25]],
+  ['col10', 'comun', 'Colecionador', 'Ganhou 10 conquistas.', 'trophy', 1, X => [X.nConq, 10]],
+  ['col25', 'comun', 'Grande colecionador', 'Ganhou 25 conquistas.', 'trophy', 2, X => [X.nConq, 25]],
+  ['col50', 'comun', 'Mestre das conquistas', 'Ganhou 50 conquistas.', 'trophy', 3, X => [X.nConq, 50]],
+  ['col99', 'comun', 'Lenda', 'Ganhou 70 conquistas.', 'trophy', 4, X => [X.nConq, 70]]
 ];
 const CONQ_ID = Object.fromEntries(CONQ.map(c => [c[0], c]));
 const COL_IDS = ['col10', 'col25', 'col50', 'col99'];
@@ -2310,7 +2283,17 @@ const NIV_POR_QUE = [
 ];
 const nivInfoTxt = i => `<b>Nível ${i + 1} · ${NIVEIS[i][0]}</b>${i ? ` <span class="muted">(a partir de ${NIVEIS[i][2].toLocaleString('pt-BR')} pontos)</span>` : ''}<br>${NIV_POR_QUE[i]}`;
 const nivSvg = (n, px, cls) => `<svg class="nsvg ${cls || ''}" width="${px}" height="${px}" viewBox="0 0 56 56" aria-hidden="true">${n[1]}</svg>`;
-function pontosConq() { return Object.keys(state.conq || {}).reduce((s, id) => s + (CONQ_ID[id] ? TIER[CONQ_ID[id][5]][2] : 0), 0); }
+// v2: só troféus que evoluem até diamante. Quem já tinha conquistas antigas não perde pontos (ptsLegado).
+const CONQ_V1 = Object.fromEntries('bemvindo:1,entrada1:1,fixas3:1,fixas8:2,sonho:1,cofre:1,passos:2,google:1,curioso:1,estudante:1,guardou:1,dep10:1,cedo:2,res1:1,resUsou:1,resRepos:2,resIntoc:3,resMeta:1,sPrazo:1,s3:1,sonhoReal:3,s3real:4,sRitmo:2,sAdiant:3,sAnuais:1,mesverde:3,voltou:1,fds:1,paga1:1,semAtraso:1,limite:1,enxugou:2,planejou:1,rotina:2,divCad:1,divPag1:1,divida:3,div2:3,divMais:2,divSemNova:2,seq3:2,menos:1,ganhou:1,fiel:2,nota1:1,subiu:1,salto:2,escada:3,equil:2,orgulho:1,desfez:1,instalou:1,coruja:1'.split(',').map(x => x.split(':')));
+function migrarConq() {
+  const s = state.settings; if (s.cqV2) return; state.conq = state.conq || {};
+  const pts = id => CONQ_V1[id] ? TIER[CONQ_V1[id]][2] : CONQ_ID[id] ? TIER[CONQ_ID[id][5]][2] : 0;
+  const antes = Object.keys(state.conq).reduce((t, id) => t + pts(id), 0);
+  Object.keys(state.conq).forEach(id => { if (!CONQ_ID[id]) delete state.conq[id]; });
+  const depois = Object.keys(state.conq).reduce((t, id) => t + TIER[CONQ_ID[id][5]][2], 0);
+  s.ptsLegado = Math.max(+s.ptsLegado || 0, antes - depois); s.cqV2 = 1;
+}
+function pontosConq() { migrarConq(); return (+state.settings.ptsLegado || 0) + Object.keys(state.conq || {}).reduce((s, id) => s + (CONQ_ID[id] ? TIER[CONQ_ID[id][5]][2] : 0), 0); }
 function nivelAtual() {
   const pts = pontosConq(); let i = 0; NIVEIS.forEach((n, j) => { if (pts >= n[2]) i = j; });
   return { pts, i, n: NIVEIS[i], prox: NIVEIS[i + 1] || null };
@@ -2433,7 +2416,7 @@ function ctxConq() {
   return X;
 }
 function estadoConq() {
-  const X = ctxConq(), out = {};
+  migrarConq(); const X = ctxConq(), out = {};
   CONQ.forEach(c => {
     let v; try { v = c[6](X); } catch (e) { v = false; }
     if (Array.isArray(v)) { const [t, n] = v, ok = t >= n - 1e-9; out[c[0]] = { ok, p: ok ? 1 : Math.max(0, Math.min(0.99, (+t || 0) / n)) }; }
@@ -2445,7 +2428,7 @@ function estadoConq() {
 let celPend = null;
 function atualizarTrofeu() {
   const b = $('#trofBad'); if (!b) return;
-  const n = Object.values(state.conq || {}).filter(x => !x.v).length;
+  const n = Object.entries(state.conq || {}).filter(([id, x]) => CONQ_ID[id] && !x.v).length;
   b.textContent = n === 1 ? '1 nova' : n + ' novas'; b.classList.toggle('on', n > 0);
   const nv = $('#nivel');
   if (nv) { const L = nivelAtual(), hu = humorPlanta(); nv.className = 'nivel ' + hu; nv.innerHTML = `<span class="ne">${nivSvg(L.n, 18)}</span>Nível ${L.i + 1}${mobile() ? '' : ' · ' + L.n[0]}${hu === 'murcha' ? `<span class="sede">${ic('droplet')}</span>` : ''}`; nv.style.display = view === 'resumo' && state.settings.onboarded ? '' : 'none'; }
@@ -2485,23 +2468,23 @@ function trofeu(c, g, px, semTxt, icn) {
 // Conquistas do mesmo objetivo viram um troféu que evolui (bronze → diamante)
 // [ids em ordem, nome, unidade do "faltam"]
 const GRUPOS = [
-  [['fixas3', 'fixas8'], 'Despesas fixas', ['despesa', 'despesas']],
   [['g100', 'g500', 'g1000', 'g5000'], 'Dinheiro guardado', 'R$'],
-  [['dep10', 'dep50'], 'Depósitos', ['depósito', 'depósitos']],
-  [['tx10', 'tx20'], 'Parte do que ganha', '%'],
+  [['guardou', 'dep10', 'dep50', 'dep100'], 'Depósitos', ['depósito', 'depósitos']],
+  [['tx5', 'tx10', 'tx20', 'tx30'], 'Parte do que ganha', '%'],
+  [['seq2', 'seq3', 'seq6', 'seq12'], 'Guardando todo mês', ['mês', 'meses']],
   [['resMeio', 'reserva1', 'res3', 'reserva6', 'res12'], 'Tamanho da reserva', 'reserva'],
-  [['s25', 's50', 's90'], 'Caminho do sonho', '%'],
-  [['sonhoReal', 's3real'], 'Sonhos realizados', ['sonho', 'sonhos']],
+  [['s25', 's50', 's90', 'sonhoReal'], 'Caminho do sonho', '%'],
+  [['real2', 's3real', 'real5', 'real10'], 'Sonhos realizados', ['sonho', 'sonhos']],
   [['v1', 'v3', 'verde7', 'v15', 'verde30', 'v60', 'v100'], 'Dias no verde', ['dia', 'dias']],
   [['contas', 'pago2', 'pago6', 'pago12'], 'Contas em dia', ['mês', 'meses']],
   [['div25', 'div50', 'div90', 'divZero'], 'Pagando as dívidas', '%'],
-  [['divida', 'div2'], 'Dívidas quitadas', ['dívida', 'dívidas']],
-  [['seq3', 'seq6', 'seq12'], 'Guardando todo mês', ['mês', 'meses']],
-  [['sobra3', 'sobra6'], 'Meses no azul', ['mês', 'meses']],
-  [['mes1', 'ano1'], 'Tempo de Próspero', ['dia', 'dias']],
+  [['divida', 'div2', 'div3', 'div5'], 'Dívidas quitadas', ['dívida', 'dívidas']],
+  [['sobra1', 'sobra3', 'sobra6', 'sobra12'], 'Meses no azul', ['mês', 'meses']],
+  [['an5', 'an10', 'fiel', 'an28'], 'Dias anotando', ['dia', 'dias']],
+  [['mes1', 'mes3', 'ano1', 'ano2'], 'Tempo de Próspero', ['dia', 'dias']],
   [['n40', 'n60', 'n80', 'n95', 'n100'], 'Nota de prosperidade', ['ponto', 'pontos']],
-  [['convite', 'conv5'], 'Convites', ['convite', 'convites']],
   [['des1', 'des3', 'des5', 'des10'], 'Desafios vencidos', ['desafio', 'desafios']],
+  [['convite', 'conv5', 'conv10', 'conv25'], 'Convites', ['convite', 'convites']],
   [['col10', 'col25', 'col50', 'col99'], 'Colecionador', ['conquista', 'conquistas']]
 ];
 const GRUPO_DE = {}; GRUPOS.forEach((g, i) => g[0].forEach(id => { GRUPO_DE[id] = i; }));
@@ -3238,7 +3221,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v59';
+const APP_VER = 'prospero-v60';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
