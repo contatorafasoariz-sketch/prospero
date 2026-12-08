@@ -41,6 +41,8 @@
   /* topo roxo */
   main{flex:1;min-width:0}
   .head{background:linear-gradient(135deg,#4c1d95 0%,#6d28d9 55%,#7c3aed 100%);color:#fff;padding:26px 36px 74px}
+  .hbar{display:flex;align-items:center;justify-content:flex-end;gap:12px;max-width:1220px;margin-bottom:14px}
+  .hacts{display:flex;align-items:center;gap:8px}
   .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1220px}
   .top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
   .tleft{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -52,7 +54,7 @@
   .head .monthbar .hoje{font-size:12px;padding:5px 10px;background:rgba(255,255,255,.18);color:#fff}
   .head .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.24);color:#fff}
   .head .btn:hover{background:rgba(255,255,255,.26)}
-  .hx{margin-top:22px;max-width:1220px}
+  .hx{margin-top:20px;max-width:1220px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:18px 20px}
   .hx .hg{font-size:14px;font-weight:600;margin-bottom:8px}
   .hx .hl{font-size:13px;color:#e4d8ff;font-weight:500}
   .hx .hb{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:2px 0 6px;font-variant-numeric:tabular-nums}
@@ -482,7 +484,12 @@
     .nav .badge{position:absolute;top:0;left:50%;margin-left:5px;font-size:10px;padding:0 5px}
     main{width:100%}
     .head{padding:calc(14px + env(safe-area-inset-top)) 16px 64px}
-    .brandm{display:flex;align-items:center;gap:9px;margin-bottom:16px}
+    .hbar{justify-content:space-between;margin-bottom:18px}
+    .brandm{display:flex;align-items:center;gap:9px}
+    .hacts{gap:6px} .hacts .btn span{display:none}
+    .hacts .btn{width:36px;height:36px;padding:0;border-radius:12px;justify-content:center}
+    .hacts .btn .i{width:17px;height:17px;margin:0}
+    .hx{margin-top:16px;padding:15px 16px;border-radius:18px}
     .brandm img{width:30px;height:30px;border-radius:8px;box-shadow:0 0 0 1.5px rgba(255,255,255,.4)}
     .brandm .wm{font-size:19px;color:#fff}
     .brandm .by{margin:0 0 0 1px;font-size:11px;color:#e4d8ff} .brandm .by b{color:#fff}
@@ -517,9 +524,12 @@
 </aside>
 <main>
   <header class="head">
-    <div class="brandm"><img src="icons/logo.svg" alt=""><span class="wm">Próspero</span><span class="by">by <b>R4F4</b></span></div>
+    <div class="hbar">
+      <div class="brandm"><img src="icons/logo.svg" alt=""><span class="wm">Próspero</span><span class="by">by <b>R4F4</b></span></div>
+      <div class="hacts"><button class="btn sm inst" data-a="convidar" id="btnConv" title="Convidar amigo" aria-label="Convidar amigo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Convidar amigo</span></button><button class="btn sm inst" data-a="instalar" id="btnInst" title="Instalar no celular" aria-label="Instalar no celular"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span>Instalar no celular</span></button><button class="btn sm olho" data-a="olho" id="btnOlho" title="Ocultar / mostrar valores" aria-label="Ocultar ou mostrar valores"></button></div>
+    </div>
     <div class="top">
-      <div class="tleft"><h1 id="titulo"></h1><button class="btn sm olho" data-a="olho" id="btnOlho" title="Ocultar / mostrar valores" aria-label="Ocultar ou mostrar valores"></button><button class="btn sm inst" data-a="instalar" id="btnInst"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Instalar no celular</button><button class="btn sm inst conv" data-a="convidar" id="btnConv"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Convidar amigo</button></div>
+      <div class="tleft"><h1 id="titulo"></h1></div>
       <div class="monthbar" id="monthbar">
         <button class="btn" data-a="prevMonth" title="Mês anterior" aria-label="Mês anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
         <h2 id="mes"></h2>
@@ -1570,7 +1580,7 @@ function render() {
   const navBtn = k => `<button data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${mob ? VIEWS[k][2] : VIEWS[k][1]}</span></button>`;
   $('#nav').innerHTML = (mob ? PRINCIPAIS : Object.keys(VIEWS)).map(navBtn).join('')
     + (mob ? `<button data-a="mais" class="${PRINCIPAIS.includes(view) ? '' : 'on'}">${ic('more')}<span>Mais</span></button>` : '');
-  $('#titulo').textContent = VIEWS[view][1];
+  $('#titulo').textContent = view === 'resumo' && state.settings.nome ? 'Olá, ' + state.settings.nome : VIEWS[view][1];
   $('#btnInst').style.display = instalado() ? 'none' : '';
   $('#btnOlho').innerHTML = ic(OCULTO ? 'eye-off' : 'eye');
   $('#mes').textContent = mob ? ymShort(cur) : ymLabel(cur);
@@ -1580,7 +1590,7 @@ function render() {
   $('#alertas').innerHTML = view !== 'lancamentos' ? '' : alertas().map(([t, txt, btn]) => `<div class="alert ${t}"><div class="txt">${txt}</div>${btn || ''}</div>`).join('');
   const hx = $('#headExtra');
   if (view === 'resumo' && state.months[cur]) {
-    const c = calc(cur), h = hojeInfo(), ola = state.settings.nome ? `<div class="hg">Olá, ${esc(state.settings.nome)}</div>` : '';
+    const c = calc(cur), h = hojeInfo(), ola = '';
     hx.innerHTML = h ? `<div class="hx">${ola}
       <div class="hl">${h.gHoje > 0.004 ? 'Hoje ainda dá para gastar' : 'Hoje você pode gastar'}</div>
       <div class="hb">${fmt(Math.max(0, h.resta))}<span class="pdia">/dia</span></div>
@@ -2191,7 +2201,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v30';
+const APP_VER = 'prospero-v31';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
