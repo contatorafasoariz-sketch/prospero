@@ -163,6 +163,9 @@
   .mbox .foot{display:flex;justify-content:flex-end;gap:8px}
   #toast{position:fixed;bottom:24px;right:24px;background:#1d1b2e;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:60;font-weight:500;box-shadow:0 10px 30px rgba(29,27,46,.25)}
   #toast.show{opacity:1}
+  #toast.undo{pointer-events:auto;display:flex;align-items:center;gap:14px;justify-content:space-between}
+  #toast .tundo{background:none;border:0;color:#c4b5fd;font:inherit;font-weight:800;padding:4px 2px;cursor:pointer;text-transform:uppercase;letter-spacing:.03em;font-size:13px}
+  body.dark #toast .tundo{color:#6d28d9}
   .info{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 16px 13px 46px;color:#4c4866;font-size:13px;line-height:1.6;margin-bottom:16px;box-shadow:var(--shadow)}
   .info::before{content:"";position:absolute;left:16px;top:15px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d28d9' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E") no-repeat center/contain}
   .alert{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:14px;padding:11px 14px;margin-bottom:10px;font-size:13px;line-height:1.5;border:1px solid;box-shadow:var(--shadow)}
@@ -568,7 +571,13 @@ const moneyInput = v => v ? Number(v).toFixed(2).replace('.', ',') : '';
 const sum = (arr, f = x => x.valor) => arr.reduce((a, x) => a + (+f(x) || 0), 0);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const cls = v => v > 0.004 ? 'pos' : v < -0.004 ? 'neg' : '';
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2400); }
+let toastSeq = 0;
+function toast(msg) { toastSeq++; const t = $('#toast'); t.classList.remove('undo'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2400); }
+function oferecerDesfazer(snap, msg) {
+  const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span><button type="button" class="tundo">Desfazer</button>`;
+  t.classList.add('show', 'undo'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show', 'undo'), 7000);
+  t.querySelector('.tundo').onclick = () => { state = normalizar(JSON.parse(snap)); syncTodos(); save(); render(); toast('Pronto, desfeito.'); };
+}
 function baixar(nome, conteudo, tipo) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([conteudo], { type: tipo })); a.download = nome; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
@@ -938,6 +947,10 @@ function planoDividas(extra) {
     ds.forEach(d => { if (d.s <= 0.004 && d.fim === null) d.fim = mes; });
   }
   return { meses: ds.some(d => d.s > 0.004) ? null : mes, juros, ds };
+}
+function divDoPag(it) {
+  if (!it || it.cat !== 'dividas') return null;
+  return (it.divId && state.dividas.find(d => d.id === it.divId)) || (/^Dívida: /.test(it.desc || '') && state.dividas.find(d => 'Dívida: ' + d.nome === it.desc)) || null;
 }
 function vDividas() {
   const extra = state.settings.dividaExtra || 0, pl = planoDividas(extra), total = sum(state.dividas.filter(d => d.saldo > 0), d => +d.saldo);
@@ -1585,9 +1598,11 @@ function openForm({ title, fields, values = {}, ok = 'Salvar', onSubmit }) {
       if (!fd.name) return; const el = f.elements[fd.name];
       out[fd.name] = fd.type === 'checkbox' ? el.checked : fd.type === 'money' ? parseMoney(el.value) : fd.type === 'number' ? +el.value : el.value.trim();
     });
+    const antes = JSON.stringify(state), seq = toastSeq;
     const err = onSubmit(out);
     if (err) { f.querySelector('.err').textContent = err; return; }
     closeModal(); save(); render();
+    if (JSON.stringify(state) !== antes) oferecerDesfazer(antes, toastSeq !== seq ? $('#toast').textContent : 'Salvo.');
   };
   $('#modal').classList.remove('hidden');
   setTimeout(() => { const first = f.querySelector('input:not([type=checkbox]),select'); first && first.focus(); first && first.select && first.select(); }, 30);
@@ -1762,7 +1777,8 @@ const ACT = {
   delDespesa: id => {
     const m = getM(cur); const it = findIn(m.despesas, id);
     if (it.src) { alert('Este item é automático. Para removê-lo, exclua a compra em “Cartão e parcelas” ou o gasto em “Objetivos e limites → Gastos anuais”.'); return; }
-    if (confirm(it.tpl ? `Excluir "${it.desc}" só deste mês? (Ela continua nas Despesas fixas dos próximos meses.)` : `Excluir a despesa "${it.desc}"?`)) { if (it.tpl) (m.ign = m.ign || []).push(it.tpl); m.despesas = m.despesas.filter(x => x.id !== id); save(); render(); }
+    const dv = divDoPag(it);
+    if (confirm(it.tpl ? `Excluir "${it.desc}" só deste mês? (Ela continua nas Despesas fixas dos próximos meses.)` : dv ? `Desfazer o pagamento de ${fmt(it.valor)} da dívida "${dv.nome}"? O dinheiro volta para a sobra e para o saldo da dívida.` : `Excluir a despesa "${it.desc}"?`)) { if (it.tpl) (m.ign = m.ign || []).push(it.tpl); if (dv) dv.saldo = r2(dv.saldo + it.valor); m.despesas = m.despesas.filter(x => x.id !== id); save(); render(); }
   },
   pagarTodas: () => { getM(cur).despesas.forEach(d => { if (!filtroCat || d.cat === filtroCat) d.pago = true; }); save(); render(); },
 
@@ -1808,10 +1824,14 @@ const ACT = {
   objDep: id => formMov('obj_dep', null, id),
   addDiv: () => openForm({ title: 'Nova dívida', values: { juros: 0 }, fields: fDiv, onSubmit: v => !v.nome ? 'Dê um nome à dívida.' : v.saldo <= 0 ? 'Informe quanto falta pagar.' : void state.dividas.push({ id: uid(), ...v, juros: Math.max(0, +v.juros || 0) }) }),
   editDiv: id => { const d = findIn(state.dividas, id); openForm({ title: 'Editar dívida', values: d, fields: fDiv, onSubmit: v => !v.nome ? 'Dê um nome à dívida.' : void Object.assign(d, v, { juros: Math.max(0, +v.juros || 0) }) }); },
-  delDiv: id => { const d = findIn(state.dividas, id); if (confirm(`Excluir a dívida "${d.nome}"?`)) { state.dividas = state.dividas.filter(x => x.id !== id); save(); render(); } },
+  delDiv: id => { const d = findIn(state.dividas, id); if (!confirm(`Excluir a dívida "${d.nome}"?`)) return;
+    const pags = []; Object.values(state.months).forEach(m => m.despesas.forEach(x => { if (divDoPag(x) === d) pags.push([m, x]); }));
+    if (pags.length && confirm(`Você registrou ${pags.length === 1 ? '1 pagamento' : pags.length + ' pagamentos'} desta dívida (${fmt(sum(pags, p => p[1].valor))}). Apagar também? O dinheiro volta para a sobra.`))
+      pags.forEach(([m, x]) => { m.despesas = m.despesas.filter(y => y !== x); });
+    state.dividas = state.dividas.filter(x => x.id !== id); save(); render(); },
   pagarDiv: id => { const d = findIn(state.dividas, id); openForm({ title: 'Pagamento: ' + d.nome, values: { valor: Math.min(d.saldo, d.parcela || d.saldo) },
     fields: [{ type: 'hint', text: `Falta pagar: <b>${fmt(d.saldo)}</b>. O pagamento entra como despesa paga de ${ymLabel(todayYM())}.` }, { name: 'valor', label: 'Quanto pagou', type: 'money' }],
-    onSubmit: v => { if (vVal(v)) return vVal(v); d.saldo = r2(Math.max(0, d.saldo - v.valor)); getM(todayYM()).despesas.push({ id: uid(), desc: 'Dívida: ' + d.nome, cat: 'dividas', valor: v.valor, data: todayISO(), pago: true }); toast(d.saldo > 0.004 ? 'Pagamento registrado. Falta ' + fmt(d.saldo) + '.' : d.nome + ' quitada! Parabéns!'); } }); },
+    onSubmit: v => { if (vVal(v)) return vVal(v); d.saldo = r2(Math.max(0, d.saldo - v.valor)); getM(todayYM()).despesas.push({ id: uid(), desc: 'Dívida: ' + d.nome, cat: 'dividas', valor: v.valor, data: todayISO(), pago: true, divId: d.id }); toast(d.saldo > 0.004 ? 'Pagamento registrado. Falta ' + fmt(d.saldo) + '.' : d.nome + ' quitada! Parabéns!'); } }); },
   retrato: () => abrirRetrato(addMonth(cur, -1)),
   lembrete: () => lembreteDiario(),
   objSaque: id => formMov('obj_saque', null, id),
@@ -1908,7 +1928,11 @@ function formLimite(cat) {
 /* ================= Eventos ================= */
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el) return;
-  const fn = ACT[el.dataset.a]; if (fn) { e.preventDefault(); fn(el.dataset.id, el, e); }
+  const fn = ACT[el.dataset.a]; if (!fn) return; e.preventDefault();
+  if (/^(del|pagarTodas|aplicarTudo)/.test(el.dataset.a)) {
+    const antes = JSON.stringify(state); fn(el.dataset.id, el, e);
+    if (JSON.stringify(state) !== antes) oferecerDesfazer(antes, /^del/.test(el.dataset.a) ? 'Excluído.' : 'Feito.');
+  } else fn(el.dataset.id, el, e);
 });
 document.addEventListener('change', e => {
   if (e.target.matches('[data-chk]')) { const d = findIn(getM(cur).despesas, e.target.dataset.chk); if (d) { d.pago = e.target.checked; save(); render(); } }
@@ -2145,7 +2169,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v27';
+const APP_VER = 'prospero-v28';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
