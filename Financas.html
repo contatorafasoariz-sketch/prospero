@@ -814,6 +814,21 @@
   .diait{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line2)}
   .dit{flex:1;min-width:0;display:flex;flex-direction:column;cursor:pointer;font-size:14px} .dit b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .dit span{font-size:12px;color:var(--muted)}
   .diait .div{font-size:14px;white-space:nowrap} .diait .ico{flex:none}
+
+  :root{--tfl1:#ebe5f8;--tfl2:#e1d9f3;--tfl3:#d6ccee;--tfl4:#a796d1}
+  body.dark{--tfl1:#2f2645;--tfl2:#372c52;--tfl3:#40345e;--tfl4:#8f7fc0}
+  .tfg{animation:tfgl 4.8s ease-in-out infinite}
+  @keyframes tfgl{0%,58%{transform:translateX(-10px)}86%,100%{transform:translateX(70px)}}
+  .tfsp{animation:tfsp 2.6s ease-in-out infinite}
+  @keyframes tfsp{0%,68%,100%{opacity:0}80%{opacity:1}}
+  @media(prefers-reduced-motion:reduce){.tfg,.tfsp{animation:none;opacity:0}}
+  .cq .tf{z-index:1}
+  .cq::before{content:'';position:absolute;top:65px;left:-4px;right:-4px;height:6px;background:linear-gradient(#ebe5f8,#cdc1ea);z-index:0}
+  .cq-grid .cq:nth-child(3n+1)::before{border-radius:3px 0 0 3px} .cq-grid .cq:nth-child(3n)::before,.cq-grid .cq:last-child::before{border-radius:0 3px 3px 0}
+  body.dark .cq::before{background:linear-gradient(#3a2f55,#281f3d)}
+  .cq.off .cqt{color:#8f80b8} body.dark .cq.off .cqt{color:#9d90c8}
+  .head{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(90% 70% at 100% 0%,rgba(196,170,255,.55) 0%,rgba(196,170,255,0) 60%),linear-gradient(135deg,var(--g1) 0%,var(--brand) 55%,var(--brand2) 100%)}
+  body.dark .head{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(90% 70% at 100% 0%,rgba(167,139,250,.28) 0%,rgba(167,139,250,0) 60%),linear-gradient(135deg,var(--gd0) 0%,var(--g1) 55%,var(--g2) 100%)}
 </style>
 </head>
 <body>
@@ -2452,13 +2467,20 @@ function checarConquistas() {
 }
 // Troféu desenhado: [taça, alças/base, fundo do ícone, cor do ícone]
 const TROF_COR = { 1: ['#F0997B', '#993C1D', '#FAECE7', '#993C1D'], 2: ['#D3D1C7', '#5F5E5A', '#F1EFE8', '#5F5E5A'], 3: ['#FAC775', '#BA7517', '#FAEEDA', '#854F0B'], 4: ['#85B7EB', '#185FA5', '#E6F1FB', '#185FA5'] };
+const TROF_MET = { 1: ['#f6c9a6', '#c97a44', '#7f421c'], 2: ['#ffffff', '#c3c8d2', '#6b7280'], 3: ['#fff1a8', '#f2b52b', '#9a6400'], 4: ['#effaff', '#8fd3f4', '#2f6fae'] };
+let tfN = 0;
 function trofeu(c, g, px, semTxt, icn) {
-  const t = c[5], k = TROF_COR[t], h = Math.round(px * 72 / 64), nome = TIER[t][0].toUpperCase();
-  const txt = cor => semTxt ? '' : `<text x="32" y="58" text-anchor="middle" style="fill:${cor};font-size:${t === 4 ? 6.6 : 7.4}px;font-weight:800;letter-spacing:.2px">${nome}</text>`;
+  const t = c[5], k = TROF_COR[t], m = TROF_MET[t], h = Math.round(px * 72 / 64), nome = TIER[t][0].toUpperCase(), id = 'tf' + (++tfN);
+  const cup = 'M14 7h36v15a18 18 0 0 1-36 0z', alcas = 'M15 11H8a8 8 0 0 0 9 15M49 11h7a8 8 0 0 1-9 15';
+  const txt = cor => semTxt ? '' : `<text x="32" y="62" text-anchor="middle" style="fill:${cor};font-size:${t === 4 ? 4.9 : 6}px;font-weight:800;letter-spacing:${t === 4 ? 0 : .5}px">${nome}</text>`;
   const svg = g
-    ? `<path d="M15 11H8a8 8 0 0 0 9 15" fill="none" stroke="${k[1]}" stroke-width="4"/><path d="M49 11h7a8 8 0 0 1-9 15" fill="none" stroke="${k[1]}" stroke-width="4"/><path d="M14 7h36v15a18 18 0 0 1-36 0z" fill="${k[0]}"/><rect x="28" y="39" width="8" height="10" fill="${k[1]}"/><rect x="17" y="49" width="30" height="12" rx="3" fill="${k[1]}"/>${txt(k[2])}<circle cx="32" cy="22" r="11.5" fill="${k[2]}"/>`
-    : `<path d="M15 11H8a8 8 0 0 0 9 15" fill="none" stroke="#B4B2A9" stroke-width="3" stroke-dasharray="3 2"/><path d="M49 11h7a8 8 0 0 1-9 15" fill="none" stroke="#B4B2A9" stroke-width="3" stroke-dasharray="3 2"/><path d="M14 7h36v15a18 18 0 0 1-36 0z" fill="none" stroke="#B4B2A9" stroke-width="2" stroke-dasharray="4 3"/><rect x="28" y="39" width="8" height="10" fill="#D3D1C7"/><rect x="17" y="49" width="30" height="12" rx="3" fill="#E4E2DA"/>${txt('#6b6880')}`;
-  return `<span class="tf" style="width:${px}px;height:${h}px"><svg width="${px}" height="${h}" viewBox="0 0 64 72" aria-hidden="true">${svg}</svg><span class="tfi" style="top:${Math.round(22 / 72 * h)}px;--is:${Math.round(px * 0.27)}px;color:${g ? k[3] : '#9a988f'}">${ic(g ? (icn || c[4]) : 'lock')}</span></span>`;
+    ? `<defs><linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[0]}"/><stop offset=".45" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c5bd6"/><stop offset="1" stop-color="#3b1f86"/></linearGradient><clipPath id="${id}c"><path d="${cup}"/></clipPath></defs>
+      <path d="${alcas}" fill="none" stroke="url(#${id}m)" stroke-width="4" stroke-linecap="round"/><path d="${cup}" fill="url(#${id}m)"/><path d="M18 9h5v13c0 7 2 12 5 16-6-1-10-7-10-16z" fill="#fff" opacity=".4"/>
+      <g clip-path="url(#${id}c)"><path class="tfg" style="animation-delay:${(tfN % 7) * 0.7}s" d="M0 0h8L-4 44h-8z" fill="#fff" opacity=".65"/></g>
+      <rect x="28" y="39" width="8" height="10" fill="url(#${id}m)"/><path d="M19 49h26l2 6H17z" fill="#9b7fe6"/><rect x="17" y="55" width="30" height="9" rx="1.5" fill="url(#${id}b)"/>${txt(m[0])}
+      <circle cx="32" cy="22" r="11.5" fill="${k[2]}" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>${t === 4 ? '<path class="tfsp" d="M53 2l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#fff" stroke="#8fd3f4" stroke-width=".7"/>' : ''}`
+    : `<path d="${alcas}" fill="none" style="stroke:var(--tfl2)" stroke-width="4" stroke-linecap="round"/><path d="${cup}" style="fill:var(--tfl1)"/><rect x="28" y="39" width="8" height="10" style="fill:var(--tfl1)"/><path d="M19 49h26l2 6H17z" style="fill:var(--tfl2)"/><rect x="17" y="55" width="30" height="9" rx="1.5" style="fill:var(--tfl3)"/>${txt('var(--tfl4)')}`;
+  return `<span class="tf" style="width:${px}px;height:${h}px"><svg width="${px}" height="${h}" viewBox="0 0 64 72" aria-hidden="true">${svg}</svg><span class="tfi" style="top:${Math.round(22 / 72 * h)}px;--is:${Math.round(px * 0.27)}px;color:${g ? k[3] : 'var(--tfl4)'}">${ic(g ? (icn || c[4]) : 'lock')}</span></span>`;
 }
 // Conquistas do mesmo objetivo viram um troféu que evolui (bronze → diamante)
 // [ids em ordem, nome, unidade do "faltam"]
@@ -3216,7 +3238,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v58';
+const APP_VER = 'prospero-v59';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
