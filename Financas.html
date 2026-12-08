@@ -643,7 +643,7 @@ function defaultState() {
   const d = (desc, cat, dia) => ({ id: uid(), desc, cat, valor: 0, dia, tipoDia: 'corrido' });
   return {
     version: 3,
-    settings: { metaPct: 20, metaReservaMeses: 6, sabadoUtil: false, ultimoBackup: null, cartaoFech: 3, cartaoVenc: 10, rendPct: 100, cdi: 14.9, tema: 'claro', temaV: 1, ocultar: false },
+    settings: { metaPct: 0, metaReservaMeses: 0, sabadoUtil: false, ultimoBackup: null, cartaoFech: 3, cartaoVenc: 10, rendPct: 100, cdi: 14.9, tema: 'claro', temaV: 1, ocultar: false },
     inicial: { aplicacao: 0, reserva: 0 },
     template: {
       entradas: [],
@@ -929,7 +929,9 @@ function sonhosHTML() {
     ${itens || `<div class="empty" style="padding:14px 6px">Qual é o seu sonho? Viagem, carro, casa própria…<br>Crie um e veja quando você chega lá.</div>`}</div>`;
 }
 function reservaHTML(ac) {
-  const media = mediaSaidas(cur), metaM = state.settings.metaReservaMeses || 6, meses = media > 0 ? ac.rs / media : 0, pct = Math.min(100, meses / metaM * 100);
+  const media = mediaSaidas(cur), metaM = +state.settings.metaReservaMeses || 0, meses = media > 0 ? ac.rs / media : 0, pct = metaM ? Math.min(100, meses / metaM * 100) : 0;
+  const mtxt = `${meses.toFixed(1).replace('.', ',')} ${meses >= 0.95 && meses < 1.05 ? 'mês' : 'meses'}`;
+  if (!metaM) return `<div class="termo"><div class="small" style="line-height:1.5">${media <= 0 ? 'Lance suas despesas para ver quantos meses sua reserva cobre.' : `Se a renda parar, sua reserva cobre <b>${mtxt}</b> das suas despesas.`} <span class="muted">Quer uma meta? Defina em Mais → Configurações.</span></div></div>`;
   const txt = media <= 0 ? 'Lance suas despesas para o app calcular quanto você precisa.'
     : meses >= metaM ? `<b class="pos">Você está protegido!</b> Sua reserva cobre ${meses.toFixed(1).replace('.', ',')} meses das suas despesas.`
     : `Se a renda parar, sua reserva cobre <b>${meses.toFixed(1).replace('.', ',')} ${meses >= 0.95 && meses < 1.05 ? 'mês' : 'meses'}</b> das suas despesas. A meta é ${metaM} meses (${fmt(media * metaM)}).`;
@@ -1205,10 +1207,10 @@ function vResumo() {
     <div class="grid g2">
       <div class="card"><h3>Despesas por categoria</h3>${donut(items)}</div>
       <div class="card"><div class="metas" style="border:none;padding:0">
-        <div class="ml"><span class="sb v">${ic('target')}</span>Meta de guardar (${s.metaPct}% das entradas)</div>
+        <div class="ml"><span class="sb v">${ic('target')}</span>Meta de guardar${s.metaPct ? ` (${s.metaPct}% das entradas)` : ''}</div>
         <div class="mv">${fmt((c.sobra - c.livre))} <span class="muted" style="font-size:14px;font-weight:400">de ${fmt(meta)}</span></div>
         <div class="bar"><div style="width:${pctMeta}%"></div></div>
-        <div class="small muted">${meta <= 0 ? 'Lance suas entradas para calcular a meta.' : pctMeta >= 100 ? 'Meta do mês batida!' : 'Faltam ' + fmt(meta - (c.sobra - c.livre)) + ' para a meta.'}</div>
+        <div class="small muted">${!s.metaPct ? 'Defina quanto quer guardar em Mais → Configurações.' : meta <= 0 ? 'Lance suas entradas para calcular a meta.' : pctMeta >= 100 ? 'Meta do mês batida!' : 'Faltam ' + fmt(meta - (c.sobra - c.livre)) + ' para a meta.'}</div>
         <div class="ml" style="margin-top:24px"><span class="sb a">${ic('shield')}</span>Reserva de emergência</div>
         <div class="mv amb">${fmt(ac.rs)} <span class="muted" style="font-size:14px;font-weight:400">${metaRes > 0 ? 'de ' + fmt(metaRes) : ''}</span></div>
         <div class="bar am"><div style="width:${pctRes}%"></div></div>
@@ -1448,7 +1450,7 @@ function vObjetivos() {
 /* ---------- Simulador ---------- */
 function simDefaults() {
   const E = sum(state.template.entradas);
-  return { inicial: r2(acumulado('9999-12').ap), mensal: r2(E > 0 ? E * state.settings.metaPct / 100 : 500), taxa: 10, anos: 10, alvo: 0 };
+  return { inicial: r2(acumulado('9999-12').ap), mensal: r2(E > 0 && state.settings.metaPct ? E * state.settings.metaPct / 100 : 500), taxa: 10, anos: 10, alvo: 0 };
 }
 function simCalc() {
   const r = Math.pow(1 + sim.taxa / 100, 1 / 12) - 1, n = Math.round(sim.anos * 12);
@@ -1508,7 +1510,7 @@ function vModelo() {
   ${t.entradas.length ? `  <div class="grid g3">
     <div class="card stat"><div class="lbl">Entradas fixas</div><div class="val blu">${fmt(E)}</div></div>
     <div class="card stat"><div class="lbl">Despesas fixas</div><div class="val neg">${fmt(D)}</div></div>
-    <div class="card stat"><div class="lbl">Sobra prevista por mês</div><div class="val ${cls(S)}">${fmt(S)}</div><div class="sub">${E > 0 ? 'Meta de aplicação: ' + fmt(E * state.settings.metaPct / 100) : ''}</div></div>
+    <div class="card stat"><div class="lbl">Sobra prevista por mês</div><div class="val ${cls(S)}">${fmt(S)}</div><div class="sub">${E > 0 && state.settings.metaPct ? 'Meta de aplicação: ' + fmt(E * state.settings.metaPct / 100) : ''}</div></div>
   </div>
   <div class="card" style="margin-bottom:16px"><h3>Entradas fixas <button class="btn p sm" data-a="tplAdd" data-t="entradas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></h3>
     <table class="tl t-ent"><thead><tr><th>Dia</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
@@ -2230,7 +2232,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v38';
+const APP_VER = 'prospero-v39';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
