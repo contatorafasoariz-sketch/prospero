@@ -1999,7 +1999,7 @@ function render() {
     hx.innerHTML = h ? `<div class="hx ${neg ? 'hneg' : ''}">${ola}
       <div class="hl">${neg ? 'Você gastou mais do que entrou este mês' : 'Sobrou para o resto do mês'}</div>
       <div class="hb">${fmt(h.livre)}</div>
-      ${neg ? '' : `<div class="hs hconta">${h.falta > 0.004 ? `Tirando ${fmt(h.falta)} para guardar e dividindo` : 'Dividindo'} pelo${h.dias > 1 ? 's' : ''} ${h.dias} dia${h.dias > 1 ? 's' : ''} que falta${h.dias > 1 ? 'm' : ''}: <b>${fmt(h.porDia)} por dia</b></div>`}
+      ${neg ? '' : `<div class="hs hconta">${h.falta > 0.004 ? `Tirando ${fmt(h.falta)} para guardar e dividindo` : 'Dividindo'} pelo${h.dias > 1 ? 's' : ''} ${h.dias} dia${h.dias > 1 ? 's' : ''} que falta${h.dias > 1 ? 'm' : ''}</div>`}
       <div class="hpills">${neg ? '' : `<div class="hst ${h.tom}"><i></i>${hojeTxt}</div>`}${h.seq >= 2 ? `<div class="hst fogo">${ic('flame')}${h.seq} dias no verde</div>` : ''}${h.folga && h.seq >= 1 ? `<button class="hst folga" data-a="folgaInfo">${ic('shield')}Folga da semana usada</button>` : ''}</div>
       <div class="hdica">${ic('leaf')}<span>${dicaDoDia()}</span></div></div>`
       : `<div class="hx ${c.livre < -0.004 ? 'hneg' : ''}">${ola}<div class="hl">Sobra de ${ymLabel(cur)}</div><div class="hb">${fmt(c.livre)}</div><div class="hs">Entrou ${fmt(c.E)} · Saiu ${fmt(c.saidas)}</div></div>`;
@@ -3249,7 +3249,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v64';
+const APP_VER = 'prospero-v65';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
