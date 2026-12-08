@@ -366,6 +366,10 @@
   .conta.paga .cico{opacity:.5}
   .cfalta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding:11px 12px;border-radius:10px;background:var(--panel2);font-size:13.5px;color:var(--muted)}
   .cfalta b{color:var(--red);font-size:16px} .cfalta.ok{justify-content:center;color:#15803d;font-weight:600} .cfalta .i{width:16px;height:16px}
+  .selos{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 6px}
+  .selo{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px}
+  .selo .i{width:13px;height:13px} .selo.r{background:#fee2e2;color:#b91c1c} .selo.y{background:#fef3c7;color:#92400e}
+  body.dark .selo.r{background:rgba(239,68,68,.18);color:#fca5a5} body.dark .selo.y{background:rgba(217,119,6,.18);color:#fcd34d}
   .clinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   details.mais{margin-top:16px} details.mais summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--muted)}
   details.mais summary::-webkit-details-marker{display:none}
@@ -835,7 +839,6 @@ function alertas() {
     out.push(['b', `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>${dias === null ? 'Você ainda não fez nenhum backup dos seus dados.' : `Seu último backup foi há ${dias} dias.`} Leva 2 segundos e evita perder tudo.`, '<button class="btn sm" data-a="exportar">Fazer backup agora</button>']);
   return out;
 }
-function contarAlertas() { const m = state.months[todayYM()]; if (!m) return 0; const lim = addDays(todayISO(), 3); return m.despesas.filter(d => !d.pago && d.valor > 0 && d.data <= lim).length; }
 
 /* ================= Gráficos ================= */
 function donut(items) {
@@ -927,6 +930,9 @@ function vResumo() {
   const contas = c.m.despesas.filter(d => d.tpl || d.src || !d.pago)
     .sort((x, y) => (x.pago - y.pago) || String(x.data).localeCompare(String(y.data)));
   const pagas = contas.filter(d => d.pago).length, falta = sum(contas.filter(d => !d.pago));
+  const abertas = contas.filter(d => !d.pago && d.valor > 0), lim = addDays(hoje, 3);
+  const nVenc = abertas.filter(d => d.data < hoje).length, nLogo = abertas.filter(d => d.data >= hoje && d.data <= lim).length;
+  const selos = nVenc || nLogo ? `<div class="selos">${nVenc ? `<span class="selo r">${ic('alert')}${nVenc} vencida${nVenc > 1 ? 's' : ''}</span>` : ''}${nLogo ? `<span class="selo y">${ic('clock')}${nLogo} vence${nLogo > 1 ? 'm' : ''} logo</span>` : ''}</div>` : '';
   const quando = d => d.pago ? '<small>Paga</small>' : !(d.valor > 0) ? '<small class="today">Toque para colocar o valor</small>'
     : d.data < hoje ? `<small class="late">Venceu ${fmtData(d.data)}</small>` : d.data === hoje ? '<small class="today">Vence hoje</small>' : `<small>Vence ${fmtData(d.data)}</small>`;
   return `
@@ -938,7 +944,7 @@ function vResumo() {
   </div>
 
   <div class="card">
-    <h3><span>Contas do mês</span><span class="muted small">${pagas} de ${contas.length} paga${contas.length === 1 ? '' : 's'}</span></h3>
+    <h3><span>Contas do mês</span><span class="muted small">${pagas} de ${contas.length} paga${contas.length === 1 ? '' : 's'}</span></h3>${selos}
     ${contas.length ? `<div class="contas">${contas.map(d => `<div class="conta ${d.pago ? 'paga' : ''}">
       <input type="checkbox" data-chk="${d.id}" ${d.pago ? 'checked' : ''} aria-label="Marcar ${esc(d.desc)} como paga">
       ${cico(catD(d.cat))}
@@ -1331,8 +1337,8 @@ const VIEWS = {
 const mobile = () => window.matchMedia('(max-width:760px)').matches;
 const PRINCIPAIS = ['resumo', 'modelo', 'aplicacao'];
 function render() {
-  const nA = contarAlertas(), mob = mobile();
-  const navBtn = k => `<button data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${mob ? VIEWS[k][2] : VIEWS[k][1]}</span>${k === 'resumo' && nA ? `<span class="badge">${nA}</span>` : ''}</button>`;
+  const mob = mobile();
+  const navBtn = k => `<button data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${mob ? VIEWS[k][2] : VIEWS[k][1]}</span></button>`;
   $('#nav').innerHTML = (mob ? PRINCIPAIS : Object.keys(VIEWS)).map(navBtn).join('')
     + (mob ? `<button data-a="mais" class="${PRINCIPAIS.includes(view) ? '' : 'on'}">${ic('more')}<span>Mais</span></button>` : '');
   $('#titulo').textContent = VIEWS[view][1];
@@ -1922,7 +1928,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v23';
+const APP_VER = 'prospero-v24';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
