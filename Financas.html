@@ -675,7 +675,13 @@ function fixasNoMesAtual() {
   if (!state.settings.onboarded) return;
   const h = todayYM();
   if (!state.months[h]) aplicarModelo(h);
-  mesesAtivos().forEach(aplicarModelo);
+  mesesAtivos().forEach(ym => {
+    aplicarModelo(ym);
+    state.template.despesas.forEach(t => {
+      if (!(t.valor > 0)) return;
+      state.months[ym].despesas.forEach(d => { if (d.tpl === t.id && !d.pago && !d.src && !(d.valor > 0)) d.valor = t.valor; });
+    });
+  });
 }
 function syncTodos() { Object.keys(state.months).forEach(syncMes); }
 syncTodos();
@@ -1230,6 +1236,7 @@ function vConfig() {
       <div class="row"><button class="btn" data-a="exportCSV">Todos os lançamentos</button><button class="btn" data-a="exportResumoCSV">Resumo mês a mês</button></div>
       <h3 style="margin-top:26px">Zona de perigo</h3>
       <button class="btn r" data-a="apagarTudo">Apagar todos os dados</button>
+      <div class="small muted" style="margin-top:18px">Versão ${APP_VER.replace('prospero-v', '')}</div>
     </div>
   </div>`;
 }
@@ -1839,6 +1846,19 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
+const APP_VER = 'prospero-v19';
+function checarVersao() {
+  if (!location.protocol.startsWith('http') || !navigator.onLine) return;
+  fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
+    const v = (t.match(/prospero-v\d+/) || [])[0];
+    if (!v || v === APP_VER || sessionStorage.getItem('atualizou-' + v)) return;
+    if (!$('#modal').classList.contains('hidden') || (onb && document.querySelector('#onb:not(.hidden)'))) return;
+    sessionStorage.setItem('atualizou-' + v, '1');
+    const reg = navigator.serviceWorker && navigator.serviceWorker.getRegistration();
+    Promise.resolve(reg).then(r => r && r.update()).catch(() => { }).then(() => location.reload());
+  }).catch(() => { });
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checarVersao(); });
 function perguntarQualManter(r) {
   return new Promise(res => {
     let n = 0; try { n = Object.keys(JSON.parse(r.dados).months || {}).length; } catch (e) { }
@@ -2002,6 +2022,7 @@ fixasNoMesAtual();
 save();
 render();
 if (novo) abrirOnb();
+checarVersao();
 // Funciona sem internet quando aberto pelo site (celular)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
 </script>
