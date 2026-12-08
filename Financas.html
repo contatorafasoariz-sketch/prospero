@@ -842,6 +842,7 @@
   }
   .hx .hconta{margin:0 0 4px;line-height:1.45} .hx .hconta b{color:#fff;font-weight:700}
   .hx .hst b{font-weight:800}
+  .r3card .r3.tot,body.dark .r3card .r3.tot{background:none;border-radius:0;padding:10px 0;margin-top:0} .r3card .r3.tot span{font-size:inherit;font-weight:700} .r3card .r3.tot span .i{width:18px;height:18px} .r3card .r3.tot b{font-size:18px;font-weight:700}
 </style>
 </head>
 <body>
@@ -3249,7 +3250,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v65';
+const APP_VER = 'prospero-v66';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
