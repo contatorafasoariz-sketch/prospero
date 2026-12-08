@@ -1958,7 +1958,7 @@ function render() {
       <div class="hl">${h.gHoje > 0.004 ? 'Hoje ainda dá para gastar' : 'Hoje você pode gastar'}</div>
       <div class="hb">${fmt(Math.max(0, h.resta))}<span class="pdia">/dia</span></div>
       <div class="hpills"><div class="hst ${h.tom}"><i></i>${h.txt}</div>${h.seq >= 2 ? `<div class="hst fogo">${ic('flame')}${h.seq} dias no verde</div>` : ''}${h.folga && h.seq >= 1 ? `<button class="hst folga" data-a="folgaInfo">${ic('shield')}Folga da semana usada</button>` : ''}</div>
-      <div class="hs">${h.gHoje > 0.004 ? `Gasto hoje ${fmt(h.gHoje)} de ${fmt(h.porDia)} · ` : ''}${h.dias} dia${h.dias > 1 ? 's' : ''} até o fim do mês${h.falta > 0.004 ? ` · já separando ${fmt(h.falta)} para guardar` : ''}</div>${(() => { const p = previsaoMes(); return p ? `<div class="hprev ${p.fim < -0.004 ? 'r' : p.fim < p.E * 0.05 ? 'y' : ''}">${ic('trending-up')}<span>No ritmo de hoje, você termina o mês com <b>${fmt(p.fim)}</b></span></div>` : ''; })()}<div class="hdica">${ic('info')}<span>${dicaDoDia()}</span></div></div>`
+      <div class="hs">${h.gHoje > 0.004 ? `Gasto hoje ${fmt(h.gHoje)} de ${fmt(h.porDia)} · ` : ''}${h.dias} dia${h.dias > 1 ? 's' : ''} até o fim do mês${h.falta > 0.004 ? ` · já separando ${fmt(h.falta)} para guardar` : ''}</div><div class="hdica">${ic('info')}<span>${dicaDoDia()}</span></div></div>`
       : `<div class="hx ${c.livre < -0.004 ? 'hneg' : ''}">${ola}<div class="hl">Sobra de ${ymLabel(cur)}</div><div class="hb">${fmt(c.livre)}</div><div class="hs">Entrou ${fmt(c.E)} · Saiu ${fmt(c.saidas)}</div></div>`;
   } else hx.innerHTML = '';
   $('#view').innerHTML = VIEWS[view][3]();
@@ -3215,7 +3215,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v56';
+const APP_VER = 'prospero-v57';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
