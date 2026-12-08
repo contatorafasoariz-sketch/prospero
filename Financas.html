@@ -843,6 +843,39 @@
   .hx .hconta{margin:0 0 4px;line-height:1.45} .hx .hconta b{color:#fff;font-weight:700}
   .hx .hst b{font-weight:800}
   .r3card .r3.tot,body.dark .r3card .r3.tot{background:none;border-radius:0;padding:10px 0;margin-top:0} .r3card .r3.tot span{font-size:inherit;font-weight:700} .r3card .r3.tot span .i{width:18px;height:18px} .r3card .r3.tot b{font-size:18px;font-weight:700}
+  #mes{text-transform:none} .r3.click{cursor:pointer}
+
+  .glo{border-bottom:1.5px dotted currentColor;cursor:help}
+  #gloPop{position:fixed;z-index:9999;display:none;background:#1f1633;color:#fff;font-size:13px;line-height:1.45;padding:10px 12px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  #gloPop b{display:block;margin-bottom:2px;color:#d8ccff}
+  .rende .rl{display:flex;justify-content:space-between;font-size:13px;margin-top:10px} .rende .rl b{font-variant-numeric:tabular-nums}
+  .rende .rb{height:9px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:5px} .rende .rb i{display:block;height:100%;border-radius:99px}
+  .rende .rg{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .trilha{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+  .trilha .ttop{display:flex;justify-content:space-between;align-items:center;font-size:14px} .trilha .ttop span{font-size:12px;color:var(--muted);font-weight:700}
+  .trilha .bar{margin:8px 0 4px}
+  .tpasso{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line2)} .tpasso:first-of-type{border-top:none}
+  .tpasso .tn{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--panel2);color:var(--muted)}
+  .tpasso .tn .i{width:15px;height:15px;stroke-width:3}
+  .tpasso.ok .tn{background:#16a34a;color:#fff} .tpasso.agora .tn{background:var(--brand);color:#fff}
+  .tpasso b{display:block;font-size:13.5px} .tpasso small{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-top:1px}
+  .tpasso.ok b{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+  .tpasso .tact{margin-top:8px}
+  .tfim{margin-top:8px;font-size:13px;font-weight:600;color:#16a34a}
+  .sugd{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin:0 0 12px} .sugd .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--brand)}
+  body.dark .sugd{background:var(--dsoft)}
+  .opc.sug{border-color:var(--brand)!important;box-shadow:0 0 0 1px var(--brand)}
+  .sugtag{font-style:normal;font-size:10.5px;font-weight:800;background:var(--brand);color:#fff;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+
+  .dsgrp{font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--muted);text-transform:uppercase;margin:14px 0 4px}
+  .desaf.sem .dgrade{grid-template-columns:repeat(7,1fr)} .desaf.sem .dgrade i{aspect-ratio:auto;height:22px;border-radius:7px}
+  .mleg .cico{width:26px;height:26px;border-radius:8px} .mleg .cico .i{width:14px;height:14px}
+  .termo.pote{display:flex;align-items:center;gap:14px}
+  .jar{width:58px;height:74px;flex:none;overflow:visible}
+  .jar .jvid{fill:#fffbeb} .jar .jliq{fill:#f59e0b} .jar .jtop{fill:#fcd34d} .jar .jbri{fill:#fff;opacity:.45}
+  .jar .jcon{fill:none;stroke:#d97706;stroke-width:2.2} .jar .jtam{fill:#b45309}
+  .jar .jpct{font:800 12px system-ui,sans-serif;fill:#78350f}
+  body.dark .jar .jvid{fill:#2a2118} body.dark .jar .jpct{fill:#fff7ed}
 </style>
 </head>
 <body>
@@ -892,7 +925,8 @@ const r2 = v => Math.round((+v || 0) * 100) / 100;
 let OCULTO = false;
 const fmt = v => OCULTO ? 'R$ •••••' : BRL.format(r2(v));
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const ymLabel = ym => { const [y, m] = ym.split('-'); return MESES[+m - 1] + ' de ' + y; };
+const ymLabel = ym => { const [y, m] = ym.split('-'); return MESES[+m - 1].toLowerCase() + ' de ' + y; };
+const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
 const ymShort = ym => { const [y, m] = ym.split('-'); return MESES[+m - 1].slice(0, 3) + '/' + y.slice(2); };
 const pad = n => String(n).padStart(2, '0');
 const isoOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -1229,10 +1263,12 @@ function ritmoObj(id) {
 }
 function escolherDestino(guardar) {
   const ac = acumulado(cur), c = calc(cur), so = state.objetivos.filter(o => o.id !== 'anuais');
-  const op = (a, t, icn, cor, tit, sub) => `<button type="button" class="opc" data-a="${a}" data-t="${t}">${cico(['', cor, icn])}<span><b>${tit}</b><small>${sub}</small></span>${ic('chev-right')}</button>`;
+  const sg = guardar ? sugDestino() : null, chave = { aplicar: 'investir', reserva_dep: 'reserva', obj_dep: 'sonho' };
+  const op = (a, t, icn, cor, tit, sub) => `<button type="button" class="opc ${sg && chave[t] === sg[0] ? 'sug' : ''}" data-a="${a}" data-t="${t}">${cico(['', cor, icn])}<span><b>${tit}${sg && chave[t] === sg[0] ? '<em class="sugtag">Sugerido</em>' : ''}</b><small>${sub}</small></span>${ic('chev-right')}</button>`;
   const f = $('#mform');
   f.innerHTML = `<h3>${guardar ? 'Guardar dinheiro' : 'Usar dinheiro guardado'}</h3>
     <p class="small muted" style="margin:-4px 0 12px">${guardar ? (c.livre > 0.004 ? 'Sobrou ' + fmt(c.livre) + (cur === todayYM() ? ' este mês. ' : ' em ' + MESES[+cur.slice(5) - 1].toLowerCase() + '. ') : '') + 'Onde você quer guardar?' : 'De onde vai sair o dinheiro? Ele volta para a sobra do mês.'}</p>
+    ${sg ? `<div class="sugd">${ic('leaf')}<span>${sg[1]} <span class="muted">É só uma orientação: a escolha é sua.</span></span></div>` : ''}
     <div class="opcs">
       ${op('mov', guardar ? 'aplicar' : 'resgatar', 'trending-up', '#16a34a', 'Investir', guardar ? 'Dinheiro que rende, para o futuro' : 'Você tem ' + fmt(ac.ap) + ' investido')}
       ${op('mov', guardar ? 'reserva_dep' : 'reserva_saque', 'shield', '#d97706', 'Reserva de emergência', guardar ? 'Para imprevistos: saúde, conserto, ficar sem renda' : 'Você tem ' + fmt(ac.rs) + ' na reserva')}
@@ -1276,12 +1312,19 @@ function sonhosHTML() {
 }
 function reservaHTML(ac) {
   const media = mediaSaidas(cur), metaM = +state.settings.metaReservaMeses || 0, meses = media > 0 ? ac.rs / media : 0, pct = metaM ? Math.min(100, meses / metaM * 100) : 0;
-  const mtxt = `${meses.toFixed(1).replace('.', ',')} ${meses >= 0.95 && meses < 1.05 ? 'mês' : 'meses'}`;
-  if (!metaM) return `<div class="termo"><div class="small" style="line-height:1.5">${media <= 0 ? 'Lance suas despesas para ver quantos meses sua reserva cobre.' : `Se a renda parar, sua reserva cobre <b>${mtxt}</b> das suas despesas.`} <span class="muted">Quer uma meta? Defina em Mais → Configurações.</span></div></div>`;
+  const mtxt = cobTxt(meses);
+  if (!metaM) return `<div class="termo${media > 0 ? ' pote' : ''}">${media > 0 ? poteSVG(meses / 6 * 100) : ''}<div class="small" style="line-height:1.5">${media <= 0 ? 'Lance suas despesas para ver quantos meses sua reserva cobre.' : `Se a renda parar, sua reserva cobre <b>${mtxt}</b> das suas despesas.`} <span class="muted">Quer uma meta? Defina em Mais → Configurações.</span></div></div>`;
   const txt = media <= 0 ? 'Lance suas despesas para o app calcular quanto você precisa.'
-    : meses >= metaM ? `<b class="pos">Você está protegido!</b> Sua reserva cobre ${meses.toFixed(1).replace('.', ',')} meses das suas despesas.`
-    : `Se a renda parar, sua reserva cobre <b>${meses.toFixed(1).replace('.', ',')} ${meses >= 0.95 && meses < 1.05 ? 'mês' : 'meses'}</b> das suas despesas. A meta é ${metaM} meses (${fmt(media * metaM)}).`;
-  return `<div class="termo"><div class="bar am"><div style="width:${pct}%"></div></div><div class="small" style="margin-top:8px;line-height:1.5">${txt}</div></div>`;
+    : meses >= metaM ? `<b class="pos">Você está protegido!</b> Sua reserva cobre ${cobTxt(meses)} das suas despesas.`
+    : `Se a renda parar, sua reserva cobre <b>${cobTxt(meses)}</b> das suas despesas. A meta é ${metaM} ${metaM == 1 ? 'mês' : 'meses'} (${fmt(media * metaM)}).`;
+  return `<div class="termo pote">${poteSVG(pct)}<div class="small" style="line-height:1.5">${txt}</div></div>`;
+}
+function poteSVG(pct) {
+  const p = Math.max(0, Math.min(100, pct)), y = 70 - 48 * p / 100, J = 'M15 18h30v3c6 3 9 8 9 14v27c0 7-4 11-11 11H17c-7 0-11-4-11-11V35c0-6 3-11 9-14z';
+  return `<svg class="jar" viewBox="0 0 60 76" role="img" aria-label="Pote ${Math.round(p)}% cheio"><defs><clipPath id="jarClip"><path d="${J}"/></clipPath></defs>
+    <g clip-path="url(#jarClip)"><rect x="0" y="0" width="60" height="76" class="jvid"/>${p > 0 ? `<rect x="0" y="${y.toFixed(1)}" width="60" height="80" class="jliq"/><rect x="0" y="${y.toFixed(1)}" width="60" height="2.5" class="jtop"/>` : ''}<rect x="11" y="26" width="5" height="32" rx="2.5" class="jbri"/></g>
+    <path d="${J}" class="jcon"/><rect x="12" y="8" width="36" height="11" rx="3.5" class="jtam"/>
+    <text x="30" y="53" text-anchor="middle" class="jpct">${Math.round(p)}%</text></svg>`;
 }
 function retratoHTML(ym) {
   const c = calc(ym), ant = addMonth(ym, -1), guard = c.sobra - c.livre, vd = verdeNoMes(ym), nome = MESES[+ym.slice(5) - 1];
@@ -1539,7 +1582,7 @@ function vResumo() {
   const lims = Object.entries(state.limites).filter(([, v]) => v > 0);
   const limHTML = lims.length ? lims.map(([cat, lim]) => { const g = gc[cat] || 0; const p = g / lim * 100;
     return `<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between">${chip(catD(cat))}<span class="small ${p > 100 ? 'neg' : p >= 80 ? 'amb' : 'muted'}">${fmt(g)} de ${fmt(lim)}${p > 100 ? ' · estourou ' + fmt(g - lim) : ''}</span></div>${barraLimite(g, lim)}</div>`; }).join('')
-    : '<div class="empty">Nenhum limite definido.<br><br><button class="btn sm" data-a="nav" data-v="objetivos">Definir limites por categoria</button></div>';
+    : '<div class="empty">Nenhum limite definido.<br><br><button class="btn sm" data-a="nav" data-v="modelo" data-aba="dia">Definir limites por categoria</button></div>';
   // comparação
   const prev = addMonth(cur, -1);
   let cmpHTML;
@@ -1555,8 +1598,8 @@ function vResumo() {
   }
   return `${momentoHTML()}${passosHTML()}
   <div class="card r3card">
-    <div class="r3"><span>${cico(['', '#2563eb', 'wallet'])}Entrou</span><b class="blu">${fmt(c.E)}</b></div>
-    <div class="r3"><span>${cico(['', '#dc2626', 'receipt'])}Contas e gastos</span><b class="neg">${fmt(c.saidas)}</b></div>
+    <div class="r3 click" data-a="nav" data-v="lancamentos"><span>${cico(['', '#2563eb', 'wallet'])}Entrou</span><b class="blu">${fmt(c.E)}</b></div>
+    <div class="r3 click" data-a="nav" data-v="modelo" data-aba="fixas"><span>${cico(['', '#dc2626', 'receipt'])}Contas e gastos</span><b class="neg">${fmt(c.saidas)}</b></div>
     ${Math.abs(c.sobra - c.livre) > 0.004 ? `<div class="r3"><span>${cico(['', '#16a34a', 'coins'])}${c.sobra - c.livre > 0 ? 'Guardado' : 'Tirado do guardado'}</span><b class="pos">${c.sobra - c.livre > 0 ? '− ' : '+ '}${fmt(Math.abs(c.sobra - c.livre))}</b></div>` : ''}
     <div class="r3 tot"><span>${ic('wallet')}Sobra</span><b class="${c.livre < -0.004 ? 'neg' : 'sob'}">${fmt(c.livre)}</b></div>
     <div class="r3btns"><button class="sadd b" data-a="addEntrada">${ic('plus')}Adicionar entrada</button><button class="sadd r" data-a="addDespesa">${ic('plus')}Adicionar despesa</button></div>
@@ -1583,7 +1626,7 @@ function vResumo() {
       </div></div>
     </div>
     <div class="grid g2">
-      <div class="card"><h3>Limites por categoria <button class="btn sm" data-a="nav" data-v="objetivos">Editar</button></h3>${limHTML}</div>
+      <div class="card"><h3>Limites por categoria <button class="btn sm" data-a="nav" data-v="modelo" data-aba="dia">Editar</button></h3>${limHTML}</div>
       <div class="card"><h3>Comparado a ${ymLabel(prev)}</h3>${cmpHTML}</div>
     </div>
     <div class="card" style="margin-bottom:0"><h3>Últimos 6 meses</h3>${barras(cur)}</div>
@@ -1610,7 +1653,7 @@ function vLancamentos() {
     <div class="card stat"><div class="lbl">Despesas</div><div class="val neg">${fmt(c.D)}</div><div class="sub">Pagas ${fmt(c.pagas)} · A pagar ${fmt(c.D - c.pagas)}</div></div>
     <div class="card stat"><div class="lbl">Sobra</div><div class="val ${cls(c.livre)}">${fmt(c.livre)}</div><div class="sub">${Math.abs(c.sobra - c.livre) > 0.004 ? 'Já descontado o guardado: ' + fmt(c.sobra - c.livre) : 'Vá em “Guardado” para guardar'}</div></div>
   </div>
-  <div class="card" style="margin-bottom:16px"><h3>Entradas / aportes <button class="btn p sm" data-a="addEntrada"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova entrada</button></h3>
+  <div class="card" style="margin-bottom:16px"><h3>Entradas <button class="btn p sm" data-a="addEntrada"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova entrada</button></h3>
     <table class="tl t-ent"><thead><tr><th style="width:60px">Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
     ${ent.length ? ent.map(e => `<tr><td class="muted">${fmtData(e.data)}</td><td>${esc(e.desc)}${e.tpl ? '<span class="tag">fixa</span>' : ''}${!e.valor ? '<span class="tag y">sem valor</span>' : ''}</td><td>${chip(catE(e.cat))}</td><td class="num blu">${fmt(e.valor)}</td>
       <td class="acts"><button class="ico" data-a="editEntrada" data-id="${e.id}" title="Editar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="delEntrada" data-id="${e.id}" title="Excluir"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td></tr>`).join('')
@@ -1662,21 +1705,21 @@ function vFluxo() {
   const primeiro = negs[0];
   const { ap, falta } = planoPagamento(cur);
   const alerta = primeiro
-    ? `<div class="alert r"><div class="txt"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><b>No dia ${fmtData(primeiro.data)} o saldo fica negativo</b> (${fmt(primeiro.saldo)}) por causa de “${esc(primeiro.desc)}”. O pior momento do mês é ${fmt(minV)}. Veja abaixo o plano: pagar algumas contas com o aporte seguinte, ou adiar a aplicação.</div></div>`
+    ? `<div class="alert r"><div class="txt"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><b>No dia ${fmtData(primeiro.data)} o saldo fica negativo</b> (${fmt(primeiro.saldo)}) por causa de “${esc(primeiro.desc)}”. O pior momento do mês é ${fmt(minV)}. Veja abaixo o plano: pagar algumas contas com a próxima entrada, ou adiar o investimentoão.</div></div>`
     : ev.length ? `<div class="alert b"><div class="txt"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></svg>O saldo não fica negativo em nenhum dia deste mês. Menor saldo: <b>${fmt(Math.min(...ev.map(e => e.saldo)))}</b>.</div></div>` : '';
   return `${alerta}
   <div class="card" style="margin-bottom:16px"><h3>Saldo dia a dia em ${ymLabel(cur)}</h3>
     ${linhas([{ pts: diario, cor: '#7c3aed', area: true }], diario.map((_, i) => pad(i + 1)))}
     <div class="small muted">Começa em R$ 0 no dia 1 e soma as entradas e subtrai as contas e movimentações pela data de cada uma.</div></div>
   <div class="grid g2">
-    <div class="card plan"><h3>Plano de pagamento por aporte</h3>
-      <div class="small muted" style="margin:-6px 0 12px">Segue a <b>ordem de prioridade</b> das despesas: cada conta é paga pelo primeiro aporte que chega antes do vencimento e ainda tem dinheiro.</div>
-      ${!ap.length ? '<div class="empty">Lance os valores dos aportes para montar o plano.</div>' : ap.map((a, i) => `<div class="blk">
+    <div class="card plan"><h3>Plano de pagamento por entrada</h3>
+      <div class="small muted" style="margin:-6px 0 12px">Segue a <b>ordem de prioridade</b> das despesas: cada conta é paga pela primeira entrada que chega antes do vencimento e ainda tem dinheiro.</div>
+      ${!ap.length ? '<div class="empty">Lance os valores das entradas para montar o plano.</div>' : ap.map((a, i) => `<div class="blk">
         <h4>${i + 1}º aporte · ${fmtData(a.e.data)} · ${esc(a.e.desc)} <span class="blu" style="float:right">${fmt(a.e.valor)}</span></h4>
-        <ul>${a.itens.map(({ d, atraso }) => `<li>${d.pago ? ic('check-circle', 'ok') : ic('circle')} <span>${esc(d.desc)} <span class="muted small">vence ${fmtData(d.data)}</span>${atraso ? ' <span class="tag r">vence antes deste aporte</span>' : ''}</span><span class="v">${fmt(d.valor)}</span></li>`).join('') || '<li class="muted">Nenhuma conta para este aporte.</li>'}</ul>
-        <div class="small" style="margin-top:8px">Sobra deste aporte: <b class="${cls(a.rem)}">${fmt(a.rem)}</b></div></div>`).join('')}
-      ${falta.length ? `<div class="blk" style="border-color:#fecaca"><h4 class="neg"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>Não cabem nos aportes do mês</h4><ul>${falta.map(d => `<li>${esc(d.desc)} <span class="muted small">vence ${fmtData(d.data)}</span><span class="v neg">${fmt(d.valor)}</span></li>`).join('')}</ul>
-        <div class="small muted" style="margin-top:8px">Total: ${fmt(sum(falta))}. Considere resgatar da aplicação, usar a reserva ou renegociar.</div></div>` : ''}
+        <ul>${a.itens.map(({ d, atraso }) => `<li>${d.pago ? ic('check-circle', 'ok') : ic('circle')} <span>${esc(d.desc)} <span class="muted small">vence ${fmtData(d.data)}</span>${atraso ? ' <span class="tag r">vence antes desta entrada</span>' : ''}</span><span class="v">${fmt(d.valor)}</span></li>`).join('') || '<li class="muted">Nenhuma conta para este aporte.</li>'}</ul>
+        <div class="small" style="margin-top:8px">Sobra desta entrada: <b class="${cls(a.rem)}">${fmt(a.rem)}</b></div></div>`).join('')}
+      ${falta.length ? `<div class="blk" style="border-color:#fecaca"><h4 class="neg"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>Não cabem nas entradas do mês</h4><ul>${falta.map(d => `<li>${esc(d.desc)} <span class="muted small">vence ${fmtData(d.data)}</span><span class="v neg">${fmt(d.valor)}</span></li>`).join('')}</ul>
+        <div class="small muted" style="margin-top:8px">Total: ${fmt(sum(falta))}. Considere usar o dinheiro investido, usar a reserva ou renegociar.</div></div>` : ''}
     </div>
     <div class="card"><h3>Movimentos do mês</h3>
       <table class="tl t-flu"><thead><tr><th>Data</th><th>Evento</th><th class="num">Valor</th><th class="num">Saldo</th></tr></thead><tbody>
@@ -1743,10 +1786,12 @@ function vAplicacao() {
       <div><span>${cico(['', '#d97706', 'shield'])}Reserva de emergência</span><b>${fmt(ac.rs)}</b></div>
       ${ac.ob > 0.004 ? `<div><span>${cico(['', 'var(--brand2)', 'star'])}Sonhos</span><b>${fmt(ac.ob)}</b></div>` : ''}
     </div>
-    ${c.livre > 0.004 ? `<div class="gsobra">Sobrou <b>${fmt(c.livre)}</b> em ${ymLabel(cur)}. Que tal guardar?</div>` : ''}
+    ${c.livre > 0.004 ? `<div class="gsobra">Sobrou <b>${fmt(c.livre)}</b> em ${ymLabel(cur)}. Dica: ${sugDestino()[2]}.</div>` : ''}
     <div class="r3btns"><button class="sadd g" data-a="escolherGuardar">${ic('plus')}Guardar dinheiro</button><button class="sadd n" data-a="escolherUsar">${ic('rotate')}Usar guardado</button></div>
   </div>
+  ${rendeCard()}
   ${sonhosHTML()}
+  ${anuaisHTML()}
   <div class="card">
     <h3><span>${ic('shield')} Reserva de emergência</span><b class="amb">${fmt(ac.rs)}</b></h3>
     <div class="small muted" style="margin:-4px 0 10px">Dinheiro separado para imprevistos (conserto, saúde, ficar sem renda).</div>
@@ -1780,8 +1825,8 @@ function vObjetivos() {
     const saldo = saldoObj(o.id), alvo = alvoObj(o), pct = alvo > 0 ? Math.min(100, saldo / alvo * 100) : 0;
     let plano = '';
     if (o.id === 'anuais') plano = `Separe <b>${fmt(tA / 12)}</b> por mês para pagar os gastos anuais sem aperto.`;
-    else if (o.prazo) { const n = mesesEntre(cur, o.prazo) + 1; plano = n <= 0 ? `Prazo (${ymShort(o.prazo)}) já passou.` : saldo >= alvo ? 'Objetivo alcançado!' : `Guarde <b>${fmt((alvo - saldo) / n)}</b> por mês até ${ymLabel(o.prazo)} (${n} ${n === 1 ? 'mês' : 'meses'}).`; }
-    else plano = saldo >= alvo && alvo > 0 ? 'Objetivo alcançado!' : 'Defina um prazo para ver quanto guardar por mês.';
+    else if (o.prazo) { const n = mesesEntre(cur, o.prazo) + 1; plano = n <= 0 ? `Prazo (${ymShort(o.prazo)}) já passou.` : saldo >= alvo ? 'Sonho alcançado!' : `Guarde <b>${fmt((alvo - saldo) / n)}</b> por mês até ${ymLabel(o.prazo)} (${n} ${n === 1 ? 'mês' : 'meses'}).`; }
+    else plano = saldo >= alvo && alvo > 0 ? 'Sonho alcançado!' : 'Defina um prazo para ver quanto guardar por mês.';
     return `<div class="obj"><div class="t"><span>${o.id === 'anuais' ? '' : '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>'} ${esc(o.nome)}</span><span>
       ${o.id !== 'anuais' ? `<button class="ico" data-a="editObj" data-id="${o.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>` : ''}<button class="ico" data-a="delObj" data-id="${o.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></span></div>
       <div class="big2 vio" style="margin-top:8px">${fmt(saldo)}</div><div class="small muted">de ${fmt(alvo)}${o.prazo ? ' · até ' + ymShort(o.prazo) : ''}</div>
@@ -1790,29 +1835,34 @@ function vObjetivos() {
   }).join('');
   const lims = Object.entries(state.limites);
   return `
-  <div class="card" style="margin-bottom:16px"><h3>Objetivos <button class="btn p sm" data-a="addObj"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo objetivo</button></h3>
-    <div class="small muted" style="margin:-6px 0 12px">Caixinhas para sonhos com prazo (viagem, carro, casa). O dinheiro guardado aqui sai do “Disponível” do mês e fica separado da aplicação e da reserva.</div>
-    ${objs ? `<div class="grid g3" style="margin:0">${objs}</div>` : '<div class="empty">Nenhum objetivo ainda. Ex.: “Viagem — R$ 8.000 até dez/2027”.</div>'}
+  <div class="card" style="margin-bottom:16px"><h3>Sonhos <button class="btn p sm" data-a="addObj"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo sonho</button></h3>
+    <div class="small muted" style="margin:-6px 0 12px">Caixinhas para sonhos com prazo (viagem, carro, casa). O dinheiro guardado aqui sai da sobra do mês e fica separado do investido e da reserva.</div>
+    ${objs ? `<div class="grid g3" style="margin:0">${objs}</div>` : '<div class="empty">Nenhum sonho ainda. Ex.: “Viagem — R$ 8.000 até dez/2027”.</div>'}
   </div>
-  <div class="grid g2">
-    <div class="card"><h3>Gastos anuais <button class="btn p sm" data-a="addAnual"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></h3>
+  `;
+}
+
+function anuaisHTML() {
+  const tA = totalAnuais();
+  return `<div class="card"><h3>Gastos anuais <button class="btn p sm" data-a="addAnual"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></h3>
       <div class="small muted" style="margin:-6px 0 12px">IPVA, IPTU, seguro, matrícula, anuidade… Eles entram sozinhos como despesa no mês de vencimento, e o app calcula quanto separar por mês.</div>
       <table class="tl t-anu"><thead><tr><th>Descrição</th><th>Vence</th><th class="num">Valor</th><th class="num">Por mês</th><th></th></tr></thead><tbody>
       ${state.anuais.length ? [...state.anuais].sort((a, b) => a.mes - b.mes).map(a => `<tr><td>${esc(a.desc)}<div>${chip(catD(a.cat))}</div></td><td class="muted">${MESES[a.mes - 1].slice(0, 3)} · dia ${a.dia}</td><td class="num">${fmt(a.valor)}</td><td class="num muted">${fmt(a.valor / 12)}</td>
         <td class="acts"><button class="ico" data-a="editAnual" data-id="${a.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="delAnual" data-id="${a.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td></tr>`).join('') : '<tr><td colspan="5" class="empty">Nenhum gasto anual cadastrado.</td></tr>'}
       </tbody>${state.anuais.length ? `<tfoot><tr><td colspan="2">Total no ano</td><td class="num">${fmt(tA)}</td><td class="num amb">${fmt(tA / 12)}</td><td></td></tr></tfoot>` : ''}</table>
       ${state.anuais.length ? `<div class="row" style="margin-top:12px"><button class="btn a sm" data-a="guardarAnuais">Guardar ${fmt(tA / 12)} na caixinha dos anuais agora</button></div>` : ''}
-    </div>
-    <div class="card"><h3>Limites por categoria — ${ymLabel(cur)} <button class="btn p sm" data-a="addLimite"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Definir limite</button></h3>
+    </div>`;
+}
+function limitesHTML() {
+  const gc = gastosPorCat(cur), lims = Object.entries(state.limites);
+  return `<div class="card"><h3>Limites por categoria — ${ymLabel(cur)} <button class="btn p sm" data-a="addLimite"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Definir limite</button></h3>
       <div class="small muted" style="margin:-6px 0 12px">Defina um teto para o que varia. Compras no cartão contam na categoria de cada compra.</div>
       ${lims.length ? lims.map(([cat, lim]) => { const g = gc[cat] || 0, p = lim > 0 ? g / lim * 100 : 0;
         return `<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between">${chip(catD(cat))}<span class="row small"><span class="${p > 100 ? 'neg' : p >= 80 ? 'amb' : 'muted'}">${fmt(g)} de ${fmt(lim)} · ${p > 100 ? 'passou ' + fmt(g - lim) : 'resta ' + fmt(lim - g)}</span>
           <button class="ico" data-a="editLimite" data-id="${cat}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="delLimite" data-id="${cat}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></span></div>${barraLimite(g, lim)}</div>`; }).join('')
         : '<div class="empty">Nenhum limite ainda. Comece por Mercado, Lazer e Delivery.</div>'}
-    </div>
-  </div>`;
+    </div>`;
 }
-
 /* ---------- Simulador ---------- */
 function simDefaults() {
   const E = sum(state.template.entradas);
@@ -1831,7 +1881,7 @@ function simOut() {
   let alvoTxt = '';
   if (sim.alvo > 0 && n > 0) {
     const f = Math.pow(1 + r, n), pmt = r > 0 ? (sim.alvo - sim.inicial * f) * r / (f - 1) : (sim.alvo - sim.inicial) / n;
-    alvoTxt = `<div class="alert b" style="margin-top:12px"><div class="txt"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Para chegar a <b>${fmt(sim.alvo)}</b> em ${sim.anos} ano(s), você precisaria aplicar <b>${fmt(Math.max(0, pmt))}</b> por mês${pmt <= 0 ? ' — o valor que você já tem chega lá sozinho!' : '.'}</div></div>`;
+    alvoTxt = `<div class="alert b" style="margin-top:12px"><div class="txt"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Para chegar a <b>${fmt(sim.alvo)}</b> em ${sim.anos} ano(s), você precisaria guardar <b>${fmt(Math.max(0, pmt))}</b> por mês${pmt <= 0 ? ' — o valor que você já tem chega lá sozinho!' : '.'}</div></div>`;
   }
   return `<div class="grid g3">
     <div class="card stat"><div class="lbl">Valor final em ${sim.anos} ano(s)</div><div class="val pos">${fmt(fim)}</div></div>
@@ -1848,9 +1898,9 @@ function simOut() {
 function vSimulador() {
   if (!sim) sim = simDefaults();
   const f = (k, l, extra = '') => `<label class="flabel">${l}<input data-sim="${k}" type="text" inputmode="decimal" value="${k === 'taxa' || k === 'anos' ? String(sim[k]).replace('.', ',') : moneyInput(sim[k])}" ${extra}></label>`;
-  return `${simFacilHTML()}<details class="card mais simdet" ${sim.aberto ? 'open' : ''} ontoggle="sim.aberto=this.open"><summary>Simulação detalhada (para mexer em tudo) ${ic('chevron-down')}</summary><div class="info">Simulação simples: taxa fixa ao ano, aporte igual todo mês, sem descontar impostos e inflação. Serve para ter uma ideia do caminho — não é recomendação de investimento.</div>
+  return `${simFacilHTML()}<details class="card mais simdet" ${sim.aberto ? 'open' : ''} ontoggle="sim.aberto=this.open"><summary>Simulação detalhada (para mexer em tudo) ${ic('chevron-down')}</summary><div class="info">Simulação simples: taxa fixa ao ano, o mesmo valor todo mês, sem descontar impostos e inflação. Serve para ter uma ideia do caminho — não é recomendação de investimento.</div>
   <div class="card" style="margin-bottom:16px"><div class="grid g5" style="margin:0">
-    ${f('inicial', 'Já tenho aplicado (R$)')}${f('mensal', 'Vou aplicar por mês (R$)')}${f('taxa', 'Rendimento ao ano (%)')}${f('anos', 'Por quantos anos')}${f('alvo', 'Quero chegar a (opcional)')}
+    ${f('inicial', 'Já tenho investido (R$)')}${f('mensal', 'Vou guardar por mês (R$)')}${f('taxa', 'Rendimento ao ano (%)')}${f('anos', 'Por quantos anos')}${f('alvo', 'Quero chegar a (opcional)')}
   </div><button class="btn sm" data-a="simReset">Usar meus números do app</button></div>
   <div id="simOut">${simOut()}</div></details>`;
 }
@@ -1869,7 +1919,8 @@ function vDiaADia() {
       ${grupos[k].map(d => `<div class="diait">${cico(catD(d.cat))}<div class="dit" data-a="editDespesa" data-id="${d.id}"><b>${esc(d.desc)}</b><span>${esc(curto(catD(d.cat)))}${d.pago ? '' : ' · não pago'}</span></div><b class="div">${fmt(d.valor)}</b>
         <button class="ico" data-a="editDespesa" data-id="${d.id}" aria-label="Corrigir">${ic('edit')}</button><button class="ico" data-a="delDespesa" data-id="${d.id}" aria-label="Apagar">${ic('trash')}</button></div>`).join('')}</div>`).join('')
       : `<div class="empty">Nenhum gasto do dia a dia neste mês.<br>Café, mercado, Uber… tudo que você lançar aparece aqui.</div>`}
-    <div class="small muted" style="margin-top:12px;line-height:1.5">Toque num gasto para corrigir ou na lixeira para apagar.</div></div>`;
+    <div class="small muted" style="margin-top:12px;line-height:1.5">Toque num gasto para corrigir ou na lixeira para apagar.</div></div>
+    <div style="margin-top:16px">${limitesHTML()}</div>`;
 }
 function vModelo() {
   const aba = state.settings.despAba === 'dia' ? 'dia' : 'fixas';
@@ -1894,7 +1945,7 @@ function vModelo() {
   ${t.entradas.length ? `  <div class="grid g3">
     <div class="card stat"><div class="lbl">Entradas fixas</div><div class="val blu">${fmt(E)}</div></div>
     <div class="card stat"><div class="lbl">Despesas fixas</div><div class="val neg">${fmt(D)}</div></div>
-    <div class="card stat"><div class="lbl">Sobra prevista por mês</div><div class="val ${cls(S)}">${fmt(S)}</div><div class="sub">${E > 0 && state.settings.metaPct ? 'Meta de aplicação: ' + fmt(E * state.settings.metaPct / 100) : ''}</div></div>
+    <div class="card stat"><div class="lbl">Sobra prevista por mês</div><div class="val ${cls(S)}">${fmt(S)}</div><div class="sub">${E > 0 && state.settings.metaPct ? 'Meta de guardar: ' + fmt(E * state.settings.metaPct / 100) : ''}</div></div>
   </div>
   <div class="card" style="margin-bottom:16px"><h3>Entradas fixas <button class="btn p sm" data-a="tplAdd" data-t="entradas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></h3>
     <table class="tl t-ent"><thead><tr><th>Dia</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th></th></tr></thead><tbody>
@@ -1910,8 +1961,8 @@ function vHistorico() {
   return `
   <div class="card" style="margin-bottom:16px"><h3>Evolução do total guardado</h3>${graf}</div>
   <div class="card"><h3>Mês a mês <span class="muted small">clique em um mês para abrir</span></h3>
-    <table class="tl t-hist"><thead><tr><th>Mês</th><th class="num">Entradas</th><th class="num">Despesas</th><th class="num">Sobra</th><th class="num">Guardado</th><th class="num">Reserva</th><th class="num">Objetivos</th><th class="num">Saldo livre</th><th class="num">Total guardado</th></tr></thead><tbody>
-    ${ks.length ? [...ks].reverse().map(k => { const c = calc(k), a = acumulado(k); return `<tr class="click" data-a="goMonth" data-id="${k}"><td><b>${ymLabel(k)}</b></td><td class="num blu">${fmt(c.E)}</td><td class="num neg">${fmt(c.saidas)}</td><td class="num ${cls(c.sobra)}">${fmt(c.sobra)}</td><td class="num pos">${fmt(c.aplicLiq)}</td><td class="num amb">${fmt(c.resLiq)}</td><td class="num vio">${fmt(c.objLiq)}</td><td class="num ${cls(c.livre)}">${fmt(c.livre)}</td><td class="num"><b>${fmt(a.ap)}</b></td></tr>`; }).join('')
+    <table class="tl t-hist"><thead><tr><th>Mês</th><th class="num">Entradas</th><th class="num">Despesas</th><th class="num">Entrou − saiu</th><th class="num">Investido</th><th class="num">Reserva</th><th class="num">Sonhos</th><th class="num">Sobra</th><th class="num">Total guardado</th></tr></thead><tbody>
+    ${ks.length ? [...ks].reverse().map(k => { const c = calc(k), a = acumulado(k); return `<tr class="click" data-a="goMonth" data-id="${k}"><td><b>${cap1(ymLabel(k))}</b></td><td class="num blu">${fmt(c.E)}</td><td class="num neg">${fmt(c.saidas)}</td><td class="num ${cls(c.sobra)}">${fmt(c.sobra)}</td><td class="num pos">${fmt(c.aplicLiq)}</td><td class="num amb">${fmt(c.resLiq)}</td><td class="num vio">${fmt(c.objLiq)}</td><td class="num ${cls(c.livre)}">${fmt(c.livre)}</td><td class="num"><b>${fmt(a.ap)}</b></td></tr>`; }).join('')
       : '<tr><td colspan="9" class="empty">Nenhum mês lançado ainda.</td></tr>'}
     </tbody></table></div>`;
 }
@@ -1935,7 +1986,7 @@ function vConfig() {
       <label class="flabel">Quanto você JÁ TEM guardado hoje (antes de usar o app)<input type="text" inputmode="decimal" id="cfgIniA" value="${moneyInput(i.aplicacao)}" placeholder="0,00"></label>
       <label class="flabel">Saldo que você JÁ TEM na reserva de emergência<input type="text" inputmode="decimal" id="cfgIniR" value="${moneyInput(i.reserva)}" placeholder="0,00"></label>
       <h3 style="margin-top:26px">Rendimento do dinheiro guardado</h3>
-      <div class="hint" style="margin-top:-8px">Informe quanto o seu investimento rende para ver o saldo aplicado com a estimativa de rendimento (valor bruto, antes do imposto de renda).</div>
+      <div class="hint" style="margin-top:-8px">Informe quanto o seu investimento rende para ver o saldo investido com a estimativa de rendimento (valor bruto, antes do imposto de renda).</div>
       <div class="grid g2" style="margin-bottom:0;gap:12px">
         <label class="flabel">Rende quantos % do CDI?<input type="text" inputmode="decimal" id="cfgRendPct" value="${String(s.rendPct ?? 100).replace('.', ',')}" placeholder="100"></label>
         <label class="flabel">CDI atual (% ao ano)<input type="text" inputmode="decimal" id="cfgCdi" value="${String(s.cdi ?? '').replace('.', ',')}" placeholder="Ex.: 14,90"></label>
@@ -1967,7 +2018,7 @@ const VIEWS = {
   lancamentos: ['list', 'Entradas e despesas', 'Lançar', vLancamentos],
   fluxo: ['calendar', 'Fluxo do mês', 'Fluxo', vFluxo],
   cartao: ['card', 'Cartão e parcelas', 'Cartão', vCartao],
-  objetivos: ['target', 'Objetivos e limites', 'Objetivos', vObjetivos],
+  objetivos: ['target', 'Sonhos, anuais e limites', 'Objetivos', vObjetivos],
   dividas: ['banknote', 'Sair das dívidas', 'Dívidas', vDividas],
   devem: ['users', 'Quem me deve', 'Me devem', vDevem],
   simulador: ['calculator', 'Simulador', 'Simular', vSimulador],
@@ -1988,7 +2039,7 @@ function render() {
   $('#titulo').textContent = view === 'resumo' && state.settings.nome ? 'Olá, ' + state.settings.nome : VIEWS[view][1];
   $('#btnInst').style.display = instalado() ? 'none' : '';
   $('#btnOlho').innerHTML = ic(OCULTO ? 'eye-off' : 'eye');
-  $('#mes').textContent = mob ? ymShort(cur) : ymLabel(cur);
+  $('#mes').textContent = mob ? ymShort(cur) : cap1(ymLabel(cur));
   $('#monthbar').style.display = ['simulador', 'historico', 'config', 'devem'].includes(view) ? 'none' : 'flex';
   $('#btnHoje').style.display = cur === todayYM() ? 'none' : '';
   $('#btnHoje').textContent = mob ? 'Hoje' : 'Mês atual';
@@ -2045,7 +2096,7 @@ function closeModal() { $('#modal').classList.add('hidden'); if (typeof voltarMe
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-const fEntrada = [{ name: 'desc', label: 'Descrição', def: 'Aporte' }, { name: 'valor', label: 'Valor', type: 'money' }, { name: 'cat', label: 'Categoria', type: 'select', options: optsOf(CAT_ENT) }, { name: 'data', label: 'Data', type: 'date' }];
+const fEntrada = [{ name: 'desc', label: 'Descrição', def: 'Entrada' }, { name: 'valor', label: 'Valor', type: 'money' }, { name: 'cat', label: 'Categoria', type: 'select', options: optsOf(CAT_ENT) }, { name: 'data', label: 'Data', type: 'date' }];
 function virarFixa(it) {
   const t = { id: uid(), desc: it.desc, cat: it.cat, valor: it.valor, dia: +String(it.data || todayISO()).slice(8, 10) || 10, tipoDia: 'corrido' };
   state.template.despesas.push(t); it.tpl = t.id;
@@ -2080,7 +2131,7 @@ function formMov(tipo, item, objId) {
       const delta = v.valor - (item && (!isObj || item.objId === v.objId) ? item.valor : 0);
       if (tipo === 'resgatar' && delta > ac.ap + 0.004) return 'Valor maior do que você tem guardado (' + fmt(ac.ap) + ').';
       if (tipo === 'reserva_saque' && delta > ac.rs + 0.004) return 'Valor maior que a reserva (' + fmt(ac.rs) + ').';
-      if (tipo === 'obj_saque' && delta > saldoObj(v.objId, cur) + 0.004) return 'Valor maior que o guardado neste objetivo (' + fmt(saldoObj(v.objId, cur)) + ').';
+      if (tipo === 'obj_saque' && delta > saldoObj(v.objId, cur) + 0.004) return 'Valor maior que o guardado neste sonho (' + fmt(saldoObj(v.objId, cur)) + ').';
       if (!v.data || !v.data.startsWith(cur)) v.data = defaultDate();
       if (item) Object.assign(item, v); else getM(cur).movs.push({ id: uid(), tipo, ...v });
       toast(MOV[tipo][0] + ': ' + fmt(v.valor) + '.');
@@ -2254,7 +2305,7 @@ const CONQ = [
   ['sobra3', 'const', 'No azul', 'Terminou 3 meses seguidos sem gastar mais do que ganhou.', 'smile', 2, X => [X.seqSobra, 3]],
   ['sobra6', 'const', 'Sempre no azul', 'Terminou 6 meses seguidos sem gastar mais do que ganhou.', 'smile', 3, X => [X.seqSobra, 6]],
   ['sobra12', 'const', 'Um ano no azul', 'Terminou 12 meses seguidos sem gastar mais do que ganhou.', 'smile', 4, X => [X.seqSobra, 12]],
-  ['an5', 'const', 'Anotou 5 dias', 'Lançou algo em 5 dias diferentes do mesmo mês.', 'check-circle', 1, X => [X.fiel, 5]],
+  ['an5', 'const', 'Anotou 3 dias', 'Lançou algo em 3 dias diferentes do mesmo mês.', 'check-circle', 1, X => [X.fiel, 3]],
   ['an10', 'const', 'Anotou 10 dias', 'Lançou algo em 10 dias diferentes do mesmo mês.', 'check-circle', 2, X => [X.fiel, 10]],
   ['fiel', 'const', 'Fiel', 'Lançou algo em 20 dias diferentes do mesmo mês.', 'check-circle', 3, X => [X.fiel, 20]],
   ['an28', 'const', 'Todo dia', 'Lançou algo em 28 dias diferentes do mesmo mês.', 'check-circle', 4, X => [X.fiel, 28]],
@@ -2327,6 +2378,7 @@ function nivelAtual() {
   const pts = pontosConq(); let i = 0; NIVEIS.forEach((n, j) => { if (pts >= n[2]) i = j; });
   return { pts, i, n: NIVEIS[i], prox: NIVEIS[i + 1] || null };
 }
+const cobTxt = v => { if (v < 0.97) { const d = Math.max(1, Math.round(v * 30)); return d + (d === 1 ? ' dia' : ' dias'); } return v.toFixed(1).replace('.', ',').replace(',0', '') + (v < 1.05 ? ' mês' : ' meses'); };
 const ehDeposito = x => x.tipo === 'aplicar' || x.tipo === 'reserva_dep' || x.tipo === 'obj_dep';
 function passosLista() {
   const ms = Object.values(state.months);
@@ -2440,7 +2492,7 @@ function ctxConq() {
   // comunidade
   X.convites = +s.convites || (s.convidou ? 1 : 0);
   X.instalou = !!s.instalou || instalado();
-  X.desafios = (state.desafiosFeitos || []).length;
+  X.desafios = (state.desafiosFeitos || []).filter(x => !String(x.id).startsWith('s_')).length;
   X.nConq = Object.keys(state.conq || {}).filter(id => CONQ_ID[id] && !COL_IDS.includes(id)).length;
   return X;
 }
@@ -2599,7 +2651,7 @@ function notaHTML() {
   const pct = v => (v * 100).toFixed(0) + '%', mm = v => v.toFixed(1).replace('.', ',') + (v >= 0.95 && v < 1.05 ? ' mês' : ' meses');
   const itens = [
     r.tx >= 0.2 ? ['ok', `Você guardou ${pct(r.tx)} do que ganhou. Ótimo!`] : ['up', `Guarde mais ${fmt(r.c.E * 0.2 - r.guard)} este mês para chegar a 20% do que você ganha.`],
-    r.meses >= 6 ? ['ok', 'Sua reserva de emergência cobre 6 meses ou mais.'] : ['up', r.media > 0 && r.meses > 0.04 ? `Sua reserva cobre ${mm(r.meses)} de despesas. O ideal são 6 meses.` : 'Comece sua reserva de emergência: dinheiro guardado para imprevistos.'],
+    r.meses >= 6 ? ['ok', 'Sua reserva de emergência cobre 6 meses ou mais.'] : ['up', r.media > 0 && r.meses > 0.04 ? `Sua reserva cobre ${cobTxt(r.meses)} de gastos. O ideal são 6 meses.` : 'Comece sua reserva de emergência: dinheiro guardado para imprevistos.'],
     r.vd.t ? (r.vd.v === r.vd.t ? ['ok', `Ficou dentro do limite em todos os ${r.vd.t} dias.`] : ['up', `Ficou dentro do limite em ${r.vd.v} de ${r.vd.t} dias. Tente respeitar o valor de cada dia.`]) : ['ok', 'Respeite o valor de cada dia e sua nota sobe.'],
     r.temDiv ? ['up', 'Quitar suas dívidas faz sua nota subir bastante.'] : ['ok', 'Você não tem dívidas cadastradas.'],
     r.c.livre >= -0.004 ? ['ok', 'Você gastou menos do que ganhou.'] : ['up', 'Seus gastos passaram do que entrou. Corte algo este mês.']
@@ -2695,12 +2747,13 @@ const BANCOS = {
   mp: ['Mercado Pago', 'Cofrinhos', ['Abra o Mercado Pago e procure <b>Cofrinhos</b> (no início ou em “Guardar e render”).', 'Toque em <b>Criar cofrinho</b>, dê o nome e o valor da meta.', 'Já pode transferir o primeiro valor do seu saldo.']],
   outro: ['Outro banco', 'Cofrinho / Caixinha', ['No app do seu banco, use a busca e procure por <b>cofrinho</b>, <b>caixinha</b>, <b>porquinho</b>, <b>reserva</b> ou <b>objetivo</b>.', 'Crie um para cada objetivo (Lazer, Transporte, Reserva…).', 'Se não existir, use um <b>CDB com liquidez diária</b> ou a poupança, e anote no Próspero para que é cada valor.']]
 };
-let dicaAba = 'guardar', dicaBanco = null;
+let dicaAba = 'passos', dicaBanco = null;
 function abrirDicas() {
   if (!state.settings.viuDicas || (dicaAba === 'investir' && !state.settings.viuInvest)) { state.settings.viuDicas = 1; if (dicaAba === 'investir') state.settings.viuInvest = 1; save(); }
   const f = $('#mform');
   let corpo;
-  if (dicaAba === 'guardar') {
+  if (dicaAba === 'passos') corpo = `<p class="dint">O Próspero te leva do zero até o seu <b>primeiro investimento</b>, um passo de cada vez.</p>${trilhaHTML()}`;
+  else if (dicaAba === 'guardar') {
     const b = dicaBanco && BANCOS[dicaBanco];
     corpo = `<p class="dint">Separe o dinheiro <b>de verdade</b>: crie um <b>cofrinho no app do seu banco para cada objetivo</b>. Toda vez que você guardar no Próspero, faça a mesma transferência para o cofrinho do banco. Assim o dinheiro não se mistura com o do dia a dia.</p>
       <div class="small muted" style="font-weight:600">Ideias de cofrinhos</div>
@@ -2712,7 +2765,7 @@ function abrirDicas() {
       ${state.settings.cofrinhoOk ? '' : `<button type="button" class="btn p" data-a="cofreOk" style="width:100%;justify-content:center;margin:10px 0 6px">${ic('check')}Pronto, criei meu cofrinho</button>`}`;
   } else {
     const inv = (icn, cor, t, sub, html) => `<details class="inv"><summary>${cico(['', cor, icn])}<span>${t}<small>${sub}</small></span>${ic('chevron-down', 'chv')}</summary><div class="ib">${html}</div></details>`;
-    corpo = `<p class="dint">Investir é fazer o dinheiro guardado <b>render mais</b>. A ordem que funciona: primeiro a <b>reserva de emergência</b> (em algo que dá para tirar a qualquer hora), depois os objetivos de médio e longo prazo.</p>
+    corpo = `<p class="dint">Investir é fazer o dinheiro guardado <b>render mais</b>. A ordem que funciona: primeiro a <b>reserva de emergência</b> (em algo que dá para tirar a qualquer hora), depois os sonhos de médio e longo prazo.</p>
       ${inv('shield', '#d97706', 'Por onde começar', 'Reserva de emergência primeiro', `<ul><li>Junte de <b>3 a 6 meses</b> das suas despesas.</li><li>Deixe em algo com <b>resgate diário</b>: Tesouro Selic, CDB com liquidez diária ou o cofrinho do seu banco que rende 100% do CDI.</li><li>Só depois parta para investimentos de prazo maior.</li></ul>`)}
       ${inv('landmark', '#2563eb', 'Tesouro Direto', 'Empréstimo para o governo. Muito seguro.', `<div class="sig"><b>Selic</b> é a taxa básica de juros do Brasil. <b>IPCA</b> é o índice oficial da inflação.</div><ul><li><b>Tesouro Selic</b>: acompanha os juros do país, pode tirar quando quiser. Ótimo para a reserva.</li><li><b>Tesouro IPCA+</b>: rende acima da inflação. Bom para aposentadoria e objetivos longos.</li><li><b>Tesouro Prefixado</b>: você já sabe quanto vai receber no vencimento.</li><li>Começa com uns <b>R$ 30</b>. Compre pelo app do seu banco ou de uma corretora, na área <b>Investimentos → Tesouro Direto</b>.</li></ul>`)}
       ${inv('building', '#16a34a', 'CDB', 'Empréstimo para um banco', `<div class="sig"><b>CDB</b> = Certificado de Depósito Bancário. <b>CDI</b> = Certificado de Depósito Interbancário, a taxa que serve de régua para a renda fixa. <b>FGC</b> = Fundo Garantidor de Créditos.</div><ul><li>Você empresta para o banco e ele paga juros, geralmente em <b>% do CDI</b> (100% do CDI ou mais é um bom sinal).</li><li>Tem a garantia do <b>FGC</b> até R$ 250 mil por banco.</li><li>Veja a <b>liquidez</b>: “diária” pode tirar quando quiser; “no vencimento” só na data combinada.</li><li>No app do banco: <b>Investimentos → Renda fixa → CDB</b>.</li></ul>`)}
@@ -2723,7 +2776,7 @@ function abrirDicas() {
       <div class="aviso">Conteúdo educativo para você entender as opções. Não é recomendação de investimento: confira taxas e regras no seu banco antes de aplicar.</div>`;
   }
   f.innerHTML = `<h3>${ic('star')}Dicas para prosperar</h3>
-    <div class="tabs dtabs"><button type="button" data-a="dicaAba" data-id="guardar" class="${dicaAba === 'guardar' ? 'on' : ''}">Guardar no banco</button><button type="button" data-a="dicaAba" data-id="investir" class="${dicaAba === 'investir' ? 'on' : ''}">Investir</button></div>
+    <div class="tabs dtabs"><button type="button" data-a="dicaAba" data-id="passos" class="${dicaAba === 'passos' ? 'on' : ''}">Primeiros passos</button><button type="button" data-a="dicaAba" data-id="guardar" class="${dicaAba === 'guardar' ? 'on' : ''}">Cofrinho</button><button type="button" data-a="dicaAba" data-id="investir" class="${dicaAba === 'investir' ? 'on' : ''}">Investir</button></div>
     ${corpo}
     <div class="foot" style="margin-top:14px"><button type="button" class="btn p" data-a="fecharModal">Entendi</button></div>`;
   f.onsubmit = e => e.preventDefault();
@@ -2760,7 +2813,7 @@ const ACT = {
   nav: (id, el) => { closeModal(); view = el.dataset.v; if (el.dataset.aba) state.settings.despAba = el.dataset.aba; render(); window.scrollTo(0, 0); },
   mais: () => {
     const f = $('#mform');
-    f.innerHTML = `<h3>Mais opções</h3><div class="more">${Object.keys(VIEWS).filter(k => !PRINCIPAIS.includes(k)).map(k => `<button type="button" data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${VIEWS[k][1]}</span></button>`).join('')}<button type="button" data-a="desafios">${ic('flag')}<span>Desafios de 30 dias</span></button><button type="button" data-a="tour">${ic('info')}<span>Como usar o app</span></button></div>
+    f.innerHTML = `<h3>Mais opções</h3><div class="more">${Object.keys(VIEWS).filter(k => !PRINCIPAIS.includes(k) && !['objetivos', 'lancamentos'].includes(k)).map(k => `<button type="button" data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${VIEWS[k][1]}</span></button>`).join('')}<button type="button" data-a="desafios">${ic('flag')}<span>Desafios</span></button><button type="button" data-a="tour">${ic('info')}<span>Como usar o app</span></button></div>
       <div class="foot" style="margin-top:16px"><button type="button" class="btn" data-a="fecharModal">Fechar</button></div>`;
     f.onsubmit = e => e.preventDefault();
     $('#modal').classList.remove('hidden');
@@ -2786,7 +2839,7 @@ const ACT = {
   },
   delDespesa: id => {
     const m = getM(cur); const it = findIn(m.despesas, id);
-    if (it.src) { alert('Este item é automático. Para removê-lo, exclua a compra em “Cartão e parcelas” ou o gasto em “Objetivos e limites → Gastos anuais”.'); return; }
+    if (it.src) { alert('Este item é automático. Para removê-lo, exclua a compra em “Cartão e parcelas” ou o gasto em “Guardado → Gastos anuais”.'); return; }
     const dv = divDoPag(it);
     if (confirm(it.tpl ? `Excluir "${it.desc}" só deste mês? (Ela continua nas Despesas fixas dos próximos meses.)` : dv ? `Desfazer o pagamento de ${fmt(it.valor)} da dívida "${dv.nome}"? O dinheiro volta para a sobra e para o saldo da dívida.` : `Excluir a despesa "${it.desc}"?`)) { if (it.tpl) (m.ign = m.ign || []).push(it.tpl); if (dv) dv.saldo = r2(dv.saldo + it.valor); m.despesas = m.despesas.filter(x => x.id !== id); save(); render(); }
   },
@@ -2804,7 +2857,6 @@ const ACT = {
     if ((it.tipo === 'aplicar' && ac.ap - it.valor < -0.004) || (it.tipo === 'reserva_dep' && ac.rs - it.valor < -0.004) || (it.tipo === 'obj_dep' && saldoObj(it.objId) - it.valor < -0.004)) { alert('Não dá para excluir: o saldo ficaria negativo. Exclua antes o resgate/saque correspondente.'); return; }
     if (confirm(`Excluir ${MOV[it.tipo][0].toLowerCase()} de ${fmt(it.valor)}?`)) { m.movs = m.movs.filter(x => x.id !== id); save(); render(); }
   },
-  aplicarTudo: () => { const c = calc(cur); if (c.livre <= 0) return; getM(cur).movs.push({ id: uid(), tipo: 'aplicar', valor: r2(c.livre), desc: '', data: defaultDate() }); save(); render(); toast(fmt(c.livre) + ' guardados!'); },
   addEmerg: () => formEmerg(),
   editEmerg: id => formEmerg(findIn(getM(cur).emerg, id)),
   delEmerg: id => { const m = getM(cur), it = findIn(m.emerg, id); if (confirm(`Excluir "${it.desc}"?`)) { m.emerg = m.emerg.filter(x => x.id !== id); save(); render(); } },
@@ -2871,7 +2923,6 @@ const ACT = {
     openForm({ title: 'Editar item fixo', values: it, fields: fTpl(t === 'entradas'), onSubmit: v => { if (vDesc(v)) return vDesc(v); Object.assign(it, v, { dia: Math.min(31, Math.max(1, v.dia || 1)) }); if (t === 'despesas') fixaPropagar(it); } });
   },
   tplDel: (id, el) => { const t = el.dataset.t, it = findIn(state.template[t], id); if (confirm(t === 'despesas' ? `Remover "${it.desc}" das despesas fixas? Ela também sai do mês atual (se ainda não foi paga). Meses passados não mudam.` : `Remover "${it.desc}" das entradas fixas? (Meses já lançados não mudam.)`)) { state.template[t] = state.template[t].filter(x => x.id !== id); if (t === 'despesas') fixaRemover(id); save(); render(); } },
-  tplAplicar: () => { const n = aplicarModelo(cur); save(); render(); toast(n ? n + ' item(ns) adicionado(s) em ' + ymShort(cur) + '.' : 'Nada faltando em ' + ymShort(cur) + '.'); },
 
   // Configurações e exportação
   saveConfig: () => {
@@ -2902,7 +2953,7 @@ const ACT = {
     baixar('lancamentos-' + todayISO() + '.csv', '﻿' + L.join('\r\n'), 'text/csv;charset=utf-8'); toast('Planilha exportada.');
   },
   exportResumoCSV: () => {
-    const L = [['Mês', 'Entradas', 'Despesas', 'Sobra', 'Aplicado no mês', 'Reserva no mês', 'Objetivos no mês', 'Saldo livre', 'Total aplicado', 'Reserva total'].join(';')];
+    const L = [['Mês', 'Entradas', 'Despesas', 'Sobra', 'Investido no mês', 'Reserva no mês', 'Sonhos no mês', 'Sobra', 'Total investido', 'Reserva total'].join(';')];
     Object.keys(state.months).sort().forEach(k => { const c = calc(k), a = acumulado(k); L.push([ymLabel(k), c.E, c.saidas, c.sobra, c.aplicLiq, c.resLiq, c.objLiq, c.livre, a.ap, a.rs].map((v, i) => i ? csvNum(v) : v).join(';')); });
     baixar('resumo-mensal-' + todayISO() + '.csv', '﻿' + L.join('\r\n'), 'text/csv;charset=utf-8'); toast('Planilha exportada.');
   },
@@ -2939,7 +2990,7 @@ function formLimite(cat) {
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el) return;
   const fn = ACT[el.dataset.a]; if (!fn) return; e.preventDefault();
-  if (/^(del|pagarTodas|aplicarTudo)/.test(el.dataset.a)) {
+  if (/^(del|pagarTodas)/.test(el.dataset.a)) {
     const antes = JSON.stringify(state); fn(el.dataset.id, el, e);
     if (JSON.stringify(state) !== antes) oferecerDesfazer(antes, /^del/.test(el.dataset.a) ? 'Excluído.' : 'Feito.');
   } else fn(el.dataset.id, el, e);
@@ -3250,7 +3301,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v66';
+const APP_VER = 'prospero-v67';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -3462,14 +3513,14 @@ function moedasHTML(ym) {
   let falta = 10 - sum(q, x => x.n); [...q].sort((a, b) => b.r - a.r).forEach(x => { if (falta > 0) { x.n++; falta--; } });
   const moedas = q.flatMap(x => Array(x.n).fill(x.k));
   const ehAgora = ym === todayYM(), lims = Object.entries(state.limites).filter(([, v]) => v > 0);
-  const limH = lims.length ? `<div class="msub"><span>Limites do mês</span><button class="lk" data-a="nav" data-v="objetivos">Editar</button></div>${lims.map(([k, lim]) => {
+  const limH = lims.length ? `<div class="msub"><span>Limites do mês</span><button class="lk" data-a="nav" data-v="modelo" data-aba="dia">Editar</button></div>${lims.map(([k, lim]) => {
       const g = gc[k] || 0, p = g / lim * 100;
       return `<div class="mlim">${cico(catD(k))}<div><div class="mlt"><b>${esc(curto(catD(k)))}</b><span class="${g - lim > 0.004 ? 'neg' : p >= 80 ? 'amb' : 'muted'}">${g - lim > 0.004 ? 'passou ' + fmt(g - lim) : lim - g < 0.005 ? 'chegou no limite' : 'ainda dá ' + fmt(lim - g)}</span></div>${barraLimite(g, lim)}<small>${fmt(g)} de ${fmt(lim)}</small></div></div>`; }).join('')}`
     : ehAgora ? `<div class="mlimv"><span>${ic('target')}<span><b>Quer gastar menos em alguma coisa?</b> Crie um limite e o app avisa quando estiver perto.</span></span><button class="btn sm" data-a="limSugerir">Criar limites com base nos meus gastos</button></div>` : '';
   return `<div class="card moedas"><h3>Para onde foi seu dinheiro</h3>
     <div class="mrow" role="img" aria-label="Gastos divididos em 10 moedas">${moedas.map(k => `<span class="moeda" style="--c:${cat(k)[1]}">${ic(cat(k)[2])}</span>`).join('')}</div>
     <div class="small muted" style="text-align:center;margin:-2px 0 12px">Cada moedinha = 10% do que saiu (${fmt(tot)})</div>
-    ${q.filter(x => x.n > 0).map(x => `<div class="mleg"><i style="background:${cat(x.k)[1]}"></i><b>${esc(curto(cat(x.k)))}</b><span class="mn">${x.n} moeda${x.n > 1 ? 's' : ''}</span><span>${fmt(x.v)}</span></div>`).join('')}
+    ${q.filter(x => x.n > 0).map(x => `<div class="mleg">${cico(cat(x.k))}<b>${esc(curto(cat(x.k)))}</b><span class="mn">${x.n} moeda${x.n > 1 ? 's' : ''}</span><span>${fmt(x.v)}</span></div>`).join('')}
     ${ehAgora ? habitoHTML() : ''}
     ${limH}</div>`;
 }
@@ -3664,8 +3715,13 @@ const DESAF = [
   ['roupa', '30 dias sem comprar roupa', 'shirt', 'Nenhum gasto em Roupas por 30 dias. O app confere sozinho.', 'auto', 'vestuario'],
   ['guardar1', 'Guardar R$ 1 a mais por dia', 'coins', 'No dia 1 você guarda R$ 1, no dia 2 guarda R$ 2… No fim são R$ 465 guardados sem sentir.', 'escada'],
   ['anotar', '30 dias anotando tudo', 'list', 'Lance seus gastos todo dia. Dia sem gasto? Toque em “Hoje não gastei nada”. Não precisam ser dias seguidos.', 'anotar'],
-  ['impulso', '30 dias sem compra por impulso', 'shield', 'Viu algo que não planejou? Espere 1 dia antes de comprar. Todo dia que conseguir, marque aqui.', 'check']
+  ['impulso', '30 dias sem compra por impulso', 'shield', 'Viu algo que não planejou? Espere 1 dia antes de comprar. Todo dia que conseguir, marque aqui.', 'check'],
+  ['s_delivery', '7 dias sem delivery', 'coffee', 'Uma semana sem gastar em Restaurantes / Delivery. O app confere sozinho.', 'auto', 'restaurante', 7],
+  ['s_anotar', '7 dias anotando tudo', 'list', 'Anote seus gastos por 7 dias. Dia sem gasto? Toque em “Hoje não gastei nada”.', 'anotar', null, 7],
+  ['s_impulso', '7 dias sem compra por impulso', 'shield', 'Por uma semana, espere 1 dia antes de comprar o que não planejou. Marque cada dia que conseguir.', 'check', null, 7]
 ];
+const desDur = D => D[6] || 30;
+const desSemana = D => desDur(D) === 7;
 const dEntre = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
 function desafioEstado() {
   const d = state.desafio; if (!d) return null;
@@ -3681,10 +3737,11 @@ function desafioEstado() {
     doPeriodo(m => [...m.despesas, ...m.entradas].forEach(x => { if (!x.tpl && !x.src && x.data >= d.ini && x.data <= hoje) dias.add(x.data); }));
     feitos = dias.size; hojeOk = dias.has(hoje);
   } else feitos = Object.keys(d.dias).length;
-  return { D, d, feitos: Math.min(30, feitos), quebrou, hojeOk, dia: Math.min(30, passados + 1) };
+  const dur = desDur(D);
+  return { D, d, dur, feitos: Math.min(dur, feitos), quebrou, hojeOk, dia: Math.min(dur, passados + 1) };
 }
 function desafioChecar() {
-  const e = desafioEstado(); if (!e || e.quebrou || e.feitos < 30) return;
+  const e = desafioEstado(); if (!e || e.quebrou || e.feitos < e.dur) return;
   state.desafiosFeitos.push({ id: e.D[0], d: todayISO() }); state.desafio = null; save();
   setTimeout(() => { if ($('#modal').classList.contains('hidden') && !$('body').classList.contains('trancado')) desafioCelebrar(e.D); else toast('Desafio vencido: ' + e.D[1] + '!'); }, 250);
 }
@@ -3693,8 +3750,8 @@ function desafioCelebrar(D) {
   const cores = ['#7c3aed', '#f59e0b', '#16a34a', '#db2777', '#2563eb', '#fcd34d'];
   const conf = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${cores[i % cores.length]};animation-delay:${(i % 7) * 0.12}s"></i>`).join('');
   const f = $('#mform');
-  f.innerHTML = `<div class="cel"><div class="conf">${conf}</div><div class="small" style="font-weight:800;color:#b45309;letter-spacing:.04em">DESAFIO VENCIDO!</div>
-    <div class="dcel">${cico(['', 'var(--brand2)', D[2]])}</div><h3>${D[1]}</h3><p>30 dias! Isso já virou hábito. Você é mais forte do que imaginava.</p></div>
+  f.innerHTML = `<div class="cel"><div class="conf">${conf}</div><div class="small" style="font-weight:800;color:#b45309;letter-spacing:.04em">${desSemana(D) ? 'META DA SEMANA CUMPRIDA!' : 'DESAFIO VENCIDO!'}</div>
+    <div class="dcel">${cico(['', 'var(--brand2)', D[2]])}</div><h3>${D[1]}</h3><p>${desSemana(D) ? '7 dias! Uma semana inteira. Que tal tentar o de 30 dias agora?' : '30 dias! Isso já virou hábito. Você é mais forte do que imaginava.'}</p></div>
     <div class="foot" style="margin-top:16px"><button type="button" class="btn" data-a="fecharModal">Continuar</button><button type="button" class="btn p" data-a="desafios">Novo desafio</button></div>`;
   f.onsubmit = e => e.preventDefault(); $('#modal').classList.remove('hidden');
 }
@@ -3709,19 +3766,21 @@ function desafioAcao(e) {
 }
 function desafioHTML() {
   const e = desafioEstado(); if (!e) return '';
-  return `<div class="card desaf"><div class="dtop">${cico(['', 'var(--brand2)', e.D[2]])}<div><small>Desafio de 30 dias</small><b>${e.D[1]}</b></div><span class="dnum">${e.feitos}<small>/30</small></span></div>
-    <div class="dgrade" aria-label="${e.feitos} de 30 dias">${Array.from({ length: 30 }, (_, i) => `<i class="${i < e.feitos ? 'on' : ''}"></i>`).join('')}</div>
+  return `<div class="card desaf${e.dur === 7 ? ' sem' : ''}"><div class="dtop">${cico(['', 'var(--brand2)', e.D[2]])}<div><small>${e.dur === 7 ? 'Meta da semana' : 'Desafio de 30 dias'}</small><b>${e.D[1]}</b></div><span class="dnum">${e.feitos}<small>/${e.dur}</small></span></div>
+    <div class="dgrade" aria-label="${e.feitos} de ${e.dur} dias">${Array.from({ length: e.dur }, (_, i) => `<i class="${i < e.feitos ? 'on' : ''}"></i>`).join('')}</div>
     ${desafioAcao(e)}</div>`;
 }
 function abrirDesafios() {
   const e = desafioEstado(), feitos = state.desafiosFeitos || [];
   const f = $('#mform');
-  f.innerHTML = `<h3>${ic('flag')}Desafios de 30 dias</h3>
-    <p class="small muted" style="margin-top:-4px;line-height:1.5">Pequenas mudanças por 30 dias viram hábito. Escolha um, acompanhe no Início e ganhe troféu ao vencer.</p>
-    ${e ? `<div class="dsatual"><b>Agora:</b> ${e.D[1]} · ${e.feitos} de 30 <button type="button" class="lk" data-a="desDesistir">Desistir</button></div>` : ''}
-    ${DESAF.map(D => { const n = feitos.filter(x => x.id === D[0]).length, ativo = e && e.D[0] === D[0];
+  const item = D => { const n = feitos.filter(x => x.id === D[0]).length, ativo = e && e.D[0] === D[0];
       return `<div class="dsitem ${ativo ? 'on' : ''}">${cico(['', 'var(--brand2)', D[2]])}<div><b>${D[1]}</b><span>${D[3]}</span>${n ? `<em>${ic('trophy')}Vencido ${n === 1 ? '1 vez' : n + ' vezes'}</em>` : ''}</div>
-        ${ativo ? '<span class="dtag">Fazendo</span>' : e ? '' : `<button type="button" class="btn sm p" data-a="desComecar" data-id="${D[0]}">Começar</button>`}</div>`; }).join('')}
+        ${ativo ? '<span class="dtag">Fazendo</span>' : e ? '' : `<button type="button" class="btn sm p" data-a="desComecar" data-id="${D[0]}">Começar</button>`}</div>`; };
+  f.innerHTML = `<h3>${ic('flag')}Desafios</h3>
+    <p class="small muted" style="margin-top:-4px;line-height:1.5">Pequenas mudanças viram hábito. Comece por uma meta da semana: são só 7 dias. Acompanhe no Início.</p>
+    ${e ? `<div class="dsatual"><b>Agora:</b> ${e.D[1]} · ${e.feitos} de ${e.dur} <button type="button" class="lk" data-a="desDesistir">Desistir</button></div>` : ''}
+    <div class="dsgrp">Meta da semana · 7 dias</div>${DESAF.filter(desSemana).map(item).join('')}
+    <div class="dsgrp">Desafios de 30 dias · valem troféu</div>${DESAF.filter(D => !desSemana(D)).map(item).join('')}
     ${e ? '<div class="small muted" style="margin-top:8px">Termine (ou desista) do desafio atual para começar outro.</div>' : ''}
     <div class="foot" style="margin-top:14px"><button type="button" class="btn p" data-a="fecharModal">Fechar</button></div>`;
   f.onsubmit = x => x.preventDefault(); $('#modal').classList.remove('hidden');
@@ -3763,7 +3822,7 @@ Object.assign(ACT, {
   bioNao: () => { closeModal(); render(); toast('Pronto! O app vai pedir a senha ao abrir.'); },
   desafios: () => abrirDesafios(),
   desComecar: id => { state.desafio = { id, ini: todayISO(), dias: {} }; save(); closeModal(); view = 'resumo'; cur = todayYM(); render(); window.scrollTo(0, 0); toast('Desafio começou! Ele aparece aqui no Início.'); },
-  desRecomecar: () => { if (state.desafio) { state.desafio.ini = todayISO(); state.desafio.dias = {}; save(); render(); toast('Recomeçou! Dia 1 de 30.'); } },
+  desRecomecar: () => { if (state.desafio) { state.desafio.ini = todayISO(); state.desafio.dias = {}; save(); render(); toast('Recomeçou! Dia 1 de ' + (desafioEstado()?.dur || 30) + '.'); } },
   desDesistir: () => { if (state.desafio && confirm('Desistir do desafio? O progresso dele vai sumir.')) { state.desafio = null; save(); if (!$('#modal').classList.contains('hidden')) abrirDesafios(); render(); } },
   desCheck: () => {
     const e = desafioEstado(); if (!e || e.hojeOk) return;
@@ -3799,12 +3858,6 @@ function aplicarCor() {
   ['g0', 'gd0', 'g1', 'g2', 'brand', 'brand2', 'g4', 'soft', 'soft2', 't3', 'dsoft', 'brandSoft'].forEach(k => st.removeProperty('--' + k));
   if (v) { Object.entries(v).forEach(([k, x]) => { if (k !== 'bs' && k !== 'bsd') st.setProperty('--' + k, x); }); st.setProperty('--brandSoft', dark ? v.bsd : v.bs); }
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = (v || COR_ROXO).g1;
-}
-function coresHTML() {
-  const L = nivelAtual().i, at = corAtual()[0];
-  return `<div class="cores">${CORES.map(([id, nome, nv, v]) => { const x = v || COR_ROXO, ok = nv <= L;
-    return `<button type="button" class="corb ${at === id ? 'on' : ''} ${ok ? '' : 'lock'}" data-a="cor" data-id="${id}" aria-label="${nome}${ok ? '' : ', libera no nível ' + (nv + 1)}">
-      <span class="cors" style="background:linear-gradient(135deg,${x.g1},${x.brand2})">${ok ? (at === id ? ic('check') : '') : ic('lock')}</span><span class="corn">${ok ? nome : 'Nível ' + (nv + 1)}</span></button>`; }).join('')}</div>`;
 }
 
 /* ================= Plantinha viva ================= */
@@ -4227,6 +4280,26 @@ function surpresaDisp() {
   for (let i = 0; i < 6; i++) { const d = addDays(seg, i); if (d >= hoje) continue; const r = limDoDia(d, ks); if (!r) continue; t++; if (gastoVarDia(d) <= r.lim + 0.004) v++; }
   return t >= 4 && v >= t - 1 ? { seg, v, t } : null;
 }
+function resumoSemana() {
+  const hoje = todayISO(), dw = new Date(hoje + 'T12:00').getDay(); if (dw !== 0) return null;
+  const seg = semanaDe(hoje); if (state.settings.resumoVisto === seg) return null;
+  const dias = Array.from({ length: 7 }, (_, i) => addDays(seg, i)).filter(d => d <= hoje);
+  const gasto = sum(dias, d => gastoVarDia(d)), ant = sum(Array.from({ length: 7 }, (_, i) => addDays(seg, i - 7)), d => gastoVarDia(d));
+  let guard = 0, n = 0;
+  dias.forEach(d => { const m = state.months[d.slice(0, 7)]; if (!m) return;
+    n += m.despesas.filter(x => x.data === d && !x.tpl && !x.src).length;
+    (m.movs || []).forEach(x => { if (x.data !== d) return; const s = { aplicar: 1, reserva_dep: 1, obj_dep: 1, resgatar: -1, reserva_saque: -1, obj_saque: -1 }[x.tipo] || 0; guard += s * (+x.valor || 0); }); });
+  if (!n && guard <= 0.004) return null;
+  const ks = Object.keys(state.diario || {}).sort(); let v = 0, t = 0;
+  dias.forEach(d => { const r = limDoDia(d, ks); if (!r) return; t++; if (gastoVarDia(d) <= r.lim + 0.004) v++; });
+  return { seg, gasto, ant, guard, n, v, t };
+}
+function resumoSemanaHTML(r) {
+  const L = [`No dia a dia você gastou <b>${fmt(r.gasto)}</b>${r.ant > 0.004 ? (r.ant - r.gasto > 5 ? `, <b class="pos">${fmt(r.ant - r.gasto)} a menos</b> que na semana passada` : r.gasto - r.ant > 5 ? `, ${fmt(r.gasto - r.ant)} a mais que na semana passada` : ', quase igual à semana passada') : ''}.`];
+  if (r.t >= 3) L.push(`Ficou <b>${r.v} de ${r.t} dias</b> no verde.`);
+  if (r.guard > 0.004) L.push(`Guardou <b>${fmt(r.guard)}</b>. Seu eu do futuro agradece!`);
+  return L.join(' ');
+}
 function desdeTxt() {
   const ym = todayYM(); if (state.settings.desdeVisto === ym) return '';
   const ks = Object.keys(state.months).sort().filter(k => k < ym && calc(k).E > 0); if (ks.length < 3) return '';
@@ -4242,10 +4315,12 @@ function momentoHTML() {
   const card = (cls, icn, tit, sub, btns) => `<div class="card momento ${cls}"><div class="mo-top"><span class="mo-ic">${ic(icn)}</span><div class="mo-t"><b>${tit}</b><span>${sub}</span></div></div><div class="mo-b">${btns}</div></div>`;
   const sa = sobraAnterior();
   if (sa) { const nm = MESES[+sa.prev.slice(5) - 1].toLowerCase();
-    return card('sobra', 'wallet', `Sobraram ${fmt(sa.v)} em ${nm}`, `O que fazer com esse dinheiro? <b>Guardar</b> faz ele render. <b>Levar para ${MESES[+todayYM().slice(5) - 1].toLowerCase()}</b> soma ele ao dinheiro deste mês.`,
+    return card('sobra', 'wallet', `Sobraram ${fmt(sa.v)} em ${nm}`, `O que fazer com esse dinheiro? <b>Guardar</b> faz ele render. <b>Levar para ${MESES[+todayYM().slice(5) - 1].toLowerCase()}</b> soma ele ao dinheiro deste mês. Dica: ${sugDestino()[2]}.`,
       `<button class="btn sm" data-a="sobraLevar">Levar para ${MESES[+todayYM().slice(5) - 1].toLowerCase()}</button><button class="btn sm p" data-a="sobraGuardar">${ic('coins')}Guardar</button>`); }
   const s = surpresaDisp();
   if (s) return card('surp', 'gift', 'Você ganhou uma surpresa!', `Sua semana foi no verde (${s.v} de ${s.t} dias). Abra sua cartinha.`, `<button class="btn sm p" data-a="abrirCarta">${ic('gift')}Abrir</button>`);
+  const rs = resumoSemana();
+  if (rs) return card('resem', 'calendar', 'Sua semana em resumo', resumoSemanaHTML(rs), `<button class="btn sm p" data-a="resumoOk" data-id="${rs.seg}">${ic('check')}Legal!</button>`);
   const fp = fimParc();
   if (fp) return card('fimp', 'check-circle', `Acabou! ${esc(fp.desc)} está paga`, `A última parcela já foi. Sobram <b>${fmt(fp.valorParcela)} a mais por mês</b>. Que tal guardar esse valor?`, `<button class="btn sm" data-a="fimParcOk" data-id="${fp.id}">Agora não</button><button class="btn sm p" data-a="fimParcGuardar" data-id="${fp.id}">${ic('coins')}Guardar ${fmt(fp.valorParcela)}</button>`);
   if (new Date().getHours() >= 19 && !(state.fechados || {})[todayISO()])
@@ -4279,6 +4354,7 @@ function abrirCarta() {
 }
 
 Object.assign(ACT, {
+  resumoOk: id => { state.settings.resumoVisto = id; save(); render(); },
   cor: id => {
     const c = CORES.find(x => x[0] === id); if (!c) return;
     if (c[2] > nivelAtual().i) { toast(`Chegue ao nível ${c[2] + 1} (${NIVEIS[c[2]][0]}) para liberar a cor ${c[1]}.`); return; }
@@ -4351,13 +4427,6 @@ function fimParc() {
 }
 
 /* ================= Previsão do fim do mês ================= */
-function previsaoMes() {
-  if (cur !== todayYM() || !state.months[cur]) return null;
-  const hoje = todayISO(), dia = +hoje.slice(8, 10); if (dia < 3) return null;
-  const c = calc(cur), m = state.months[cur];
-  const varSo = sum(m.despesas.filter(d => !d.tpl && !d.src && d.data && d.data <= hoje && d.data.slice(0, 7) === cur));
-  return { fim: c.livre - varSo / dia * (diasNoMes(cur) - dia), E: c.E };
-}
 
 /* ================= Quanto custa o hábito ================= */
 function habitoTop() {
@@ -4478,6 +4547,93 @@ Object.assign(ACT, {
   }
 });
 
+
+/* ================= Ensinar a investir: trilha, parado x rendendo, dicionário, sugestão ================= */
+function rendeHTML(v) {
+  const cdi = (+state.settings.cdi || 14.9) / 100, L = [['Parado na conta', v, '#94a3b8'], ['Na poupança', v * 1.0617, '#f59e0b'], ['Rendendo 100% do CDI', v * (1 + cdi * 0.8), '#16a34a']], mx = L[2][1];
+  return `<div class="rende">${L.map(([t, x, c]) => `<div class="rl"><span>${t}</span><b>${fmt(x)}</b></div><div class="rb"><i style="width:${Math.max(4, x / mx * 100)}%;background:${c}"></i></div>${x - v > 0.5 ? `<div class="rg">+ ${fmt(x - v)} em 1 ano</div>` : '<div class="rg">Não cresce nada</div>'}`).join('')}
+    <p class="small muted" style="margin:8px 0 0;line-height:1.5">Estimativa para 1 ano, já descontando o imposto. A poupança rende cerca de 6% ao ano e o CDI está em ${String(+state.settings.cdi || 14.9).replace('.', ',')}% ao ano. Não é recomendação de investimento.</p></div>`;
+}
+function rendeCard() {
+  const ac = acumulado(cur), t = ac.ap + ac.rs + ac.ob; if (t < 1) return '';
+  return `<div class="card"><h3 style="justify-content:flex-start;gap:8px">${ic('trending-up')}Quanto seus ${fmt(t)} viram em 1 ano</h3>${rendeHTML(t)}</div>`;
+}
+function sugDestino() {
+  const ym = todayYM(), ac = acumulado(ym), media = mediaSaidas(ym), meta = +state.settings.metaReservaMeses || 3, rsM = media > 0 ? ac.rs / media : 0;
+  if (ac.rs < 0.005) return ['reserva', 'Comece pela <b>reserva de emergência</b>: ela protege você dos imprevistos e vem antes de investir.', 'comece pela reserva de emergência'];
+  if (media > 0 && rsM < meta) return ['reserva', `Sua reserva cobre ${cobTxt(rsM)} de gastos. O ideal é ter pelo menos ${meta} meses antes de investir.`, 'continue enchendo a reserva de emergência'];
+  const so = state.objetivos.filter(o => o.id !== 'anuais' && alvoObj(o) > 0 && saldoObj(o.id) < alvoObj(o) - 0.004);
+  if (so.length) return ['sonho', `Sua reserva já está boa. Que tal avançar no sonho “${esc(so[0].nome)}”?`, 'avance num sonho'];
+  return ['investir', 'Sua reserva já está boa. <b>Investir</b> faz o dinheiro crescer para o futuro.', 'invista para o futuro'];
+}
+let rendeAberto = false;
+function trilhaHTML() {
+  const ac = acumulado(todayYM()), s = state.settings;
+  const P = [
+    ['shield', 'Comece sua reserva de emergência', 'Dinheiro para imprevistos. Ela vem antes de qualquer investimento.', ac.rs > 0.004, `<button type="button" class="btn sm p" data-a="mov" data-t="reserva_dep">${ic('plus')}Guardar na reserva</button>`],
+    ['coins', 'Crie um cofrinho no seu banco', 'Assim o dinheiro guardado não se mistura com o do dia a dia.', !!s.cofrinhoOk, `<button type="button" class="btn sm" data-a="dicaAba" data-id="guardar">Ver como fazer</button>`],
+    ['book', 'Entenda o Tesouro Selic e o CDB', 'Os investimentos mais simples e seguros para começar.', !!s.viuInvest, `<button type="button" class="btn sm" data-a="dicaAba" data-id="investir">Aprender</button>`],
+    ['trending-up', 'Veja seu dinheiro render', 'Compare o dinheiro parado com o dinheiro rendendo.', !!s.viuRend, `<button type="button" class="btn sm" data-a="verRende">Ver a comparação</button>`],
+    ['award', 'Faça seu primeiro investimento', 'Invista no seu banco e registre aqui no Próspero.', ac.ap > 0.004, `<button type="button" class="btn sm p" data-a="mov" data-t="aplicar">${ic('plus')}Registrar investimento</button>`]
+  ];
+  const n = P.filter(x => x[3]).length, prox = P.findIndex(x => !x[3]);
+  return `<div class="trilha"><div class="ttop"><b>Do zero ao primeiro investimento</b><span>${n} de ${P.length}</span></div><div class="bar vi"><div style="width:${n / P.length * 100}%"></div></div>
+    ${P.map((x, i) => `<div class="tpasso ${x[3] ? 'ok' : i === prox ? 'agora' : ''}"><span class="tn">${x[3] ? ic('check') : i + 1}</span><div><b>${x[1]}</b><small>${x[2]}</small>${!x[3] && i === prox ? `<div class="tact">${x[4]}</div>` : ''}${i === 3 && (rendeAberto || x[3]) ? rendeHTML(Math.max(1000, Math.round(ac.ap + ac.rs + ac.ob))) : ''}</div></div>`).join('')}
+    ${n === P.length ? '<div class="tfim">Parabéns! Você já sabe guardar, se proteger e investir. Agora é manter o hábito.</div>' : ''}</div>`;
+}
+const GLOSS = [
+  ['Tesouro Selic', 'Título do governo que acompanha os juros do país. Rende todo dia e dá para tirar quando quiser. Ótimo para a reserva.'],
+  ['Tesouro IPCA+', 'Título do governo que rende acima da inflação. Bom para objetivos longos, como a aposentadoria.'],
+  ['Selic', 'A taxa básica de juros do Brasil, definida pelo Banco Central. Quando ela sobe, a renda fixa rende mais.'],
+  ['CDI', 'Taxa que os bancos usam entre si e que fica quase igual à Selic. “100% do CDI” quer dizer render igual a ela.'],
+  ['CDB', 'Você empresta dinheiro para um banco e ele te paga juros. Tem a garantia do FGC.'],
+  ['FGC', 'Fundo que devolve até R$ 250 mil por banco se ele quebrar. Protege CDB, LCI, LCA e poupança.'],
+  ['LCI', 'Parecida com o CDB, mas o dinheiro financia imóveis e não paga imposto de renda.'],
+  ['LCA', 'Parecida com o CDB, mas o dinheiro financia o campo e não paga imposto de renda.'],
+  ['IPCA', 'O índice oficial da inflação: mostra quanto os preços subiram.'],
+  ['liquidez diária', 'Pode tirar o dinheiro em qualquer dia, sem esperar uma data.'],
+  ['liquidez', 'A rapidez para tirar o dinheiro de um investimento.'],
+  ['renda fixa', 'Investimentos com a regra de rendimento combinada antes, como Tesouro, CDB, LCI e LCA.'],
+  ['juros compostos', 'Juros sobre juros: o que o dinheiro rende hoje também passa a render amanhã.'],
+  ['inflação', 'Quando os preços sobem e o mesmo dinheiro passa a comprar menos.'],
+  ['corretora', 'Empresa que dá acesso a investimentos, como um banco feito só para investir.'],
+  ['carência', 'Prazo mínimo antes de poder tirar o dinheiro.']
+];
+const GLO_RE = new RegExp('(?<![\\p{L}\\d])(' + GLOSS.map(g => g[0].replace(/\+/g, '\\+')).sort((a, b) => b.length - a.length).join('|') + ')(?![\\p{L}\\d+])', 'giu');
+const gloKey = t => GLOSS.findIndex(g => g[0].toLowerCase() === t.toLowerCase());
+function glossar(root) {
+  if (!root) return;
+  const vistos = new Set([...root.querySelectorAll('.glo')].map(e => e.dataset.id));
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('button,a,label,summary,input,textarea,select,option,script,style,svg,.glo,[data-a],.hx,h1,h2,h3,h4,#gloPop') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    const t = n.nodeValue; let m, last = 0, frag = null; GLO_RE.lastIndex = 0;
+    while ((m = GLO_RE.exec(t))) {
+      const k = String(gloKey(m[1])); if (k === '-1' || vistos.has(k)) continue; vistos.add(k);
+      frag = frag || document.createDocumentFragment(); frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+      const sp = document.createElement('span'); sp.className = 'glo'; sp.dataset.a = 'glo'; sp.dataset.id = k; sp.textContent = m[1]; frag.appendChild(sp); last = m.index + m[1].length;
+    }
+    if (frag) { frag.appendChild(document.createTextNode(t.slice(last))); n.parentNode.replaceChild(frag, n); }
+  });
+}
+let gloPend = false;
+const gloObs = new MutationObserver(() => { if (gloPend) return; gloPend = true; requestAnimationFrame(() => { gloPend = false; gloObs.disconnect(); ['#view', '#mform'].forEach(q => { try { glossar($(q)); } catch (e) { } }); gloLigar(); }); });
+function gloLigar() { ['#view', '#mform'].forEach(q => { const el = $(q); if (el) gloObs.observe(el, { childList: true, subtree: true }); }); }
+const gloFechar = () => { const b = $('#gloPop'); if (b) b.style.display = 'none'; };
+document.addEventListener('click', e => { if (!e.target.closest('.glo,#gloPop')) gloFechar(); }, true);
+document.addEventListener('scroll', gloFechar, true);
+Object.assign(ACT, {
+  glo: (id, el) => {
+    const g = GLOSS[+id]; if (!g) return; let b = $('#gloPop'); if (!b) { b = document.createElement('div'); b.id = 'gloPop'; document.body.appendChild(b); }
+    b.innerHTML = `<b>${esc(g[0])}</b>${esc(g[1])}`; b.style.display = 'block';
+    const w = Math.min(290, innerWidth - 24), r = el.getBoundingClientRect(); b.style.width = w + 'px';
+    b.style.left = Math.min(innerWidth - w - 12, Math.max(12, r.left + r.width / 2 - w / 2)) + 'px';
+    const h = b.offsetHeight; let y = r.bottom + 8; if (y + h > innerHeight - 12) y = r.top - h - 8; b.style.top = y + 'px';
+  },
+  verRende: () => { state.settings.viuRend = 1; rendeAberto = true; save(); abrirDicas(); }
+});
+
+gloLigar();
 // Sempre abre no Resumo do mês atual. Primeiro uso: boas-vindas.
 const novo = !Object.keys(state.months).length && !state.settings.onboarded;
 $('#fab').innerHTML = ic('plus');
