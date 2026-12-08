@@ -781,6 +781,32 @@
   .cavis{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:9px;width:100%;margin-bottom:16px;padding:11px 14px;border-radius:14px;cursor:pointer;font-size:13.5px;background:var(--panel);border:1.5px solid #fcd34d}
   .cavis.r{border-color:#fca5a5} .cavis>.i{width:19px;height:19px;flex:none;color:#d97706} .cavis.r>.i{color:var(--red)} .cavis span{flex:1}
   .cavis em{font-style:normal;font-weight:700;color:var(--brand);display:flex;align-items:center;gap:2px;font-size:13px} .cavis em .i{width:15px;height:15px}
+  /* valores prontos */
+  .qchips{display:flex;gap:8px;margin:-4px 0 12px} .qchips button{flex:1;border:1.5px solid var(--line);background:var(--panel);border-radius:99px;padding:7px 0;font:inherit;font-size:13.5px;font-weight:700;color:var(--text);cursor:pointer}
+  .qchips button:active{background:var(--brandSoft);border-color:var(--brand2);color:var(--brand)}
+  .qcats .qnova .cico{background:none;border:1.5px dashed var(--line);color:var(--muted)}
+  /* categorias próprias */
+  .catpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px;margin:4px 0 14px}
+  .catpick button{aspect-ratio:1;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text)}
+  .catpick button .i{width:20px;height:20px} .catpick button.on{border-color:var(--brand2);background:var(--brandSoft);color:var(--brand)}
+  .catpick.cor button{background:var(--c);border-color:transparent;border-radius:50%} .catpick.cor button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--c)}
+  .catprev{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .catlist{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px} .catlist button{all:unset;cursor:pointer}
+  /* previsão */
+  .hprev{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13px;color:rgba(255,255,255,.9)} .hprev .i{width:16px;height:16px;flex:none}
+  .hprev b{color:#fff} .hprev.y b{color:#fdba74} .hprev.r b{color:#fca5a5}
+  /* hábito */
+  .mhab{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:11px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;font-size:13.5px;line-height:1.5}
+  .mhab>div{display:flex;flex-direction:column} .mhab span{color:var(--muted);font-size:13px} .mhab span b{color:var(--text)}
+  body.dark .mhab{background:#2a2414;border-color:#4a3d1c}
+  /* quem me deve */
+  .devtot{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:6px} .devtot b{font-size:18px;color:#0891b2;margin-left:4px}
+  .devit{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .dvt{flex:1;min-width:150px;display:flex;flex-direction:column;cursor:pointer;font-size:14.5px} .dvt span{font-size:12.5px;color:var(--muted)}
+  .dvb{display:flex;gap:6px;margin-left:auto} .devit.rec .dvt{cursor:default}
+  /* carta do sonho */
+  .cenv.cv2{background:linear-gradient(135deg,var(--brand),var(--g4))}
+  .cfrase{font-size:19px;font-weight:700;line-height:1.4;margin:14px 6px 8px;color:var(--text);font-style:italic}
 </style>
 </head>
 <body>
@@ -900,6 +926,7 @@ ICONS.trophy = '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2
 ICONS.lock = '<rect x="4" y="11" width="16" height="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
 ICONS.share = '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4M12 2v13"/>';
 ICONS.fingerprint = '<path d="M6.5 19.5A12 12 0 0 0 8 13v-1a4 4 0 0 1 8 0v1a17 17 0 0 1-.9 5.5"/><path d="M12 12v1.5a14 14 0 0 1-2 7"/><path d="M4 15.5a10 10 0 0 0 .5-2.5v-1a7.5 7.5 0 0 1 13.4-4.6"/><path d="M19.5 12v1a20 20 0 0 1-.4 4"/>';
+ICONS.users = '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>';
 ICONS.flag = '<path d="M5 22V3"/><path d="M5 4h12l-2.5 4.5L17 13H5"/>';
 ICONS.x = '<path d="M18 6L6 18M6 6l12 12"/>';
 const ic = (n, c) => '<svg class="i' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || ICONS.tag) + '</svg>';
@@ -932,7 +959,7 @@ function normalizar(s) {
   s.inicial = { ...d.inicial, ...(s.inicial || {}) };
   s.template = s.template || d.template;
   s.compras = s.compras || []; s.anuais = s.anuais || []; s.objetivos = s.objetivos || []; s.limites = s.limites || {};
-  s.dividas = s.dividas || []; s.desafiosFeitos = s.desafiosFeitos || []; s.fechados = s.fechados || {}; s.diario = s.diario || {}; s.conq = s.conq || {};
+  s.dividas = s.dividas || []; s.desafiosFeitos = s.desafiosFeitos || []; s.fechados = s.fechados || {}; s.devem = s.devem || []; s.catsCustom = s.catsCustom || {}; s.diario = s.diario || {}; s.conq = s.conq || {};
   Object.values(s.months).forEach(m => { m.entradas = m.entradas || []; m.despesas = m.despesas || []; m.movs = m.movs || []; m.emerg = m.emerg || []; });
   if ((s.version || 1) < 2) migrarV2(s);
   s.version = 3;
@@ -1831,6 +1858,7 @@ function vConfig() {
   <div class="card" id="contaCard" style="margin-bottom:16px">${contaHTML()}</div>
   <button class="btn" style="margin-bottom:16px" data-a="tour">${ic('info')}Ver de novo como usar o app</button>
   ${protecaoHTML()}
+  ${catsHTML()}
   <div class="grid g2">
     <div class="card"><h3>Metas e preferências</h3>
       <label class="flabel">Seu nome (aparece na saudação do resumo)<input type="text" id="cfgNome" value="${esc(s.nome || '')}" placeholder="Ex.: Rafa"></label>
@@ -1875,6 +1903,7 @@ const VIEWS = {
   cartao: ['card', 'Cartão e parcelas', 'Cartão', vCartao],
   objetivos: ['target', 'Objetivos e limites', 'Objetivos', vObjetivos],
   dividas: ['banknote', 'Sair das dívidas', 'Dívidas', vDividas],
+  devem: ['users', 'Quem me deve', 'Me devem', vDevem],
   simulador: ['calculator', 'Simulador', 'Simular', vSimulador],
   historico: ['clock', 'Histórico', 'Histórico', vHistorico],
   config: ['settings', 'Configurações', 'Config.', vConfig]
@@ -1884,6 +1913,7 @@ const PRINCIPAIS = ['resumo', 'modelo', 'aplicacao'];
 function marcarRolagem() { document.body.classList.toggle('rolou', window.scrollY > 120); }
 window.addEventListener('scroll', marcarRolagem, { passive: true });
 function render() {
+  refreshCats();
   desafioChecar();
   const mob = mobile();
   const navBtn = k => `<button data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${mob ? VIEWS[k][2] : VIEWS[k][1]}</span></button>`;
@@ -1893,7 +1923,7 @@ function render() {
   $('#btnInst').style.display = instalado() ? 'none' : '';
   $('#btnOlho').innerHTML = ic(OCULTO ? 'eye-off' : 'eye');
   $('#mes').textContent = mob ? ymShort(cur) : ymLabel(cur);
-  $('#monthbar').style.display = ['simulador', 'historico', 'config'].includes(view) ? 'none' : 'flex';
+  $('#monthbar').style.display = ['simulador', 'historico', 'config', 'devem'].includes(view) ? 'none' : 'flex';
   $('#btnHoje').style.display = cur === todayYM() ? 'none' : '';
   $('#btnHoje').textContent = mob ? 'Hoje' : 'Mês atual';
   $('#alertas').innerHTML = view !== 'lancamentos' ? '' : alertas().map(([t, txt, btn]) => `<div class="alert ${t}"><div class="txt">${txt}</div>${btn || ''}</div>`).join('');
@@ -1904,13 +1934,13 @@ function render() {
       <div class="hl">${h.gHoje > 0.004 ? 'Hoje ainda dá para gastar' : 'Hoje você pode gastar'}</div>
       <div class="hb">${fmt(Math.max(0, h.resta))}<span class="pdia">/dia</span></div>
       <div class="hpills"><div class="hst ${h.tom}"><i></i>${h.txt}</div>${h.seq >= 2 ? `<div class="hst fogo">${ic('flame')}${h.seq} dias no verde</div>` : ''}${h.folga && h.seq >= 1 ? `<button class="hst folga" data-a="folgaInfo">${ic('shield')}Folga da semana usada</button>` : ''}</div>
-      <div class="hs">${h.gHoje > 0.004 ? `Gasto hoje ${fmt(h.gHoje)} de ${fmt(h.porDia)} · ` : ''}${h.dias} dia${h.dias > 1 ? 's' : ''} até o fim do mês${h.falta > 0.004 ? ` · já separando ${fmt(h.falta)} para guardar` : ''}</div><div class="hdica">${ic('info')}<span>${dicaDoDia()}</span></div></div>`
+      <div class="hs">${h.gHoje > 0.004 ? `Gasto hoje ${fmt(h.gHoje)} de ${fmt(h.porDia)} · ` : ''}${h.dias} dia${h.dias > 1 ? 's' : ''} até o fim do mês${h.falta > 0.004 ? ` · já separando ${fmt(h.falta)} para guardar` : ''}</div>${(() => { const p = previsaoMes(); return p ? `<div class="hprev ${p.fim < -0.004 ? 'r' : p.fim < p.E * 0.05 ? 'y' : ''}">${ic('trending-up')}<span>No ritmo de hoje, você termina o mês com <b>${fmt(p.fim)}</b></span></div>` : ''; })()}<div class="hdica">${ic('info')}<span>${dicaDoDia()}</span></div></div>`
       : `<div class="hx ${c.livre < -0.004 ? 'hneg' : ''}">${ola}<div class="hl">Sobra de ${ymLabel(cur)}</div><div class="hb">${fmt(c.livre)}</div><div class="hs">Entrou ${fmt(c.E)} · Saiu ${fmt(c.saidas)}</div></div>`;
   } else hx.innerHTML = '';
   $('#view').innerHTML = VIEWS[view][3]();
   if (view === 'simulador') futAtualizar();
   if (view === 'config' && !SYNC.user) preFb();
-  atualizarTrofeu(); atualizarBadge(); clearTimeout(render._cq); render._cq = setTimeout(checarConquistas, 500);
+  atualizarTrofeu(); atualizarBadge(); clearTimeout(render._cq); render._cq = setTimeout(checarConquistas, 500); clearTimeout(render._cs); render._cs = setTimeout(checarCartaSonho, 1100); animarNumeros();
 }
 let _rw; window.addEventListener('resize', () => { clearTimeout(_rw); _rw = setTimeout(render, 200); });
 
@@ -1943,7 +1973,7 @@ function openForm({ title, fields, values = {}, ok = 'Salvar', onSubmit, checar 
   $('#modal').classList.remove('hidden');
   setTimeout(() => { const first = f.querySelector('input:not([type=checkbox]),select'); first && first.focus(); first && first.select && first.select(); }, 30);
 }
-function closeModal() { $('#modal').classList.add('hidden'); setTimeout(() => { if (typeof checarConquistas === 'function') checarConquistas(); }, 400); }
+function closeModal() { $('#modal').classList.add('hidden'); setTimeout(() => { if (typeof checarConquistas === 'function') checarConquistas(); }, 400); setTimeout(() => { if (typeof checarCartaSonho === 'function') checarCartaSonho(); }, 900); }
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
@@ -1956,6 +1986,7 @@ const fRepetir = { name: 'fixa', label: 'Repetir todo mês (vai para Despesas fi
 const fDespesa = [{ name: 'desc', label: 'Descrição' }, { name: 'valor', label: 'Valor', type: 'money' }, { name: 'cat', label: 'Categoria', type: 'select', options: optsOf(CAT_DESP) }, { name: 'data', label: 'Vencimento', type: 'date' }, { name: 'pago', label: 'Já está pago', type: 'checkbox' }];
 const vDesc = v => !v.desc ? 'Informe uma descrição.' : null;
 const vVal = v => v.valor <= 0 ? 'Informe um valor maior que zero.' : null;
+const fCarta = { name: 'carta', label: 'Uma frase para você ler quando chegar lá (opcional)', attrs: 'maxlength="160" placeholder="Ex.: Você conseguiu! A praia te espera."' };
 const MESES_OPTS = MESES.map((m, i) => [i + 1, m]);
 
 function formMov(tipo, item, objId) {
@@ -2459,6 +2490,7 @@ function cqItemHTML(it, e) {
   return `<button type="button" class="cq ${top ? '' : 'off'}" data-a="cqInfo" data-id="${cs[0][0]}" data-g="${it.gi == null ? '' : it.gi}">${trofeu(mostra, !!top, 62, false, cs[0][4])}${nova ? '<span class="nv">nova</span>' : ''}<span class="cqt">${nome}</span>${dots}${sub}</button>`;
 }
 function celebrar(ids, nivel) {
+  vib([30, 60, 30]);
   const c = CONQ_ID[ids[0]], cores = ['#7c3aed', '#f59e0b', '#16a34a', '#db2777', '#2563eb', '#fcd34d'];
   const conf = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${cores[i % cores.length]};animation-delay:${(i % 7) * 0.12}s"></i>`).join('');
   const t = TIER[c[5]], f = $('#mform');
@@ -2729,11 +2761,11 @@ const ACT = {
 
   // Objetivos
   addObj: () => openForm({ title: 'Novo sonho', values: { prazo: addMonth(todayYM(), 12) },
-    fields: [{ name: 'nome', label: 'Qual é o sonho? (ex.: Viagem, Carro, Casa própria)' }, { name: 'alvo', label: 'Quanto custa', type: 'money' }, { name: 'prazo', label: 'Quando quer realizar (opcional)', type: 'month' }],
-    onSubmit: v => !v.nome ? 'Dê um nome ao sonho.' : v.alvo <= 0 ? 'Informe quanto custa.' : void state.objetivos.push({ id: uid(), ...v }) }),
+    fields: [{ name: 'nome', label: 'Qual é o sonho? (ex.: Viagem, Carro, Casa própria)' }, { name: 'alvo', label: 'Quanto custa', type: 'money' }, { name: 'prazo', label: 'Quando quer realizar (opcional)', type: 'month' }, fCarta],
+    onSubmit: v => !v.nome ? 'Dê um nome ao sonho.' : v.alvo <= 0 ? 'Informe quanto custa.' : void state.objetivos.push({ id: uid(), ...v, criado: todayISO() }) }),
   editObj: id => { const o = findIn(state.objetivos, id); openForm({ title: 'Editar sonho', values: o,
-    fields: [{ name: 'nome', label: 'Nome' }, { name: 'alvo', label: 'Quanto quer juntar', type: 'money' }, { name: 'prazo', label: 'Até quando (mês)', type: 'month' }],
-    onSubmit: v => !v.nome ? 'Dê um nome ao sonho.' : void Object.assign(o, v) }); },
+    fields: [{ name: 'nome', label: 'Nome' }, { name: 'alvo', label: 'Quanto quer juntar', type: 'money' }, { name: 'prazo', label: 'Até quando (mês)', type: 'month' }, fCarta],
+    onSubmit: v => { if (!v.nome) return 'Dê um nome ao sonho.'; if (v.carta && v.carta !== o.carta) { const a = alvoObj({ ...o, ...v }), p = a > 0 ? saldoObj(o.id) / a : 0; o.c50 = p >= 0.5 ? 1 : 0; o.c100 = p >= 1 ? 1 : 0; if (!o.criado) o.criado = todayISO(); } Object.assign(o, v); } }); },
   delObj: id => {
     const o = findIn(state.objetivos, id), s = saldoObj(id);
     if (s > 0.004) { alert(`Este objetivo ainda tem ${fmt(s)} guardados. Retire o valor antes de excluir.`); return; }
@@ -2854,7 +2886,7 @@ document.addEventListener('click', e => {
   } else fn(el.dataset.id, el, e);
 });
 document.addEventListener('change', e => {
-  if (e.target.matches('[data-chk]')) { const d = findIn(getM(cur).despesas, e.target.dataset.chk); if (d) { d.pago = e.target.checked; save(); render(); } }
+  if (e.target.matches('[data-chk]')) { const d = findIn(getM(cur).despesas, e.target.dataset.chk); if (d) { d.pago = e.target.checked; if (d.pago) vib(20); save(); render(); } }
   if (e.target.matches('[data-filtro]')) { filtroCat = e.target.value; render(); }
 });
 document.addEventListener('input', e => {
@@ -2958,14 +2990,16 @@ function abrirRapido() {
   let keys = isD ? Q_DESP.slice() : Object.keys(CAT_ENT);
   if (isD) { const n = {}; for (let i = 0; i < 3; i++) { const m = state.months[addMonth(todayYM(), -i)]; if (m) m.despesas.forEach(d => { if (!d.tpl && !d.src) n[d.cat] = (n[d.cat] || 0) + 1; }); }
     const extras = Object.keys(n).filter(k => !keys.includes(k) && CAT_DESP[k] && k !== 'dividas'); keys = keys.concat(extras).map((k, i) => [k, i]).sort((a, b) => (n[b[0]] || 0) - (n[a[0]] || 0) || a[1] - b[1]).map(x => x[0]).slice(0, 12); }
-  const val = $('#qVal') ? $('#qVal').value : '', desc = $('#qDesc') ? $('#qDesc').value : '';
+  const val = $('#qVal') ? $('#qVal').value : (qk.v || ''), desc = $('#qDesc') ? $('#qDesc').value : (qk.desc || '');
+  if (isD) keys = keys.concat(catsAtivas().filter(k => !keys.includes(k)));
   f.innerHTML = `<h3>${ic('zap')}${isD ? 'Lançar gasto' : 'Lançar entrada'}</h3>
     <div class="tabs"><button type="button" data-a="qTipo" data-id="d" class="${isD ? 'on' : ''}">Gasto</button><button type="button" data-a="qTipo" data-id="e" class="${isD ? '' : 'on'}">Entrada</button></div>
     <div class="qpasso"><span>1</span>Digite o valor</div>
     <div class="qval"><span>R$</span><input type="text" inputmode="decimal" id="qVal" placeholder="0,00" value="${esc(val)}" enterkeyhint="done"></div>
+    <div class="qchips">${[10, 20, 50, 100].map(v => `<button type="button" data-a="qValor" data-id="${v}">R$ ${v}</button>`).join('')}</div>
     ${isD ? `<div class="qhoras" id="qHoras">${horasTxt(parseMoney(val))}</div>` : ''}
     <div class="qpasso"><span>2</span>Toque ${isD ? 'no tipo do gasto' : 'no tipo da entrada'} e pronto</div>
-    <div class="qcats">${keys.map(k => `<button type="button" data-a="qCat" data-id="${k}">${cico(CAT[k])}<span>${esc(curto(CAT[k]))}</span></button>`).join('')}</div>
+    <div class="qcats">${keys.map(k => `<button type="button" data-a="qCat" data-id="${k}">${cico(CAT[k])}<span>${esc(curto(CAT[k]))}</span></button>`).join('')}${isD ? `<button type="button" class="qnova" data-a="catNova">${cico(['', '#94a3b8', 'plus'])}<span>Nova</span></button>` : ''}</div>
     <div class="err"></div>
     <details class="qmais"><summary>Mais opções ${ic('chevron-down')}</summary>
       <label>Descrição (opcional)<input type="text" id="qDesc" value="${esc(desc)}" placeholder="Ex.: padaria, Uber, presente"></label>
@@ -2987,7 +3021,7 @@ function lancarRapido(cat) {
   const m = state.months[ym], C = isD ? catD(cat) : catE(cat);
   const it = { id: uid(), desc: $('#qDesc').value.trim() || curto(C), valor: v, cat, data: todayISO() };
   if (isD) { it.pago = $('#qPago').checked; if ($('#qFixa').checked) virarFixa(it); m.despesas.push(it); if (new Date().getHours() >= 22) state.settings.coruja = 1; } else m.entradas.push(it);
-  cur = ym; closeModal(); save(); render();
+  cur = ym; closeModal(); save(); render(); vib(25);
   oferecerDesfazer(antes, (isD ? 'Gasto de ' : 'Entrada de ') + BRL.format(v) + ' lançado em ' + curto(C) + '.' + (isD ? avisoLimite(cat) : ''));
 }
 const icsTxt = t => String(t).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
@@ -3156,7 +3190,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v54';
+const APP_VER = 'prospero-v55';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -3376,6 +3410,7 @@ function moedasHTML(ym) {
     <div class="mrow" role="img" aria-label="Gastos divididos em 10 moedas">${moedas.map(k => `<span class="moeda" style="--c:${cat(k)[1]}">${ic(cat(k)[2])}</span>`).join('')}</div>
     <div class="small muted" style="text-align:center;margin:-2px 0 12px">Cada moedinha = 10% do que saiu (${fmt(tot)})</div>
     ${q.filter(x => x.n > 0).map(x => `<div class="mleg"><i style="background:${cat(x.k)[1]}"></i><b>${esc(curto(cat(x.k)))}</b><span class="mn">${x.n} moeda${x.n > 1 ? 's' : ''}</span><span>${fmt(x.v)}</span></div>`).join('')}
+    ${ehAgora ? habitoHTML() : ''}
     ${limH}</div>`;
 }
 function limSugerir() {
@@ -3473,7 +3508,7 @@ function trancar() {
   pin = { modo: 'abrir', buf: '', erros: 0, ate: 0 };
   if (cfg.bio) setTimeout(bioEntrar, 350);
 }
-function destrancar() { pin = null; const el = $('#lock'); if (el) el.classList.add('hidden'); document.body.classList.remove('trancado'); }
+function destrancar() { setTimeout(animarNumeros, 50); pin = null; const el = $('#lock'); if (el) el.classList.add('hidden'); document.body.classList.remove('trancado'); }
 function pinTecla(k) {
   if (!pin) return;
   if (pin.ate > Date.now()) { pinMsg(`Muitas tentativas. Espere ${Math.ceil((pin.ate - Date.now()) / 1000)} segundos.`); return; }
@@ -3594,6 +3629,7 @@ function desafioChecar() {
   setTimeout(() => { if ($('#modal').classList.contains('hidden') && !$('body').classList.contains('trancado')) desafioCelebrar(e.D); else toast('Desafio vencido: ' + e.D[1] + '!'); }, 250);
 }
 function desafioCelebrar(D) {
+  vib([30, 60, 30]);
   const cores = ['#7c3aed', '#f59e0b', '#16a34a', '#db2777', '#2563eb', '#fcd34d'];
   const conf = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${cores[i % cores.length]};animation-delay:${(i % 7) * 0.12}s"></i>`).join('');
   const f = $('#mform');
@@ -3676,7 +3712,7 @@ Object.assign(ACT, {
       getM(ym).movs.push({ id: uid(), tipo: 'aplicar', valor: v, desc: 'Desafio: R$ 1 a mais por dia', data: hoje });
       msg = `Guardou ${BRL.format(v)}. Dia ${v} de 30!`;
     } else msg = `Mais um dia! ${e.feitos + 1} de 30.`;
-    state.desafio.dias[hoje] = 1; save(); render(); oferecerDesfazer(antes, msg);
+    state.desafio.dias[hoje] = 1; save(); render(); vib(25); oferecerDesfazer(antes, msg);
   }
 });
 
@@ -3794,8 +3830,12 @@ function momentoHTML() {
   const card = (cls, icn, tit, sub, btns) => `<div class="card momento ${cls}"><div class="mo-top"><span class="mo-ic">${ic(icn)}</span><div class="mo-t"><b>${tit}</b><span>${sub}</span></div></div><div class="mo-b">${btns}</div></div>`;
   const s = surpresaDisp();
   if (s) return card('surp', 'gift', 'Você ganhou uma surpresa!', `Sua semana foi no verde (${s.v} de ${s.t} dias). Abra sua cartinha.`, `<button class="btn sm p" data-a="abrirCarta">${ic('gift')}Abrir</button>`);
+  const fp = fimParc();
+  if (fp) return card('fimp', 'check-circle', `Acabou! ${esc(fp.desc)} está paga`, `A última parcela já foi. Sobram <b>${fmt(fp.valorParcela)} a mais por mês</b>. Que tal guardar esse valor?`, `<button class="btn sm" data-a="fimParcOk" data-id="${fp.id}">Agora não</button><button class="btn sm p" data-a="fimParcGuardar" data-id="${fp.id}">${ic('coins')}Guardar ${fmt(fp.valorParcela)}</button>`);
   if (new Date().getHours() >= 19 && !(state.fechados || {})[todayISO()])
     return card('fech', 'moon', 'Gastou mais alguma coisa hoje?', 'Feche o dia para deixar tudo certinho.', `<button class="btn sm" data-a="rapido">Sim, lançar</button><button class="btn sm p" data-a="fecharDia">${ic('check')}Não, fechei o dia</button>`);
+  const dv = devLembrete();
+  if (dv) return card('devl', 'users', `${esc(dv.nome)} te deve ${fmt(dv.valor)}`, `Faz ${dEntre(dv.data, todayISO())} dias. Quer mandar um lembrete educado?`, `<button class="btn sm" data-a="devLembOk">Depois</button><button class="btn sm p" data-a="devCobrar" data-id="${dv.id}">${ic('send')}Lembrar</button>`);
   const d = desdeTxt();
   if (d) return card('desde', 'trending-up', 'Desde que você começou', d, '<button class="btn sm p" data-a="desdeOk">Legal!</button>');
   return '';
@@ -3834,12 +3874,170 @@ Object.assign(ACT, {
   fecharDia: () => {
     state.fechados = state.fechados || {}; state.fechados[todayISO()] = 1;
     Object.keys(state.fechados).sort().slice(0, -60).forEach(k => delete state.fechados[k]);
-    save(); render(); const h = hojeInfo();
+    save(); render(); vib(25); const h = hojeInfo();
     toast(h && h.seq >= 2 ? `Dia fechado! ${h.seq} dias no verde. Até amanhã!` : 'Dia fechado! Sua plantinha agradece. Até amanhã!');
   },
   folgaInfo: () => toast('Folga: 1 dia por semana fora do limite não zera sua sequência. Ela volta toda segunda.'),
   abrirCarta: () => abrirCarta(),
   desdeOk: () => { state.settings.desdeVisto = todayYM(); save(); render(); }
+});
+
+/* ================= Vibração leve ================= */
+const vib = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { } };
+
+/* ================= Categorias próprias ================= */
+const CAT_BASE = new Set(Object.keys(CAT_DESP));
+const COR_CAT = ['#f87171', '#fb923c', '#fbbf24', '#4ade80', '#2dd4bf', '#38bdf8', '#818cf8', '#c084fc', '#f472b6', '#94a3b8'];
+const ICO_CAT = ['tag', 'heart', 'star', 'home', 'car', 'book', 'gift', 'smile', 'coffee', 'briefcase', 'plane', 'paw', 'activity', 'shirt', 'box', 'zap', 'umbrella', 'sun', 'users', 'smartphone'];
+function refreshCats() {
+  const cc = state.catsCustom || {};
+  Object.keys(CAT_DESP).forEach(k => { if (!CAT_BASE.has(k) && !cc[k]) delete CAT_DESP[k]; });
+  Object.entries(cc).forEach(([k, v]) => { CAT_DESP[k] = [v.nome, v.cor, v.ic]; });
+  fDespesa[2].options = optsOf(CAT_DESP).filter(([k]) => !(cc[k] && cc[k].off));
+}
+const catsAtivas = () => Object.keys(state.catsCustom || {}).filter(k => !state.catsCustom[k].off);
+let catSel = null, catOrigem = '';
+function formCat(id, origem) {
+  const cc = state.catsCustom = state.catsCustom || {};
+  catOrigem = origem || ''; catSel = id ? { ...cc[id] } : { nome: '', cor: COR_CAT[7], ic: 'tag' };
+  const f = $('#mform');
+  f.innerHTML = `<h3>${ic('tag')}${id ? 'Editar categoria' : 'Nova categoria'}</h3>
+    <label>Nome da categoria<input type="text" id="catNome" value="${esc(catSel.nome)}" placeholder="Ex.: Filhos, Igreja, Moto" maxlength="24"></label>
+    <div class="flabel">Escolha um ícone</div><div class="catpick" id="catIc">${ICO_CAT.map(n => `<button type="button" data-a="catIc" data-id="${n}" class="${n === catSel.ic ? 'on' : ''}" aria-label="${n}">${ic(n)}</button>`).join('')}</div>
+    <div class="flabel">Escolha uma cor</div><div class="catpick cor" id="catCor">${COR_CAT.map(x => `<button type="button" data-a="catCor" data-id="${x}" style="--c:${x}" class="${x === catSel.cor ? 'on' : ''}" aria-label="Cor"></button>`).join('')}</div>
+    <div class="catprev" id="catPrev"></div>
+    <div class="err"></div>
+    <div class="foot">${id ? `<button type="button" class="btn r" data-a="catDel" data-id="${id}" style="margin-right:auto">Excluir</button>` : ''}<button type="button" class="btn" data-a="${catOrigem === 'rapido' ? 'catVolta' : 'fecharModal'}">Cancelar</button><button type="submit" class="btn p">Salvar</button></div>`;
+  const prev = () => { $('#catPrev').innerHTML = `<span class="small muted">Vai ficar assim:</span> ${chip([$('#catNome').value.trim() || 'Minha categoria', catSel.cor, catSel.ic])}`; };
+  $('#catNome').oninput = prev; prev();
+  f.onsubmit = e => {
+    e.preventDefault(); const nome = $('#catNome').value.trim();
+    if (!nome) { f.querySelector('.err').textContent = 'Dê um nome para a categoria.'; return; }
+    if (Object.entries(CAT_DESP).some(([k, v]) => k !== id && v[0].toLowerCase() === nome.toLowerCase() && !(cc[k] && cc[k].off))) { f.querySelector('.err').textContent = 'Já existe uma categoria com esse nome.'; return; }
+    const k = id || 'u' + uid(); cc[k] = { nome, cor: catSel.cor, ic: catSel.ic }; refreshCats(); save();
+    if (catOrigem === 'rapido') { qk.cat = k; abrirRapido(); toast('Categoria criada! Agora toque nela para lançar.'); }
+    else { closeModal(); render(); toast('Categoria ' + nome + ' salva.'); }
+  };
+  $('#modal').classList.remove('hidden'); setTimeout(() => $('#catNome').focus(), 30);
+}
+function catsHTML() {
+  const L = catsAtivas();
+  return `<div class="card" style="margin-bottom:16px"><h3 style="justify-content:flex-start;gap:8px">${ic('tag')}Minhas categorias</h3>
+    <p class="muted small" style="margin-top:-4px;line-height:1.5">Crie categorias do seu jeito, como Filhos, Igreja ou Moto. Elas aparecem na hora de lançar.</p>
+    ${L.length ? `<div class="catlist">${L.map(k => `<button type="button" data-a="catEdit" data-id="${k}">${chip(catD(k))}</button>`).join('')}</div>` : ''}
+    <button class="btn sm" data-a="catNova">${ic('plus')}Nova categoria</button></div>`;
+}
+
+/* ================= Fim de parcelamento ================= */
+function fimParc() {
+  const ym = todayYM(), vistos = state.settings.fimParc || {};
+  return state.compras.find(c => { if (!(c.parcelas > 1) || vistos[c.id]) return false; const fim = addMonth(inicioCompra(c), c.parcelas - 1); return fim < ym && fim >= addMonth(ym, -2); });
+}
+
+/* ================= Previsão do fim do mês ================= */
+function previsaoMes() {
+  if (cur !== todayYM() || !state.months[cur]) return null;
+  const hoje = todayISO(), dia = +hoje.slice(8, 10); if (dia < 3) return null;
+  const c = calc(cur), m = state.months[cur];
+  const varSo = sum(m.despesas.filter(d => !d.tpl && !d.src && d.data && d.data <= hoje && d.data.slice(0, 7) === cur));
+  return { fim: c.livre - varSo / dia * (diasNoMes(cur) - dia), E: c.E };
+}
+
+/* ================= Quanto custa o hábito ================= */
+function habitoTop() {
+  const hoje = todayISO(), ini = addDays(hoje, -30), g = {};
+  [0, 1].forEach(i => { const m = state.months[addMonth(todayYM(), -i)]; if (m) m.despesas.forEach(d => {
+    if (d.tpl || d.src || !(+d.valor > 0) || !d.data || d.data <= ini || d.data > hoje) return;
+    const k = String(d.desc || '').trim().toLowerCase(); (g[k] = g[k] || { n: 0, v: 0, d: d.desc, cat: d.cat }).n++; g[k].v += +d.valor; }); });
+  const L = Object.values(g).filter(x => x.n >= 6 && x.v / x.n <= 80).sort((a, b) => b.v - a.v); if (!L.length) return null;
+  const x = L[0]; x.med = x.v / x.n; x.ano = Math.round(x.v / 30 * 365 / 10) * 10; return x;
+}
+function habitoHTML() {
+  const x = habitoTop(); if (!x) return '';
+  return `<div class="mhab">${cico(catD(x.cat))}<div><b>Quanto custa o hábito</b><span>${esc(x.d)} de uns ${fmt(x.med)}, ${x.n} vezes no último mês. Em um ano, isso dá <b>${fmt(x.ano).replace(',00', '')}</b>.</span></div></div>`;
+}
+
+/* ================= Quem me deve ================= */
+function vDevem() {
+  const ab = state.devem.filter(x => !x.rec).sort((a, b) => String(a.data).localeCompare(String(b.data))), rec = state.devem.filter(x => x.rec).sort((a, b) => b.rec.localeCompare(a.rec)).slice(0, 10);
+  const linha = x => { const d = Math.max(0, dEntre(x.data, todayISO()));
+    return `<div class="devit">${cico(['', '#0891b2', 'users'])}<div class="dvt" data-a="devEdit" data-id="${x.id}"><b>${esc(x.nome)}</b><span>${fmt(x.valor)} · desde ${fmtData(x.data)}${d ? ` (${d} dia${d > 1 ? 's' : ''})` : ''}${x.obs ? ' · ' + esc(x.obs) : ''}</span></div>
+      <div class="dvb"><button class="btn sm" data-a="devCobrar" data-id="${x.id}">${ic('send')}Lembrar</button><button class="btn sm p" data-a="devRec" data-id="${x.id}">${ic('check')}Recebi</button></div></div>`; };
+  return `<div class="card"><h3><span>Quem me deve</span><button class="btn p sm" data-a="devAdd">${ic('plus')}Anotar</button></h3>
+    <p class="small muted" style="margin:-8px 0 12px;line-height:1.5">Emprestou dinheiro para alguém? Anote aqui para não esquecer. O botão <b>Lembrar</b> prepara uma mensagem educada para mandar.</p>
+    ${ab.length ? `<div class="devtot">Te devem <b>${fmt(sum(ab))}</b></div>${ab.map(linha).join('')}` : `<div class="empty">Ninguém te deve nada agora.<br><br><button class="btn sm" data-a="devAdd">${ic('plus')}Anotar um empréstimo</button></div>`}</div>
+    ${rec.length ? `<details class="card mais"><summary>Já recebidos ${ic('chevron-down')}</summary>${rec.map(x => `<div class="devit rec">${cico(['', '#16a34a', 'check'])}<div class="dvt"><b>${esc(x.nome)}</b><span>${fmt(x.valor)} · recebido em ${fmtData(x.rec)}</span></div><button class="ico" data-a="delDev" data-id="${x.id}" aria-label="Apagar">${ic('trash')}</button></div>`).join('')}</details>` : ''}`;
+}
+function formDev(x) {
+  openForm({ title: x ? 'Editar empréstimo' : 'Anotar empréstimo', values: x || { data: todayISO() },
+    fields: [{ name: 'nome', label: 'Quem está te devendo?' }, { name: 'valor', label: 'Quanto', type: 'money' }, { name: 'obs', label: 'Do quê? (opcional)', attrs: 'placeholder="Ex.: almoço, conserto do carro"' }, { name: 'data', label: 'Quando emprestou', type: 'date' }],
+    onSubmit: v => { if (!v.nome) return 'Diga quem está devendo.'; if (vVal(v)) return vVal(v); if (!v.data) v.data = todayISO();
+      if (x) Object.assign(x, v); else { state.devem.push({ id: uid(), ...v }); toast('Anotado! Você vê em Mais → Quem me deve.'); } } });
+}
+function devLembrete() {
+  const ab = state.devem.filter(x => !x.rec && dEntre(x.data, todayISO()) >= 15).sort((a, b) => String(a.data).localeCompare(String(b.data)));
+  return ab.length && state.settings.devLemb !== semanaDe(todayISO()) ? ab[0] : null;
+}
+
+/* ================= Números que sobem ao abrir ================= */
+let contouNum = false;
+function animarNumeros() {
+  if (contouNum || view !== 'resumo' || OCULTO || document.body.classList.contains('trancado')) return;
+  contouNum = true;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const re = /R\$\s?[\d.]+,\d{2}/, jobs = [];
+  document.querySelectorAll('.hx .hb, .r3card .r3 b').forEach(el => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { const m = n.nodeValue.match(re); if (m) { const v = parseMoney(m[0]); if (v > 0) jobs.push({ n, pre: n.nodeValue.slice(0, m.index), pos: n.nodeValue.slice(m.index + m[0].length), v }); break; } }
+  });
+  if (!jobs.length) return;
+  const t0 = performance.now(), D = 700, ease = t => 1 - Math.pow(1 - t, 3);
+  const step = now => { const k = Math.min(1, (now - t0) / D); jobs.forEach(j => { j.n.nodeValue = j.pre + BRL.format(r2(j.v * ease(k))) + j.pos; }); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+/* ================= Carta para o eu do futuro (sonhos) ================= */
+function checarCartaSonho() {
+  if (!$('#modal').classList.contains('hidden') || document.body.classList.contains('trancado') || onb || tourAtivo) return;
+  for (const o of state.objetivos) {
+    if (o.id === 'anuais' || !o.carta) continue;
+    const a = alvoObj(o); if (!(a > 0)) continue; const p = saldoObj(o.id) / a;
+    const marco = p >= 1 && !o.c100 ? 100 : p >= 0.5 && !o.c50 ? 50 : 0; if (!marco) continue;
+    o.c50 = 1; if (marco === 100) o.c100 = 1; save();
+    const f = $('#mform');
+    f.innerHTML = `<div class="carta"><div class="cenv cv2">${ic('send')}</div><div class="cin">
+      <div class="small" style="font-weight:800;color:var(--brand);letter-spacing:.04em">${marco === 100 ? 'VOCÊ REALIZOU O SONHO!' : 'METADE DO CAMINHO!'}</div>
+      <p class="small muted" style="margin:6px 0 0">Lembra do que você escreveu para você mesmo sobre <b>${esc(o.nome)}</b>?</p>
+      <div class="cfrase">“${esc(o.carta)}”</div>${o.criado ? `<div class="small muted">Você, em ${fmtDataLonga(o.criado)}</div>` : ''}</div></div>
+      <div class="foot" style="margin-top:16px"><button type="button" class="btn p" data-a="fecharModal">Que bom!</button></div>`;
+    f.onsubmit = e => e.preventDefault(); $('#modal').classList.remove('hidden'); vib([30, 60, 30]);
+    return;
+  }
+}
+
+Object.assign(ACT, {
+  qValor: v => { const q = $('#qVal'); if (!q) return; q.value = moneyInput(+v); q.oninput && q.oninput(); vib(10); },
+  catNova: () => { const q = $('#qVal'); if (q) { qk.v = q.value; qk.desc = $('#qDesc') ? $('#qDesc').value : ''; formCat(null, 'rapido'); } else formCat(null, 'config'); },
+  catEdit: id => formCat(id, 'config'),
+  catIc: (id, el) => { catSel.ic = id; el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); $('#catNome').oninput(); },
+  catCor: (id, el) => { catSel.cor = id; el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); $('#catNome').oninput(); },
+  catVolta: () => abrirRapido(),
+  catDel: id => { const c = state.catsCustom[id]; if (!c || !confirm(`Excluir a categoria "${c.nome}"? Os gastos já lançados continuam com o nome dela.`)) return; c.off = 1; refreshCats(); save(); closeModal(); render(); toast('Categoria excluída.'); },
+  fimParcOk: id => { state.settings.fimParc = { ...(state.settings.fimParc || {}), [id]: 1 }; save(); render(); },
+  fimParcGuardar: id => { const c = findIn(state.compras, id); state.settings.fimParc = { ...(state.settings.fimParc || {}), [id]: 1 }; save(); cur = todayYM(); render(); formMov('aplicar');
+    const f = $('#mform'); if (c && f.elements.valor) f.elements.valor.value = moneyInput(c.valorParcela); },
+  devAdd: () => formDev(),
+  devEdit: id => formDev(findIn(state.devem, id)),
+  devRec: id => { const x = findIn(state.devem, id); if (!x) return; const antes = JSON.stringify(state); x.rec = todayISO(); save(); render(); vib(25); oferecerDesfazer(antes, `Recebeu ${BRL.format(x.valor)} de ${x.nome}.`); },
+  delDev: id => { state.devem = state.devem.filter(x => x.id !== id); save(); render(); },
+  devCobrar: async id => {
+    const x = findIn(state.devem, id); if (!x) return;
+    const txt = `Oi, ${x.nome}! Tudo bem? Passando só para lembrar daquele ${BRL.format(x.valor)}${x.obs ? ' do ' + x.obs : ''} (${fmtDataLonga(x.data)}). Quando puder, me avisa. Obrigado!`;
+    state.settings.devLemb = semanaDe(todayISO()); save();
+    if (navigator.share) { try { await navigator.share({ text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(txt); toast('Mensagem copiada! É só colar no WhatsApp.'); } catch (e) { prompt('Copie a mensagem:', txt); }
+  },
+  devLembOk: () => { state.settings.devLemb = semanaDe(todayISO()); save(); render(); }
 });
 
 // Sempre abre no Resumo do mês atual. Primeiro uso: boas-vindas.
