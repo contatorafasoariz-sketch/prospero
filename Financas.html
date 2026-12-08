@@ -807,6 +807,13 @@
   /* carta do sonho */
   .cenv.cv2{background:linear-gradient(135deg,var(--brand),var(--g4))}
   .cfrase{font-size:19px;font-weight:700;line-height:1.4;margin:14px 6px 8px;color:var(--text);font-style:italic}
+  .despabas{margin:0 0 14px} .despabas button{display:flex;align-items:center;justify-content:center;gap:6px} .despabas .i{width:16px;height:16px}
+  .diatop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px} .diatop>div{display:flex;flex-direction:column} .diatop b{font-size:22px;color:#ef4444}
+  body.dark .diatop b{color:var(--red)}
+  .diag{margin-top:12px} .diad{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}
+  .diait{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line2)}
+  .dit{flex:1;min-width:0;display:flex;flex-direction:column;cursor:pointer;font-size:14px} .dit b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .dit span{font-size:12px;color:var(--muted)}
+  .diait .div{font-size:14px;white-space:nowrap} .diait .ico{flex:none}
 </style>
 </head>
 <body>
@@ -1466,13 +1473,13 @@ function contasMesHTML() {
       <div class="cd" data-a="editDespesa" data-id="${d.id}"><b>${esc(d.desc)}</b>${quando(d)}</div>
       <div class="cv">${fmt(d.valor)}</div></div>`).join('')}</div>
     ${falta > 0.004 ? `<div class="cfalta">Falta pagar <b>${fmt(falta)}</b></div>` : `<div class="cfalta ok">${ic('check')}Tudo pago este mês</div>`}`
-    : `<div class="empty">Nenhuma conta neste mês.<br><br><button class="btn sm" data-a="nav" data-v="modelo">Cadastrar despesas fixas</button></div>`}
+    : `<div class="empty">Nenhuma conta neste mês.<br><br><button class="btn sm" data-a="nav" data-v="modelo" data-aba="fixas">Cadastrar despesas fixas</button></div>`}
     <div class="clinks"><button class="btn sm" data-a="nav" data-v="lancamentos">${ic('list')}Ver todos os lançamentos</button><button class="btn sm" data-a="agenda">${ic('bell')}Lembretes das contas</button><button class="btn sm" data-a="lembrete">${ic('clock')}Lembrete diário às 21h</button></div>
   </div>`;
 }
 function contasAvisoHTML(c) {
   const { nVenc, nLogo } = contasDados(c.m); if (!nVenc && !nLogo) return '';
-  return `<button class="card cavis ${nVenc ? 'r' : 'y'}" data-a="nav" data-v="modelo">${ic(nVenc ? 'alert' : 'clock')}<span>${nVenc ? `<b>${nVenc} conta${nVenc > 1 ? 's' : ''} vencida${nVenc > 1 ? 's' : ''}</b>` : ''}${nVenc && nLogo ? ' · ' : ''}${nLogo ? `${nLogo} vence${nLogo > 1 ? 'm' : ''} logo` : ''}</span><em>Ver contas ${ic('chev-right')}</em></button>`;
+  return `<button class="card cavis ${nVenc ? 'r' : 'y'}" data-a="nav" data-v="modelo" data-aba="fixas">${ic(nVenc ? 'alert' : 'clock')}<span>${nVenc ? `<b>${nVenc} conta${nVenc > 1 ? 's' : ''} vencida${nVenc > 1 ? 's' : ''}</b>` : ''}${nVenc && nLogo ? ' · ' : ''}${nLogo ? `${nLogo} vence${nLogo > 1 ? 'm' : ''} logo` : ''}</span><em>Ver contas ${ic('chev-right')}</em></button>`;
 }
 function vResumo() {
   if (!state.months[cur] && cur >= todayYM() && state.settings.onboarded) aplicarModelo(cur);
@@ -1807,7 +1814,24 @@ function vSimulador() {
 }
 
 /* ---------- Despesas fixas ---------- */
+const despTabs = aba => `<div class="tabs despabas"><button type="button" data-a="despAba" data-id="fixas" class="${aba === 'fixas' ? 'on' : ''}">${ic('repeat')}Fixas</button><button type="button" data-a="despAba" data-id="dia" class="${aba === 'dia' ? 'on' : ''}">${ic('coffee')}Do dia a dia</button></div>`;
+function vDiaADia() {
+  if (!state.months[cur] && cur >= todayYM() && state.settings.onboarded) aplicarModelo(cur);
+  const m = state.months[cur];
+  const L = m ? m.despesas.filter(d => !d.tpl && !d.src).sort((a, b) => String(b.data).localeCompare(String(a.data))) : [];
+  const hoje = todayISO(), ontem = addDays(hoje, -1), grupos = {};
+  L.forEach(d => { (grupos[d.data || ''] = grupos[d.data || ''] || []).push(d); });
+  const rot = iso => iso === hoje ? 'Hoje' : iso === ontem ? 'Ontem, ' + fmtData(iso) : iso ? DIAS_SEM[new Date(iso + 'T12:00').getDay()].replace(/^./, c => c.toUpperCase()) + ', ' + fmtData(iso) : 'Sem data';
+  return `<div class="card"><div class="diatop"><div><span class="small muted">Gastos do dia a dia em ${MESES[+cur.slice(5) - 1].toLowerCase()}</span><b>${fmt(sum(L))}</b></div><button class="btn p sm" data-a="rapido">${ic('plus')}Lançar gasto</button></div>
+    ${L.length ? Object.keys(grupos).map(k => `<div class="diag"><div class="diad"><span>${rot(k)}</span><span>${fmt(sum(grupos[k]))}</span></div>
+      ${grupos[k].map(d => `<div class="diait">${cico(catD(d.cat))}<div class="dit" data-a="editDespesa" data-id="${d.id}"><b>${esc(d.desc)}</b><span>${esc(curto(catD(d.cat)))}${d.pago ? '' : ' · não pago'}</span></div><b class="div">${fmt(d.valor)}</b>
+        <button class="ico" data-a="editDespesa" data-id="${d.id}" aria-label="Corrigir">${ic('edit')}</button><button class="ico" data-a="delDespesa" data-id="${d.id}" aria-label="Apagar">${ic('trash')}</button></div>`).join('')}</div>`).join('')
+      : `<div class="empty">Nenhum gasto do dia a dia neste mês.<br>Café, mercado, Uber… tudo que você lançar aparece aqui.</div>`}
+    <div class="small muted" style="margin-top:12px;line-height:1.5">Toque num gasto para corrigir ou na lixeira para apagar.</div></div>`;
+}
 function vModelo() {
+  const aba = state.settings.despAba === 'dia' ? 'dia' : 'fixas';
+  if (aba === 'dia') return despTabs(aba) + vDiaADia();
   const t = state.template, E = sum(t.entradas), D = sum(t.despesas), S = E - D;
   const row = (x, tipo, cat, p) => `<tr ${p ? `draggable="true" data-drag="tpl" data-id="${x.id}"` : ''}>${p ? `<td class="handle" title="Arraste para mudar a prioridade"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg><b>${p}</b></td>` : ''}<td class="muted" title="Em ${ymShort(cur)}: ${fmtData(dataTpl(cur, x))}">${diaLabel(x)} <span class="small">(${fmtData(dataTpl(cur, x))})</span></td><td>${esc(x.desc)}${!x.valor ? '<span class="tag">valor varia</span>' : ''}</td><td>${chip(cat(x.cat))}</td><td class="num">${fmt(x.valor)}</td>
     <td class="acts"><button class="ico" data-a="tplEdit" data-t="${tipo}" data-id="${x.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="tplDel" data-t="${tipo}" data-id="${x.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td></tr>`;
@@ -1820,7 +1844,7 @@ function vModelo() {
     <div class="small muted" style="margin:-6px 0 10px">Arraste pela alça <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>para definir a prioridade. Os meses novos já começam nesta ordem.</div>
     <table class="tl t-tpld"><thead><tr><th title="Prioridade">Prior.</th><th>Despesa</th><th class="num">Valor</th><th></th></tr></thead><tbody>
     ${t.despesas.length ? t.despesas.map((x, i) => rowD(x, i + 1)).join('') : '<tr><td colspan="4" class="empty">Nenhuma despesa fixa.</td></tr>'}</tbody></table></div>`;
-  return `
+  return `${despTabs(aba)}
   ${contasMesHTML()}
   ${cardD}
   <div class="info">Aqui ficam as <b>despesas que se repetem todo mês</b>. Ao iniciar um mês novo, elas são lançadas automaticamente e você só ajusta o que mudou. Ao lançar uma despesa no Resumo, marque <b>Repetir todo mês</b> para ela vir para cá.
@@ -1896,7 +1920,7 @@ function vConfig() {
 
 const VIEWS = {
   resumo: ['home', 'Início', 'Início', vResumo],
-  modelo: ['repeat', 'Despesas fixas', 'Despesas fixas', vModelo],
+  modelo: ['repeat', 'Despesas', 'Despesas', vModelo],
   aplicacao: ['coins', 'Dinheiro guardado', 'Guardado', vAplicacao],
   lancamentos: ['list', 'Entradas e despesas', 'Lançar', vLancamentos],
   fluxo: ['calendar', 'Fluxo do mês', 'Fluxo', vFluxo],
@@ -2280,7 +2304,7 @@ function passosLista() {
   const ms = Object.values(state.months);
   return [
     ['Cadastrar quanto você ganha', ms.some(m => m.entradas.length), 'data-a="addEntrada"'],
-    ['Cadastrar suas despesas fixas', state.template.despesas.some(d => d.valor > 0), 'data-a="nav" data-v="modelo"'],
+    ['Cadastrar suas despesas fixas', state.template.despesas.some(d => d.valor > 0), 'data-a="nav" data-v="modelo" data-aba="fixas"'],
     ['Criar um sonho', state.objetivos.some(o => o.id !== 'anuais'), 'data-a="addObj"'],
     ['Criar um cofrinho no seu banco', !!state.settings.cofrinhoOk, 'data-a="passoCofre"'],
     ['Guardar dinheiro pela primeira vez', ms.some(m => m.movs.some(ehDeposito)), 'data-a="escolherGuardar"']
@@ -2698,7 +2722,7 @@ const ACT = {
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(SITE).then(ok, () => prompt('Copie o link:', SITE));
     else prompt('Copie o link:', SITE);
   },
-  nav: (id, el) => { closeModal(); view = el.dataset.v; render(); window.scrollTo(0, 0); },
+  nav: (id, el) => { closeModal(); view = el.dataset.v; if (el.dataset.aba) state.settings.despAba = el.dataset.aba; render(); window.scrollTo(0, 0); },
   mais: () => {
     const f = $('#mform');
     f.innerHTML = `<h3>Mais opções</h3><div class="more">${Object.keys(VIEWS).filter(k => !PRINCIPAIS.includes(k)).map(k => `<button type="button" data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${VIEWS[k][1]}</span></button>`).join('')}<button type="button" data-a="desafios">${ic('flag')}<span>Desafios de 30 dias</span></button><button type="button" data-a="tour">${ic('info')}<span>Como usar o app</span></button></div>
@@ -2710,7 +2734,7 @@ const ACT = {
   nextMonth: () => { cur = addMonth(cur, 1); filtroCat = ''; render(); },
   hoje: () => { cur = todayYM(); render(); },
   goMonth: id => { cur = id; view = 'resumo'; render(); window.scrollTo(0, 0); },
-  verContas: () => { cur = todayYM(); view = 'modelo'; filtroCat = ''; render(); window.scrollTo(0, 0); },
+  verContas: () => { cur = todayYM(); view = 'modelo'; state.settings.despAba = 'fixas'; filtroCat = ''; render(); window.scrollTo(0, 0); },
   fecharModal: closeModal,
   iniciar: () => { state.months[cur] = state.months[cur] || emptyMonth(); const n = aplicarModelo(cur); save(); render(); toast(n + ' itens fixos lançados. Ajuste os valores!'); },
   iniciarVazio: () => { getM(cur); save(); render(); },
@@ -3021,6 +3045,7 @@ function lancarRapido(cat) {
   const m = state.months[ym], C = isD ? catD(cat) : catE(cat);
   const it = { id: uid(), desc: $('#qDesc').value.trim() || curto(C), valor: v, cat, data: todayISO() };
   if (isD) { it.pago = $('#qPago').checked; if ($('#qFixa').checked) virarFixa(it); m.despesas.push(it); if (new Date().getHours() >= 22) state.settings.coruja = 1; } else m.entradas.push(it);
+  if (isD) state.settings.despAba = 'dia';
   cur = ym; closeModal(); save(); render(); vib(25);
   oferecerDesfazer(antes, (isD ? 'Gasto de ' : 'Entrada de ') + BRL.format(v) + ' lançado em ' + curto(C) + '.' + (isD ? avisoLimite(cat) : ''));
 }
@@ -3190,7 +3215,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v55';
+const APP_VER = 'prospero-v56';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -3688,6 +3713,7 @@ function simJuros(v) {
 }
 
 Object.assign(ACT, {
+  despAba: id => { state.settings.despAba = id; save(); render(); },
   limSugerir: () => limSugerir(),
   vEst: id => vEst(id),
   pinK: id => pinTecla(id),
