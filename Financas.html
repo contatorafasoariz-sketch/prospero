@@ -851,17 +851,6 @@
   .rende .rl{display:flex;justify-content:space-between;font-size:13px;margin-top:10px} .rende .rl b{font-variant-numeric:tabular-nums}
   .rende .rb{height:9px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:5px} .rende .rb i{display:block;height:100%;border-radius:99px}
   .rende .rg{font-size:11.5px;color:var(--muted);margin-top:3px}
-  .trilha{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
-  .trilha .ttop{display:flex;justify-content:space-between;align-items:center;font-size:14px} .trilha .ttop span{font-size:12px;color:var(--muted);font-weight:700}
-  .trilha .bar{margin:8px 0 4px}
-  .tpasso{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line2)} .tpasso:first-of-type{border-top:none}
-  .tpasso .tn{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--panel2);color:var(--muted)}
-  .tpasso .tn .i{width:15px;height:15px;stroke-width:3}
-  .tpasso.ok .tn{background:#16a34a;color:#fff} .tpasso.agora .tn{background:var(--brand);color:#fff}
-  .tpasso b{display:block;font-size:13.5px} .tpasso small{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-top:1px}
-  .tpasso.ok b{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
-  .tpasso .tact{margin-top:8px}
-  .tfim{margin-top:8px;font-size:13px;font-weight:600;color:#16a34a}
   .sugd{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin:0 0 12px} .sugd .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--brand)}
   body.dark .sugd{background:var(--dsoft)}
   .opc.sug{border-color:var(--brand)!important;box-shadow:0 0 0 1px var(--brand)}
@@ -2747,13 +2736,12 @@ const BANCOS = {
   mp: ['Mercado Pago', 'Cofrinhos', ['Abra o Mercado Pago e procure <b>Cofrinhos</b> (no início ou em “Guardar e render”).', 'Toque em <b>Criar cofrinho</b>, dê o nome e o valor da meta.', 'Já pode transferir o primeiro valor do seu saldo.']],
   outro: ['Outro banco', 'Cofrinho / Caixinha', ['No app do seu banco, use a busca e procure por <b>cofrinho</b>, <b>caixinha</b>, <b>porquinho</b>, <b>reserva</b> ou <b>objetivo</b>.', 'Crie um para cada objetivo (Lazer, Transporte, Reserva…).', 'Se não existir, use um <b>CDB com liquidez diária</b> ou a poupança, e anote no Próspero para que é cada valor.']]
 };
-let dicaAba = 'passos', dicaBanco = null;
+let dicaAba = 'guardar', dicaBanco = null;
 function abrirDicas() {
   if (!state.settings.viuDicas || (dicaAba === 'investir' && !state.settings.viuInvest)) { state.settings.viuDicas = 1; if (dicaAba === 'investir') state.settings.viuInvest = 1; save(); }
   const f = $('#mform');
   let corpo;
-  if (dicaAba === 'passos') corpo = `<p class="dint">O Próspero te leva do zero até o seu <b>primeiro investimento</b>, um passo de cada vez.</p>${trilhaHTML()}`;
-  else if (dicaAba === 'guardar') {
+  if (dicaAba === 'guardar') {
     const b = dicaBanco && BANCOS[dicaBanco];
     corpo = `<p class="dint">Separe o dinheiro <b>de verdade</b>: crie um <b>cofrinho no app do seu banco para cada objetivo</b>. Toda vez que você guardar no Próspero, faça a mesma transferência para o cofrinho do banco. Assim o dinheiro não se mistura com o do dia a dia.</p>
       <div class="small muted" style="font-weight:600">Ideias de cofrinhos</div>
@@ -2776,7 +2764,7 @@ function abrirDicas() {
       <div class="aviso">Conteúdo educativo para você entender as opções. Não é recomendação de investimento: confira taxas e regras no seu banco antes de aplicar.</div>`;
   }
   f.innerHTML = `<h3>${ic('star')}Dicas para prosperar</h3>
-    <div class="tabs dtabs"><button type="button" data-a="dicaAba" data-id="passos" class="${dicaAba === 'passos' ? 'on' : ''}">Primeiros passos</button><button type="button" data-a="dicaAba" data-id="guardar" class="${dicaAba === 'guardar' ? 'on' : ''}">Cofrinho</button><button type="button" data-a="dicaAba" data-id="investir" class="${dicaAba === 'investir' ? 'on' : ''}">Investir</button></div>
+    <div class="tabs dtabs"><button type="button" data-a="dicaAba" data-id="guardar" class="${dicaAba === 'guardar' ? 'on' : ''}">Cofrinho</button><button type="button" data-a="dicaAba" data-id="investir" class="${dicaAba === 'investir' ? 'on' : ''}">Investir</button></div>
     ${corpo}
     <div class="foot" style="margin-top:14px"><button type="button" class="btn p" data-a="fecharModal">Entendi</button></div>`;
   f.onsubmit = e => e.preventDefault();
@@ -3301,7 +3289,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v67';
+const APP_VER = 'prospero-v68';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -4566,21 +4554,6 @@ function sugDestino() {
   if (so.length) return ['sonho', `Sua reserva já está boa. Que tal avançar no sonho “${esc(so[0].nome)}”?`, 'avance num sonho'];
   return ['investir', 'Sua reserva já está boa. <b>Investir</b> faz o dinheiro crescer para o futuro.', 'invista para o futuro'];
 }
-let rendeAberto = false;
-function trilhaHTML() {
-  const ac = acumulado(todayYM()), s = state.settings;
-  const P = [
-    ['shield', 'Comece sua reserva de emergência', 'Dinheiro para imprevistos. Ela vem antes de qualquer investimento.', ac.rs > 0.004, `<button type="button" class="btn sm p" data-a="mov" data-t="reserva_dep">${ic('plus')}Guardar na reserva</button>`],
-    ['coins', 'Crie um cofrinho no seu banco', 'Assim o dinheiro guardado não se mistura com o do dia a dia.', !!s.cofrinhoOk, `<button type="button" class="btn sm" data-a="dicaAba" data-id="guardar">Ver como fazer</button>`],
-    ['book', 'Entenda o Tesouro Selic e o CDB', 'Os investimentos mais simples e seguros para começar.', !!s.viuInvest, `<button type="button" class="btn sm" data-a="dicaAba" data-id="investir">Aprender</button>`],
-    ['trending-up', 'Veja seu dinheiro render', 'Compare o dinheiro parado com o dinheiro rendendo.', !!s.viuRend, `<button type="button" class="btn sm" data-a="verRende">Ver a comparação</button>`],
-    ['award', 'Faça seu primeiro investimento', 'Invista no seu banco e registre aqui no Próspero.', ac.ap > 0.004, `<button type="button" class="btn sm p" data-a="mov" data-t="aplicar">${ic('plus')}Registrar investimento</button>`]
-  ];
-  const n = P.filter(x => x[3]).length, prox = P.findIndex(x => !x[3]);
-  return `<div class="trilha"><div class="ttop"><b>Do zero ao primeiro investimento</b><span>${n} de ${P.length}</span></div><div class="bar vi"><div style="width:${n / P.length * 100}%"></div></div>
-    ${P.map((x, i) => `<div class="tpasso ${x[3] ? 'ok' : i === prox ? 'agora' : ''}"><span class="tn">${x[3] ? ic('check') : i + 1}</span><div><b>${x[1]}</b><small>${x[2]}</small>${!x[3] && i === prox ? `<div class="tact">${x[4]}</div>` : ''}${i === 3 && (rendeAberto || x[3]) ? rendeHTML(Math.max(1000, Math.round(ac.ap + ac.rs + ac.ob))) : ''}</div></div>`).join('')}
-    ${n === P.length ? '<div class="tfim">Parabéns! Você já sabe guardar, se proteger e investir. Agora é manter o hábito.</div>' : ''}</div>`;
-}
 const GLOSS = [
   ['Tesouro Selic', 'Título do governo que acompanha os juros do país. Rende todo dia e dá para tirar quando quiser. Ótimo para a reserva.'],
   ['Tesouro IPCA+', 'Título do governo que rende acima da inflação. Bom para objetivos longos, como a aposentadoria.'],
@@ -4630,7 +4603,7 @@ Object.assign(ACT, {
     b.style.left = Math.min(innerWidth - w - 12, Math.max(12, r.left + r.width / 2 - w / 2)) + 'px';
     const h = b.offsetHeight; let y = r.bottom + 8; if (y + h > innerHeight - 12) y = r.top - h - 8; b.style.top = y + 'px';
   },
-  verRende: () => { state.settings.viuRend = 1; rendeAberto = true; save(); abrirDicas(); }
+
 });
 
 gloLigar();
