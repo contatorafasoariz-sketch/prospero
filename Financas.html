@@ -607,7 +607,7 @@ function aplicarModelo(ym) {
     if (!m.entradas.some(e => e.tpl === t.id)) { m.entradas.push({ id: uid(), tpl: t.id, desc: t.desc, cat: t.cat, valor: t.valor, data: dataTpl(ym, t) }); n++; }
   });
   state.template.despesas.forEach(t => {
-    if (m.despesas.some(e => e.tpl === t.id)) return;
+    if (m.despesas.some(e => e.tpl === t.id) || (m.ign || []).includes(t.id)) return;
     const fat = t.cat === 'cartao' && m.despesas.find(x => x.src === 'fatura' && !x.tpl);
     if (fat) { fat.tpl = t.id; return; }
     m.despesas.push({ id: uid(), tpl: t.id, desc: t.desc, cat: t.cat, valor: t.valor, data: dataTpl(ym, t), pago: false }); n++;
@@ -657,6 +657,25 @@ function syncMes(ym) {
   } else {
     m.despesas.forEach(d => { if (d.src === 'fatura') delete d.src; });
   }
+}
+// Despesas fixas ficam ligadas ao mês atual e aos próximos meses já abertos
+const mesesAtivos = () => { const h = todayYM(); return Object.keys(state.months).filter(ym => ym >= h); };
+function fixaPropagar(t) {
+  mesesAtivos().forEach(ym => {
+    const m = state.months[ym], d = m.despesas.find(x => x.tpl === t.id);
+    if (!d) { if (!(m.ign || []).includes(t.id)) aplicarModelo(ym); return; }
+    if (d.pago || d.src) return;
+    Object.assign(d, { desc: t.desc, cat: t.cat, valor: t.valor, data: dataTpl(ym, t) });
+  });
+}
+function fixaRemover(id) {
+  mesesAtivos().forEach(ym => { const m = state.months[ym]; m.despesas = m.despesas.filter(d => !(d.tpl === id && !d.pago && !d.src)); });
+}
+function fixasNoMesAtual() {
+  if (!state.settings.onboarded) return;
+  const h = todayYM();
+  if (!state.months[h]) aplicarModelo(h);
+  mesesAtivos().forEach(aplicarModelo);
 }
 function syncTodos() { Object.keys(state.months).forEach(syncMes); }
 syncTodos();
@@ -793,6 +812,7 @@ function barraLimite(g, lim) {
 }
 
 function vResumo() {
+  if (!state.months[cur] && cur >= todayYM() && state.settings.onboarded) aplicarModelo(cur);
   if (!state.months[cur]) return banner();
   const c = calc(cur), ac = acumulado(cur), s = state.settings;
   const meta = c.E * s.metaPct / 100, pctMeta = meta > 0 ? Math.min(100, Math.max(0, c.aplicLiq / meta * 100)) : 0;
@@ -881,6 +901,7 @@ function tagSrc(d) {
   return d.tpl ? '<span class="tag">fixa</span>' : '';
 }
 function vLancamentos() {
+  if (!state.months[cur] && cur >= todayYM() && state.settings.onboarded) aplicarModelo(cur);
   if (!state.months[cur]) return banner();
   const c = calc(cur), m = c.m;
   const ent = [...m.entradas].sort((a, b) => a.data.localeCompare(b.data));
@@ -936,6 +957,7 @@ function planoPagamento(ym) {
   return { ap, falta };
 }
 function vFluxo() {
+  if (!state.months[cur] && cur >= todayYM() && state.settings.onboarded) aplicarModelo(cur);
   if (!state.months[cur]) return banner();
   const ev = eventosMes(cur), N = diasNoMes(cur);
   const diario = []; let j = 0, s = 0;
@@ -1138,7 +1160,7 @@ function vModelo() {
     <td class="acts"><button class="ico" data-a="tplEdit" data-t="${tipo}" data-id="${x.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="tplDel" data-t="${tipo}" data-id="${x.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td></tr>`;
   const rowD = (x, p) => `<tr draggable="true" data-drag="tpl" data-id="${x.id}"><td class="handle" title="Arraste para mudar a prioridade"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg><b>${p}</b></td><td><span class="dfx">${cico(catD(x.cat))}<span>${esc(x.desc)}${!x.valor ? '<span class="tag">valor varia</span>' : ''}</span></span></td><td class="num">${fmt(x.valor)}</td>
     <td class="acts"><button class="ico" data-a="tplEdit" data-t="despesas" data-id="${x.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="ico" data-a="tplDel" data-t="despesas" data-id="${x.id}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td></tr>`;
-  const cardD = `<div class="card" style="margin-bottom:16px"><h3>Despesas fixas <span class="row"><button class="btn sm" data-a="tplAplicar">Adicionar itens que faltam em ${ymShort(cur)}</button><button class="btn p sm" data-a="tplAdd" data-t="despesas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></span></h3>
+  const cardD = `<div class="card" style="margin-bottom:16px"><h3>Despesas fixas <span class="row"><button class="btn p sm" data-a="tplAdd" data-t="despesas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></span></h3>
     <div class="dtot">Total por mês <b>${fmt(D)}</b></div>
     <div class="small muted" style="margin:-6px 0 10px">Arraste pela alça <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>para definir a prioridade. Os meses novos já começam nesta ordem.</div>
     <table class="tl t-tpld"><thead><tr><th title="Prioridade">Prior.</th><th>Despesa</th><th class="num">Valor</th><th></th></tr></thead><tbody>
@@ -1447,7 +1469,7 @@ const ACT = {
   delDespesa: id => {
     const m = getM(cur); const it = findIn(m.despesas, id);
     if (it.src) { alert('Este item é automático. Para removê-lo, exclua a compra em “Cartão e parcelas” ou o gasto em “Objetivos e limites → Gastos anuais”.'); return; }
-    if (confirm(`Excluir a despesa "${it.desc}"?`)) { m.despesas = m.despesas.filter(x => x.id !== id); save(); render(); }
+    if (confirm(it.tpl ? `Excluir "${it.desc}" só deste mês? (Ela continua nas Despesas fixas dos próximos meses.)` : `Excluir a despesa "${it.desc}"?`)) { if (it.tpl) (m.ign = m.ign || []).push(it.tpl); m.despesas = m.despesas.filter(x => x.id !== id); save(); render(); }
   },
   pagarTodas: () => { getM(cur).despesas.forEach(d => { if (!filtroCat || d.cat === filtroCat) d.pago = true; }); save(); render(); },
 
@@ -1506,13 +1528,13 @@ const ACT = {
   tplAdd: (id, el) => {
     const t = el.dataset.t, isE = t === 'entradas';
     openForm({ title: isE ? 'Nova entrada fixa' : 'Nova despesa fixa', values: { dia: isE ? 5 : 10, cat: isE ? 'salario' : 'outros', tipoDia: 'corrido' }, fields: fTpl(isE),
-      onSubmit: v => vDesc(v) || void state.template[t].push({ id: uid(), ...v, dia: Math.min(31, Math.max(1, v.dia || 1)) }) });
+      onSubmit: v => { if (vDesc(v)) return vDesc(v); const it = { id: uid(), ...v, dia: Math.min(31, Math.max(1, v.dia || 1)) }; state.template[t].push(it); if (!isE) { fixaPropagar(it); toast(it.desc + ' entrou nas despesas de ' + ymShort(todayYM()) + '.'); } } });
   },
   tplEdit: (id, el) => {
     const t = el.dataset.t, it = findIn(state.template[t], id);
-    openForm({ title: 'Editar item fixo', values: it, fields: fTpl(t === 'entradas'), onSubmit: v => vDesc(v) || void Object.assign(it, v, { dia: Math.min(31, Math.max(1, v.dia || 1)) }) });
+    openForm({ title: 'Editar item fixo', values: it, fields: fTpl(t === 'entradas'), onSubmit: v => { if (vDesc(v)) return vDesc(v); Object.assign(it, v, { dia: Math.min(31, Math.max(1, v.dia || 1)) }); if (t === 'despesas') fixaPropagar(it); } });
   },
-  tplDel: (id, el) => { const t = el.dataset.t, it = findIn(state.template[t], id); if (confirm(`Remover "${it.desc}" dos itens fixos? (Meses já lançados não mudam.)`)) { state.template[t] = state.template[t].filter(x => x.id !== id); save(); render(); } },
+  tplDel: (id, el) => { const t = el.dataset.t, it = findIn(state.template[t], id); if (confirm(t === 'despesas' ? `Remover "${it.desc}" das despesas fixas? Ela também sai do mês atual (se ainda não foi paga). Meses passados não mudam.` : `Remover "${it.desc}" das entradas fixas? (Meses já lançados não mudam.)`)) { state.template[t] = state.template[t].filter(x => x.id !== id); if (t === 'despesas') fixaRemover(id); save(); render(); } },
   tplAplicar: () => { const n = aplicarModelo(cur); save(); render(); toast(n ? n + ' item(ns) adicionado(s) em ' + ymShort(cur) + '.' : 'Nada faltando em ' + ymShort(cur) + '.'); },
 
   // Configurações e exportação
@@ -1976,6 +1998,7 @@ $('#fab').innerHTML = ic('plus');
 aplicarTema();
 if (syncMeta().uid) syncIniciar();
 if (!novo) state.settings.onboarded = true;
+fixasNoMesAtual();
 save();
 render();
 if (novo) abrirOnb();
