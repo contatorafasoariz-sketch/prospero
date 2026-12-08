@@ -829,6 +829,15 @@
   .cq.off .cqt{color:#8f80b8} body.dark .cq.off .cqt{color:#9d90c8}
   .head{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(90% 70% at 100% 0%,rgba(196,170,255,.55) 0%,rgba(196,170,255,0) 60%),linear-gradient(135deg,var(--g1) 0%,var(--brand) 55%,var(--brand2) 100%)}
   body.dark .head{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(90% 70% at 100% 0%,rgba(167,139,250,.28) 0%,rgba(167,139,250,0) 60%),linear-gradient(135deg,var(--gd0) 0%,var(--g1) 55%,var(--g2) 100%)}
+
+  .hdicab{display:none} .nivel .nnov{display:none}
+  @media(max-width:760px){
+    .fab.trof,.fab.dica{display:none}
+    .hdicab{display:inline-flex}
+    .nav button:nth-child(2){margin-right:30px} .nav button:nth-child(3){margin-left:30px}
+    .fab:not(.trof):not(.dica){left:50%;right:auto;margin-left:-28px;width:56px;height:56px;bottom:calc(22px + env(safe-area-inset-bottom));box-shadow:0 6px 18px rgba(109,40,217,.45),0 0 0 4px var(--bg)}
+    .nivel .nnov{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;margin-left:2px;border-radius:99px;background:#f59e0b;color:#422006;font-size:10.5px;font-weight:800;box-sizing:border-box}
+  }
 </style>
 </head>
 <body>
@@ -841,7 +850,7 @@
   <header class="head">
     <div class="hbar">
       <div class="brandm"><img src="icons/logo.svg" alt=""><span class="bmt"><span class="wm">Próspero</span><span class="by">by <b>R4F4</b></span></span></div>
-      <div class="hacts"><button class="btn sm inst" data-a="convidar" id="btnConv" title="Convidar amigo" aria-label="Convidar amigo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Convidar amigo</span></button><button class="btn sm inst" data-a="instalar" id="btnInst" title="Instalar no celular" aria-label="Instalar no celular"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span>Instalar no celular</span></button><button class="btn sm olho" data-a="olho" id="btnOlho" title="Ocultar / mostrar valores" aria-label="Ocultar ou mostrar valores"></button></div>
+      <div class="hacts"><button type="button" class="btn sm hdicab" data-a="dicas" id="btnDica" title="Dicas" aria-label="Dicas para guardar e investir"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></button><button class="btn sm inst" data-a="convidar" id="btnConv" title="Convidar amigo" aria-label="Convidar amigo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Convidar amigo</span></button><button class="btn sm inst" data-a="instalar" id="btnInst" title="Instalar no celular" aria-label="Instalar no celular"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span>Instalar no celular</span></button><button class="btn sm olho" data-a="olho" id="btnOlho" title="Ocultar / mostrar valores" aria-label="Ocultar ou mostrar valores"></button></div>
     </div>
     <div class="top">
       <div class="tleft"><h1 id="titulo"></h1><button type="button" class="nivel" id="nivel" data-a="conquistas" style="display:none" aria-label="Meu nível e conquistas"></button></div>
@@ -967,8 +976,7 @@ function defaultState() {
         d('Aluguel', 'aluguel', 10), d('Mercado', 'mercado', 10), d('Cartão de crédito', 'cartao', 10),
         d('Conta de luz', 'energia', 15), d('Conta de água', 'agua', 15), d('Internet', 'internet', 20),
         d('Celular', 'telefone', 20), d('Streaming (Netflix, Spotify...)', 'streaming', 20),
-        d('Transporte / Combustível', 'transporte', 5), d('Plano de saúde', 'saude', 10),
-        d('Lazer', 'lazer', 25), d('Investimento', 'investimento', 6)
+        d('Transporte / Combustível', 'transporte', 5), d('Plano de saúde', 'saude', 10)
       ]
     },
     months: {}, compras: [], anuais: [], objetivos: [], limites: {}
@@ -985,6 +993,17 @@ function normalizar(s) {
   s.dividas = s.dividas || []; s.desafiosFeitos = s.desafiosFeitos || []; s.fechados = s.fechados || {}; s.devem = s.devem || []; s.catsCustom = s.catsCustom || {}; s.diario = s.diario || {}; s.conq = s.conq || {};
   Object.values(s.months).forEach(m => { m.entradas = m.entradas || []; m.despesas = m.despesas || []; m.movs = m.movs || []; m.emerg = m.emerg || []; });
   if ((s.version || 1) < 2) migrarV2(s);
+  if (!s.settings.tplLimpo) {
+    // "Investimento" e "Lazer" fixos sem valor saíram: guardar é pelo botão Guardar, lazer vai no dia a dia (evita contar duas vezes)
+    const fora = s.template.despesas.filter(d => (d.cat === 'investimento' || d.cat === 'lazer') && !(+d.valor > 0)).map(d => d.id);
+    if (fora.length) {
+      s.template.despesas = s.template.despesas.filter(d => !fora.includes(d.id));
+      const hoje = new Date(), ym = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0');
+      Object.keys(s.months).forEach(k => { if (k >= ym) s.months[k].despesas = s.months[k].despesas.filter(d => !(fora.includes(d.tpl) && !(+d.valor > 0) && !d.pago)); });
+    }
+    s.settings.tplLimpo = 1;
+  }
+  Object.values(s.months).forEach(m => m.entradas.forEach(e => { if (e.sobra && s.months[e.sobra] && !s.months[e.sobra].levado) s.months[e.sobra].levado = +e.valor || 0; }));
   s.version = 3;
   return s;
 }
@@ -1139,7 +1158,8 @@ function calc(ym) {
   const mv = t => sum(m.movs.filter(x => x.tipo === t));
   const A = mv('aplicar'), R = mv('resgatar'), RD = mv('reserva_dep'), RS = mv('reserva_saque'), OD = mv('obj_dep'), OS = mv('obj_saque');
   const saidas = D + emC, sobra = E - saidas;
-  const livre = sobra - A + R - RD + RS - OD + OS;
+  const LV = +m.levado || 0; // sobra levada para o mês seguinte
+  const livre = sobra - A + R - RD + RS - OD + OS - LV;
   const pagas = sum(m.despesas.filter(d => d.pago));
   return { m, E, D, emC, emR, A, R, RD, RS, OD, OS, saidas, sobra, livre, pagas, aplicLiq: A - R, resLiq: RD - RS - emR, objLiq: OD - OS };
 }
@@ -1403,7 +1423,8 @@ function alertas() {
   }
   const temDados = Object.keys(state.months).length > 0, ult = state.settings.ultimoBackup;
   const dias = ult ? Math.floor((Date.now() - ult) / 864e5) : null;
-  if (temDados && (dias === null || dias >= 15))
+  const naNuvem = !!(state.settings.logou || (typeof SYNC !== 'undefined' && SYNC.user));
+  if (temDados && !naNuvem && (dias === null || dias >= 15))
     out.push(['b', `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>${dias === null ? 'Você ainda não fez nenhum backup dos seus dados.' : `Seu último backup foi há ${dias} dias.`} Leva 2 segundos e evita perder tudo.`, '<button class="btn sm" data-a="exportar">Fazer backup agora</button>']);
   return out;
 }
@@ -1469,20 +1490,20 @@ function contasDados(m) {
   const hoje = todayISO();
   const contas = m.despesas.filter(d => d.tpl || d.src || !d.pago)
     .sort((x, y) => (x.pago - y.pago) || String(x.data).localeCompare(String(y.data)));
-  const pagas = contas.filter(d => d.pago).length, falta = sum(contas.filter(d => !d.pago));
+  const comValor = contas.filter(d => d.valor > 0), total = comValor.length, pagas = comValor.filter(d => d.pago).length, falta = sum(contas.filter(d => !d.pago));
   const abertas = contas.filter(d => !d.pago && d.valor > 0), lim = addDays(hoje, 3);
   const nVenc = abertas.filter(d => d.data < hoje).length, nLogo = abertas.filter(d => d.data >= hoje && d.data <= lim).length;
   const selos = nVenc || nLogo ? `<div class="selos">${nVenc ? `<span class="selo r">${ic('alert')}${nVenc} vencida${nVenc > 1 ? 's' : ''}</span>` : ''}${nLogo ? `<span class="selo y">${ic('clock')}${nLogo} vence${nLogo > 1 ? 'm' : ''} logo</span>` : ''}</div>` : '';
   const quando = d => d.pago ? '<small>Paga</small>' : !(d.valor > 0) ? '<small class="today">Toque para colocar o valor</small>'
     : d.data < hoje ? `<small class="late">Venceu ${fmtData(d.data)}</small>` : d.data === hoje ? '<small class="today">Vence hoje</small>' : `<small>Vence ${fmtData(d.data)}</small>`;
-  return { hoje, contas, pagas, falta, nVenc, nLogo, selos, quando };
+  return { hoje, contas, total, pagas, falta, nVenc, nLogo, selos, quando };
 }
 function contasMesHTML() {
   if (!state.months[cur] && cur >= todayYM() && state.settings.onboarded) aplicarModelo(cur);
   const m = state.months[cur]; if (!m) return '';
-  const { contas, pagas, falta, selos, quando } = contasDados(m);
+  const { contas, total, pagas, falta, selos, quando } = contasDados(m);
   return `  <div class="card" style="margin-bottom:16px">
-    <h3><span>Contas de ${ymLabel(cur)}</span><span class="muted small">${pagas} de ${contas.length} paga${contas.length === 1 ? '' : 's'}</span></h3><div class="small muted" style="margin:-6px 0 8px">Marque a caixinha quando pagar.</div>${selos}
+    <h3><span>Contas de ${ymLabel(cur)}</span><span class="muted small">${total ? `${pagas} de ${total} paga${total === 1 ? '' : 's'}` : ''}</span></h3><div class="small muted" style="margin:-6px 0 8px">Marque a caixinha quando pagar.</div>${selos}
     ${contas.length ? `<div class="contas">${contas.map(d => `<div class="conta ${d.pago ? 'paga' : ''}">
       <input type="checkbox" data-chk="${d.id}" ${d.pago ? 'checked' : ''} aria-label="Marcar ${esc(d.desc)} como paga">
       ${cico(catD(d.cat))}
@@ -2432,7 +2453,7 @@ function atualizarTrofeu() {
   const n = Object.entries(state.conq || {}).filter(([id, x]) => CONQ_ID[id] && !x.v).length;
   b.textContent = n === 1 ? '1 nova' : n + ' novas'; b.classList.toggle('on', n > 0);
   const nv = $('#nivel');
-  if (nv) { const L = nivelAtual(), hu = humorPlanta(); nv.className = 'nivel ' + hu; nv.innerHTML = `<span class="ne">${nivSvg(L.n, 18)}</span>Nível ${L.i + 1}${mobile() ? '' : ' · ' + L.n[0]}${hu === 'murcha' ? `<span class="sede">${ic('droplet')}</span>` : ''}`; nv.style.display = view === 'resumo' && state.settings.onboarded ? '' : 'none'; }
+  if (nv) { const L = nivelAtual(), hu = humorPlanta(); nv.className = 'nivel ' + hu; nv.innerHTML = `<span class="ne">${nivSvg(L.n, 18)}</span>Nível ${L.i + 1}${mobile() ? '' : ' · ' + L.n[0]}${n ? `<span class="nnov">${n}</span>` : ''}${hu === 'murcha' ? `<span class="sede">${ic('droplet')}</span>` : ''}`; nv.style.display = view === 'resumo' && state.settings.onboarded ? '' : 'none'; }
 }
 function checarConquistas() {
   if (!state.settings.onboarded || onb || tourAtivo || !state.settings.tourOk) return;
@@ -2975,7 +2996,7 @@ const TOUR = [
   ['.hx', 'Quanto você pode gastar hoje', 'Este é o número mais importante do app: quanto dá para gastar <b>hoje</b> sem atrapalhar o mês. Ele muda sozinho conforme você lança seus gastos.'],
   ['#fab', 'Gastou? Toque no +', 'Digite o valor e toque no tipo do gasto (mercado, lanche, transporte...). <b>Pronto, está lançado.</b>'],
   ['.nav [data-v="aplicacao"]', 'Guardar dinheiro', 'Aqui você guarda dinheiro para a <b>reserva de emergência</b> e para os seus <b>sonhos</b>.'],
-  ['#fabTrof', 'Suas conquistas', 'Cada passo vira uma medalha e dá pontos. Com os pontos você sobe de nível: da semente até a floresta próspera.']
+  ['#fabTrof|#nivel', 'Suas conquistas', 'Cada passo vira uma medalha e dá pontos. Com os pontos você sobe de nível: da semente até a floresta próspera.']
 ];
 function tourIniciar() {
   if (tourAtivo || onb) return;
@@ -2984,7 +3005,7 @@ function tourIniciar() {
 }
 function tourMostrar() {
   let ov = $('#tour'); if (!ov) { ov = document.createElement('div'); ov.id = 'tour'; document.body.appendChild(ov); }
-  const [sel, tit, txt] = TOUR[tourI], el = document.querySelector(sel);
+  const [sel, tit, txt] = TOUR[tourI], el = sel.split('|').map(q => document.querySelector(q)).find(e => e && e.getClientRects().length) || null;
   if (!el || !el.getClientRects().length) { if (tourI < TOUR.length - 1) { tourI++; return tourMostrar(); } return tourFim(); }
   const fixo = getComputedStyle(el).position === 'fixed' || el.closest('aside');
   if (fixo) window.scrollTo(0, 0); else el.scrollIntoView({ block: 'center' });
@@ -3222,7 +3243,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v61';
+const APP_VER = 'prospero-v62';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -4443,6 +4464,7 @@ Object.assign(ACT, {
     const antes = JSON.stringify(state), ym = todayYM(), nome = MESES[+s.prev.slice(5) - 1].toLowerCase();
     if (!state.months[ym]) aplicarModelo(ym);
     getM(ym).entradas.push({ id: uid(), desc: 'Sobra de ' + nome, cat: 'outros', valor: s.v, data: ym + '-01', sobra: s.prev });
+    getM(s.prev).levado = r2((+getM(s.prev).levado || 0) + s.v);
     state.settings.sobraLevada = { ...(state.settings.sobraLevada || {}), [s.prev]: 1 };
     cur = ym; save(); render(); vib(25);
     oferecerDesfazer(antes, `${BRL.format(s.v)} de ${nome} agora contam em ${MESES[+ym.slice(5) - 1].toLowerCase()}.`);
