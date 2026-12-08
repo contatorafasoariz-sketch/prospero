@@ -231,7 +231,7 @@
   .ob-feats .sb{width:36px;height:36px}
   .ob-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:24px}
   .ob-foot .btn.p{padding:11px 20px;font-size:14px}
-  .ob-inst .steps{margin:16px 0 0} .ob-inst .btn.p{width:100%}
+  .ob-tabs{margin:18px 0 0} .ob-inst .steps{margin:14px 0 0} .ob-inst .btn.p{width:100%}
   .ob-link{all:unset;cursor:pointer;color:var(--brand);font-weight:600;font-size:13px}
   .ob-link:hover{text-decoration:underline}
   .ob-add{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -2218,7 +2218,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v35';
+const APP_VER = 'prospero-v36';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -2321,9 +2321,10 @@ function renderOnb() {
   let body = '';
   if (st === -1) body = `<div class="ob-hero"><img src="icons/logo.svg" alt=""><h2>Boas-vindas ao Próspero</h2>
       <p class="ob-sub" style="margin-bottom:0">Primeiro, coloque o Próspero na tela de início do seu celular. Ele abre como um app, sem ocupar espaço.</p></div>
+    <div class="tabs ob-tabs"><button type="button" class="${onb.aba === 'android' ? 'on' : ''}" data-a="onbAba" data-id="android">Android</button><button type="button" class="${onb.aba === 'ios' ? 'on' : ''}" data-a="onbAba" data-id="ios">iPhone</button></div>
     <div class="ob-inst">${passosInstalar(onb.aba)}</div>
     <div class="hint" style="margin:12px 0 0">Depois de instalar, <b>abra o Próspero pelo ícone roxo</b> na tela de início para criar sua conta.</div>
-    <div class="ob-foot"><div style="display:flex;flex-direction:column;gap:10px"><button class="ob-link" data-a="onbAba">${ic('smartphone')} ${onb.aba === 'ios' ? 'Meu celular é Android' : 'Meu celular é iPhone'}</button><button class="ob-link" data-a="onbNoNavegador">Continuar no navegador</button></div></div>`;
+    <div class="ob-foot"><div style="display:flex;flex-direction:column;gap:10px"><button class="ob-link" data-a="onbNoNavegador">Continuar no navegador</button></div></div>`;
   if (st === 0) body = `<div class="ob-hero"><img src="icons/logo.svg" alt=""><h2>Boas-vindas ao Próspero</h2>
       <p class="ob-sub" style="margin-bottom:0">Seu dinheiro organizado, sem complicação. Leva 1 minuto.</p></div>
     <div class="ob-feats">
@@ -2395,7 +2396,7 @@ Object.assign(ACT, {
   onbPular: () => concluirOnb(true),
   onbFim: () => concluirOnb(false),
   onbBackup: () => $('#fileImport').click(),
-  onbAba: () => { onb.aba = onb.aba === 'ios' ? 'android' : 'ios'; renderOnb(); },
+  onbAba: id => { onb.aba = id; renderOnb(); },
   onbNoNavegador: () => { onb.step = 0; renderOnb(); },
   onbGoogle: async (id, el) => {
     el.disabled = true;
