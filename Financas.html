@@ -420,6 +420,8 @@
   /* ===== Prosperar ===== */
   .sonho{padding:12px 0;border-top:1px solid var(--line2)} .sonho:first-of-type{border-top:none;padding-top:2px}
   .sonho .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .pdd{color:var(--brand);font-weight:600} .pdd b{color:var(--brand);font-weight:800;background:color-mix(in srgb,var(--brand) 12%,transparent);padding:1px 6px;border-radius:7px;white-space:nowrap}
+  body.dark .pdd,body.dark .pdd b{color:#c4b5fd}
   .stit{display:inline-flex;align-items:center;gap:8px;min-width:0;padding:7px 14px 7px 10px;border-radius:12px;font-weight:800;font-size:15px;background:color-mix(in srgb,var(--c) 15%,#fff);color:color-mix(in srgb,var(--c) 75%,#000);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .stit .i{width:17px;height:17px;flex:none}
   body.dark .stit{background:color-mix(in srgb,var(--c) 26%,#1d1b2e);color:color-mix(in srgb,var(--c) 45%,#fff)}
@@ -912,7 +914,7 @@ function sonhosHTML() {
     if (saldo >= alvo && alvo > 0) plano = `<b class="pos">Sonho alcançado!</b>`;
     else if (o.prazo && mesesEntre(cur, o.prazo) >= 0) {
       const n = mesesEntre(cur, o.prazo) + 1, porMes = (alvo - saldo) / n, porDia = porMes * 12 / 365;
-      plano = `Para chegar lá em <b>${ymLabel(o.prazo)}</b>, guarde <b>${fmt(porMes)} por mês</b> (uns ${fmt(porDia)} por dia).`
+      plano = `Para chegar lá em <b>${ymLabel(o.prazo)}</b>, guarde <b>${fmt(porMes)} por mês</b> <span class="pdd">(uns <b>${fmt(porDia)} por dia</b>)</span>.`
         + (ritmo >= porMes - 0.004 ? ` <b class="pos">Você está no ritmo certo!</b>` : ritmo > 0.004 ? `<br><span class="muted">Hoje você guarda ${fmt(ritmo)} por mês: faltam ${fmt(porMes - ritmo)} por mês.</span>` : '');
     }
     else if (o.prazo) plano = `O prazo (${ymLabel(o.prazo)}) já passou. Toque no lápis para escolher uma nova data.`;
@@ -2232,7 +2234,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v39';
+const APP_VER = 'prospero-v40';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
