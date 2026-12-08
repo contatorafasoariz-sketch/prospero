@@ -1845,7 +1845,6 @@ function vConfig() {
       <h3 style="margin-top:26px">Aparência</h3>
       <div class="tabs" id="cfgTema">${[['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Igual ao celular']].map(([k, l]) => `<button type="button" data-a="tema" data-id="${k}" class="${(s.tema || 'claro') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="hint" style="margin-top:-6px">Automático segue o modo claro/escuro do seu celular ou computador.</div>
-      <div class="flabel" style="margin-bottom:2px">Cor do app <span class="muted small">(novas cores liberam ao subir de nível)</span></div>${coresHTML()}
       <button class="btn p" data-a="saveConfig">Salvar</button>
     </div>
     <div class="card"><h3>Backup dos dados</h3>
@@ -2460,7 +2459,7 @@ function celebrar(ids, nivel) {
   const t = TIER[c[5]], f = $('#mform');
   f.innerHTML = `<div class="cel"><div class="conf">${conf}</div>
     <div class="small" style="font-weight:800;color:#b45309;letter-spacing:.04em">${nivel ? 'VOCÊ SUBIU DE NÍVEL!' : 'NOVA CONQUISTA'}</div>
-    ${nivel ? `<div class="cniv">${nivSvg(nivel, 110)}</div><h3>Nível ${NIVEIS.indexOf(nivel) + 1} · ${nivel[0]}</h3><p>Suas conquistas fizeram você crescer. Continue assim!</p>${(() => { const cr = CORES.find(x => x[2] === NIVEIS.indexOf(nivel)); return cr ? `<p class="small">Você liberou a cor <b>${cr[1]}</b>! <button type="button" class="lk" data-a="cor" data-id="${cr[0]}">Usar agora</button></p>` : ''; })()}<p class="small">E ganhou: <b>${c[2]}</b>${ids.length > 1 ? ` e mais ${ids.length - 1}` : ''}</p>`
+    ${nivel ? `<div class="cniv">${nivSvg(nivel, 110)}</div><h3>Nível ${NIVEIS.indexOf(nivel) + 1} · ${nivel[0]}</h3><p>Suas conquistas fizeram você crescer. Continue assim!</p><p class="small">E ganhou: <b>${c[2]}</b>${ids.length > 1 ? ` e mais ${ids.length - 1}` : ''}</p>`
       : `<div class="cmed2">${trofeu(c, true, 104, false, GRUPO_DE[c[0]] != null ? CONQ_ID[GRUPOS[GRUPO_DE[c[0]]][0][0]][4] : c[4])}</div><h3>${c[2]}</h3><p>${c[3]}</p><p class="small"><b style="color:${t[1]}">${t[0]}</b> · +${t[2]} pontos</p>
     ${ids.length > 1 ? `<p class="small">E mais ${ids.length - 1} conquista${ids.length > 2 ? 's' : ''} nova${ids.length > 2 ? 's' : ''}!</p>` : ''}`}</div>
     <div class="foot" style="margin-top:16px"><button type="button" class="btn" data-a="fecharModal">Continuar</button><button type="button" class="btn p" data-a="conquistas">${ic('trophy')}Ver conquistas</button></div>`;
@@ -2478,7 +2477,6 @@ function abrirConquistas() {
     <div class="nivtrilha">${NIVEIS.map((n, i) => `<button type="button" data-a="nivInfo" data-id="${i}" class="${i < L.i ? 'ja' : i === L.i ? 'on' : ''}" aria-label="Nível ${i + 1}: ${n[0]}">${nivSvg(n, 28)}</button>`).join('')}</div>
     ${humorPlanta() === 'murcha' ? '<div class="nivhumor murcha">Sua plantinha está com sede. Lance seus gastos ou feche o dia para ela voltar a ficar viçosa.</div>' : humorPlanta() === 'viva' ? '<div class="nivhumor">Sua plantinha está feliz: você cuidou do seu dinheiro hoje.</div>' : ''}
     <div class="nivinfo" id="nivInfo">${nivInfoTxt(L.i)}</div>
-    <div class="cqsub2">Cores do app <span class="muted" style="font-weight:400">· suba de nível para liberar</span></div>${coresHTML()}
     <button type="button" class="btn sm" style="width:100%;justify-content:center;margin-top:10px" data-a="desafios">${ic('flag')}${state.desafio ? 'Ver meu desafio de 30 dias' : 'Topa um desafio de 30 dias?'}</button>
     ${prox.length ? `<div class="cqsub">Mais perto de ganhar</div>${prox.map(c => `<div class="cqprox">${trofeu(c, true, 40, true, GRUPO_DE[c[0]] != null ? CONQ_ID[GRUPOS[GRUPO_DE[c[0]]][0][0]][4] : c[4])}<div><b>${c[2]}</b><span>${c[3]}</span><div class="pb"><div style="width:${Math.round(e[c[0]].p * 100)}%"></div></div></div><em>${Math.round(e[c[0]].p * 100)}%</em></div>`).join('')}` : ''}
     <div class="cqsub">Todas as conquistas <span class="muted">· toque para abrir</span></div>
@@ -3153,7 +3151,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v51';
+const APP_VER = 'prospero-v52';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -3689,6 +3687,7 @@ const CORES = [
 ];
 const COR_ROXO = { g1: '#4c1d95', brand: '#6d28d9', brand2: '#7c3aed' };
 function corAtual() {
+  return CORES[0]; // a marca é roxa: as outras cores ficam desligadas
   const c = CORES.find(x => x[0] === state.settings.cor) || CORES[0];
   let L = 0; try { L = nivelAtual().i; } catch (e) { }
   return c[2] <= L ? c : CORES[0];
