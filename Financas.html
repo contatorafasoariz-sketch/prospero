@@ -414,7 +414,10 @@
 
   /* ===== Prosperar ===== */
   .sonho{padding:12px 0;border-top:1px solid var(--line2)} .sonho:first-of-type{border-top:none;padding-top:2px}
-  .sonho .sh{display:flex;justify-content:space-between;align-items:center} .sonho .sh b{font-size:15px}
+  .sonho .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .stit{display:inline-flex;align-items:center;gap:8px;min-width:0;padding:7px 14px 7px 10px;border-radius:12px;font-weight:800;font-size:15px;background:color-mix(in srgb,var(--c) 15%,#fff);color:color-mix(in srgb,var(--c) 75%,#000);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stit .i{width:17px;height:17px;flex:none}
+  body.dark .stit{background:color-mix(in srgb,var(--c) 26%,#1d1b2e);color:color-mix(in srgb,var(--c) 45%,#fff)}
   .sonho .sv{font-size:13px;color:var(--muted);margin:2px 0 6px} .sonho .sv span{font-size:18px;font-weight:800;color:var(--brand)}
   .sonho .sp{font-size:13px;line-height:1.5;margin:8px 0 10px}
   .opcs{display:grid;gap:8px}
@@ -872,9 +875,17 @@ function escolherDestino(guardar) {
   f.onsubmit = e => e.preventDefault();
   $('#modal').classList.remove('hidden');
 }
+const SONHO_CORES = ['#7c3aed', '#0891b2', '#db2777', '#16a34a', '#d97706', '#2563eb'];
+function iconeSonho(nome) {
+  const n = (nome || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const R = [[/viag|disney|ferias|trip|europa|praia|passag|intercamb/, 'plane'], [/carr|moto|carteira|cnh|habilita|veicul/, 'car'], [/casa|apart|apto|imovel|reforma|mudanc/, 'home'],
+    [/casament|noiv|lua de mel|alianc/, 'heart'], [/estud|curso|facul|escola|pos|mba|idioma|ingles/, 'book'], [/celular|iphone|phone|notebook|computador|pc|video ?game|console/, 'smartphone'],
+    [/filho|bebe|nenem|gravid/, 'smile'], [/presente|natal|aniver/, 'gift'], [/negocio|empresa|loja/, 'briefcase'], [/saude|cirurg|dente|tratament/, 'activity'], [/pet|cachorr|gato/, 'paw']];
+  const r = R.find(x => x[0].test(n)); return r ? r[1] : 'star';
+}
 function sonhosHTML() {
   const sonhos = state.objetivos.filter(o => o.id !== 'anuais');
-  const itens = sonhos.map(o => {
+  const itens = sonhos.map((o, idx) => {
     const saldo = saldoObj(o.id), alvo = alvoObj(o), pct = alvo > 0 ? Math.min(100, saldo / alvo * 100) : 0, ritmo = ritmoObj(o.id);
     let plano;
     if (saldo >= alvo && alvo > 0) plano = `<b class="pos">Sonho alcançado!</b>`;
@@ -886,7 +897,8 @@ function sonhosHTML() {
     else if (o.prazo) plano = `O prazo (${ymLabel(o.prazo)}) já passou. Toque no lápis para escolher uma nova data.`;
     else if (ritmo > 0.004) { const n = Math.ceil((alvo - saldo) / ritmo); plano = `Guardando ${fmt(ritmo)} por mês, você chega lá em <b>${ymLabel(addMonth(cur, n))}</b>. Toque no lápis e escolha uma data para ver quanto guardar.`; }
     else plano = 'Comece guardando qualquer valor: cada real conta.';
-    return `<div class="sonho"><div class="sh"><b>${esc(o.nome)}</b><button class="ico" data-a="editObj" data-id="${o.id}" title="Editar">${ic('edit')}</button></div>
+    const cor = SONHO_CORES[idx % SONHO_CORES.length];
+    return `<div class="sonho"><div class="sh"><span class="stit" style="--c:${cor}">${ic(iconeSonho(o.nome))}${esc(o.nome)}</span><button class="ico" data-a="editObj" data-id="${o.id}" title="Editar">${ic('edit')}</button></div>
       <div class="sv"><span>${fmt(saldo)}</span> de ${fmt(alvo)} · ${pct.toFixed(0)}%</div>
       <div class="bar vi"><div style="width:${pct}%"></div></div>
       <div class="sp">${plano}</div>
@@ -2169,7 +2181,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v28';
+const APP_VER = 'prospero-v29';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
