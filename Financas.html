@@ -293,6 +293,8 @@
   .inv summary .chv{margin-left:auto;transition:.2s} .inv[open] summary .chv{transform:rotate(180deg)}
   .inv .ib{padding:0 14px 12px;font-size:13.5px;line-height:1.6}
   .inv .ib ul{margin:6px 0 0;padding-left:18px}
+  .sig{font-size:12px;color:var(--muted);line-height:1.5;padding:8px 10px;border-left:3px solid var(--brand2);background:var(--panel2);border-radius:0 8px 8px 0;margin-bottom:8px}
+  .sig b{color:var(--text);font-weight:700}
   .aviso{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:10px}
   .qval{display:flex;align-items:center;gap:8px;border:1.5px solid var(--brand2);border-radius:14px;padding:6px 14px;margin-bottom:14px}
   .qval span{font-size:20px;font-weight:700;color:var(--muted)}
@@ -1843,9 +1845,9 @@ function abrirDicas() {
     const inv = (icn, cor, t, sub, html) => `<details class="inv"><summary>${cico(['', cor, icn])}<span>${t}<small>${sub}</small></span>${ic('chevron-down', 'chv')}</summary><div class="ib">${html}</div></details>`;
     corpo = `<p class="dint">Investir é fazer o dinheiro guardado <b>render mais</b>. A ordem que funciona: primeiro a <b>reserva de emergência</b> (em algo que dá para tirar a qualquer hora), depois os objetivos de médio e longo prazo.</p>
       ${inv('shield', '#d97706', 'Por onde começar', 'Reserva de emergência primeiro', `<ul><li>Junte de <b>3 a 6 meses</b> das suas despesas.</li><li>Deixe em algo com <b>resgate diário</b>: Tesouro Selic, CDB com liquidez diária ou o cofrinho do seu banco que rende 100% do CDI.</li><li>Só depois parta para investimentos de prazo maior.</li></ul>`)}
-      ${inv('landmark', '#2563eb', 'Tesouro Direto', 'Empréstimo para o governo. Muito seguro.', `<ul><li><b>Tesouro Selic</b>: acompanha os juros do país, pode tirar quando quiser. Ótimo para a reserva.</li><li><b>Tesouro IPCA+</b>: rende acima da inflação. Bom para aposentadoria e objetivos longos.</li><li><b>Tesouro Prefixado</b>: você já sabe quanto vai receber no vencimento.</li><li>Começa com uns <b>R$ 30</b>. Compre pelo app do seu banco ou de uma corretora, na área <b>Investimentos → Tesouro Direto</b>.</li></ul>`)}
-      ${inv('building', '#16a34a', 'CDB', 'Empréstimo para um banco', `<ul><li>Você empresta para o banco e ele paga juros, geralmente em <b>% do CDI</b> (100% do CDI ou mais é um bom sinal).</li><li>Tem a garantia do <b>FGC</b> até R$ 250 mil por banco.</li><li>Veja a <b>liquidez</b>: “diária” pode tirar quando quiser; “no vencimento” só na data combinada.</li><li>No app do banco: <b>Investimentos → Renda fixa → CDB</b>.</li></ul>`)}
-      ${inv('home', '#0891b2', 'LCI e LCA', 'Sem imposto de renda', `<ul><li>Parecidas com o CDB, mas <b>não pagam imposto de renda</b>.</li><li>Também têm garantia do FGC.</li><li>Costumam ter um prazo mínimo (carência) antes de poder tirar.</li></ul>`)}
+      ${inv('landmark', '#2563eb', 'Tesouro Direto', 'Empréstimo para o governo. Muito seguro.', `<div class="sig"><b>Selic</b> é a taxa básica de juros do Brasil. <b>IPCA</b> é o índice oficial da inflação.</div><ul><li><b>Tesouro Selic</b>: acompanha os juros do país, pode tirar quando quiser. Ótimo para a reserva.</li><li><b>Tesouro IPCA+</b>: rende acima da inflação. Bom para aposentadoria e objetivos longos.</li><li><b>Tesouro Prefixado</b>: você já sabe quanto vai receber no vencimento.</li><li>Começa com uns <b>R$ 30</b>. Compre pelo app do seu banco ou de uma corretora, na área <b>Investimentos → Tesouro Direto</b>.</li></ul>`)}
+      ${inv('building', '#16a34a', 'CDB', 'Empréstimo para um banco', `<div class="sig"><b>CDB</b> = Certificado de Depósito Bancário. <b>CDI</b> = Certificado de Depósito Interbancário, a taxa que serve de régua para a renda fixa. <b>FGC</b> = Fundo Garantidor de Créditos.</div><ul><li>Você empresta para o banco e ele paga juros, geralmente em <b>% do CDI</b> (100% do CDI ou mais é um bom sinal).</li><li>Tem a garantia do <b>FGC</b> até R$ 250 mil por banco.</li><li>Veja a <b>liquidez</b>: “diária” pode tirar quando quiser; “no vencimento” só na data combinada.</li><li>No app do banco: <b>Investimentos → Renda fixa → CDB</b>.</li></ul>`)}
+      ${inv('home', '#0891b2', 'LCI e LCA', 'Sem imposto de renda', `<div class="sig"><b>LCI</b> = Letra de Crédito Imobiliário: o dinheiro financia imóveis. <b>LCA</b> = Letra de Crédito do Agronegócio: o dinheiro financia o campo.</div><ul><li>Parecidas com o CDB, mas <b>não pagam imposto de renda</b>.</li><li>Também têm garantia do FGC.</li><li>Costumam ter um prazo mínimo (carência) antes de poder tirar.</li></ul>`)}
       ${inv('coins', '#7c3aed', 'Poupança', 'Simples, mas rende menos', `<ul><li>Fácil e sem imposto, mas costuma render <b>menos</b> que Tesouro Selic e CDB de 100% do CDI.</li><li>Serve para começar, mas vale migrar quando puder.</li></ul>`)}
       ${inv('percent', '#db2777', 'Imposto de renda', 'Quanto mais tempo, menos imposto', `<ul><li>Tesouro e CDB descontam o imposto <b>só do lucro</b>, na hora do resgate:</li><li>até 6 meses: 22,5% · até 1 ano: 20% · até 2 anos: 17,5% · mais de 2 anos: 15%.</li><li>LCI, LCA e poupança não têm imposto.</li></ul>`)}
       ${inv('trending-up', '#ea580c', 'Ações e fundos', 'Para o longo prazo', `<ul><li>Podem render mais, mas <b>sobem e descem</b>. Só use dinheiro que você não vai precisar por anos.</li><li>Comece depois de ter a reserva pronta e entenda bem antes de investir.</li></ul>`)}
@@ -2306,7 +2308,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v41';
+const APP_VER = 'prospero-v42';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
