@@ -414,6 +414,9 @@
   .sonho .sh{display:flex;justify-content:space-between;align-items:center} .sonho .sh b{font-size:15px}
   .sonho .sv{font-size:13px;color:var(--muted);margin:2px 0 6px} .sonho .sv span{font-size:18px;font-weight:800;color:var(--brand)}
   .sonho .sp{font-size:13px;line-height:1.5;margin:8px 0 10px}
+  .opcs{display:grid;gap:8px}
+  .opc{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;border:1px solid var(--line);border-radius:14px;cursor:pointer;background:var(--panel)}
+  .opc:hover{border-color:var(--brand)} .opc span{flex:1;min-width:0} .opc b{display:block;font-size:15px} .opc small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px} .opc > .i{width:18px;height:18px;color:var(--muted)}
   .sb2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .termo .bar{margin:0}
   .raiox{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:12px;border-radius:12px;background:#fdf2f8;color:#831843;font-size:13px;line-height:1.5}
@@ -844,6 +847,21 @@ function verdeNoMes(ym) {
 function ritmoObj(id) {
   let s = 0; for (let i = 0; i < 3; i++) { const m = state.months[addMonth(cur, -i)]; if (m) m.movs.forEach(x => { if (x.objId === id) s += x.tipo === 'obj_dep' ? x.valor : -x.valor; }); }
   return s / 3;
+}
+function escolherDestino(guardar) {
+  const ac = acumulado(cur), c = calc(cur), so = state.objetivos.filter(o => o.id !== 'anuais');
+  const op = (a, t, icn, cor, tit, sub) => `<button type="button" class="opc" data-a="${a}" data-t="${t}">${cico(['', cor, icn])}<span><b>${tit}</b><small>${sub}</small></span>${ic('chev-right')}</button>`;
+  const f = $('#mform');
+  f.innerHTML = `<h3>${guardar ? 'Guardar dinheiro' : 'Usar dinheiro guardado'}</h3>
+    <p class="small muted" style="margin:-4px 0 12px">${guardar ? (c.livre > 0.004 ? 'Sobrou ' + fmt(c.livre) + ' este mês. ' : '') + 'Onde você quer guardar?' : 'De onde vai sair o dinheiro? Ele volta para a sobra do mês.'}</p>
+    <div class="opcs">
+      ${op('mov', guardar ? 'aplicar' : 'resgatar', 'trending-up', '#16a34a', 'Investir', guardar ? 'Dinheiro que rende, para o futuro' : 'Você tem ' + fmt(ac.ap) + ' investido')}
+      ${op('mov', guardar ? 'reserva_dep' : 'reserva_saque', 'shield', '#d97706', 'Reserva de emergência', guardar ? 'Para imprevistos: saúde, conserto, ficar sem renda' : 'Você tem ' + fmt(ac.rs) + ' na reserva')}
+      ${op('sonhoMov', guardar ? 'obj_dep' : 'obj_saque', 'star', '#7c3aed', 'Sonhos', so.length ? (guardar ? so.map(o => esc(o.nome)).join(', ') : 'Você tem ' + fmt(ac.ob) + ' nos sonhos') : (guardar ? 'Viagem, carro, casa… crie o seu' : 'Nenhum sonho ainda'))}
+    </div>
+    <div class="foot" style="margin-top:14px"><button type="button" class="btn" data-a="fecharModal">Cancelar</button></div>`;
+  f.onsubmit = e => e.preventDefault();
+  $('#modal').classList.remove('hidden');
 }
 function sonhosHTML() {
   const sonhos = state.objetivos.filter(o => o.id !== 'anuais');
@@ -1307,7 +1325,7 @@ function vAplicacao() {
       ${ac.ob > 0.004 ? `<div><span>${cico(['', '#7c3aed', 'star'])}Sonhos</span><b>${fmt(ac.ob)}</b></div>` : ''}
     </div>
     ${c.livre > 0.004 ? `<div class="gsobra">Sobrou <b>${fmt(c.livre)}</b> em ${ymLabel(cur)}. Que tal guardar?</div>` : ''}
-    <div class="r3btns"><button class="sadd g" data-a="mov" data-t="aplicar">${ic('plus')}Guardar dinheiro</button><button class="sadd n" data-a="mov" data-t="resgatar">${ic('rotate')}Usar guardado</button></div>
+    <div class="r3btns"><button class="sadd g" data-a="escolherGuardar">${ic('plus')}Guardar dinheiro</button><button class="sadd n" data-a="escolherUsar">${ic('rotate')}Usar guardado</button></div>
   </div>
   ${sonhosHTML()}
   <div class="card">
@@ -1743,6 +1761,11 @@ const ACT = {
   },
   pagarTodas: () => { getM(cur).despesas.forEach(d => { if (!filtroCat || d.cat === filtroCat) d.pago = true; }); save(); render(); },
 
+  escolherGuardar: () => escolherDestino(true),
+  escolherUsar: () => escolherDestino(false),
+  sonhoMov: (id, el) => { const so = state.objetivos.filter(o => o.id !== 'anuais'), dep = el.dataset.t === 'obj_dep';
+    if (!so.length) { if (dep) ACT.addObj(); else toast('Você ainda não tem sonhos.'); return; }
+    formMov(el.dataset.t, null, so[0].id); },
   mov: (id, el) => formMov(el.dataset.t, null, id),
   editMov: id => { const it = findIn(getM(cur).movs, id); formMov(it.tipo, it); },
   delMov: id => {
@@ -2117,7 +2140,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v25';
+const APP_VER = 'prospero-v26';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
