@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4c1d95">
+<meta name="color-scheme" content="only light">
 <title>Próspero</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -89,6 +90,7 @@
   .card.stat:has(.sadd){display:flex;flex-direction:column} .card.stat:has(.sadd) .sub{margin-bottom:12px} .card.stat .sadd{margin-top:auto}
   .sadd.b{background:#e8f0fe;color:#1d4ed8} .sadd.b:hover{background:#dbe6fd}
   .sadd.r{background:#fdecec;color:#c0262d} .sadd.r:hover{background:#fbdcdc}
+  :root{color-scheme:only light} body.dark{color-scheme:dark}
   body.dark .sadd.b{background:rgba(96,140,255,.16);color:#9db8ff}
   body.dark .sadd.r{background:rgba(255,99,99,.15);color:#ff9b9b}
   .sb{width:32px;height:32px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none}
@@ -641,7 +643,7 @@ function defaultState() {
   const d = (desc, cat, dia) => ({ id: uid(), desc, cat, valor: 0, dia, tipoDia: 'corrido' });
   return {
     version: 3,
-    settings: { metaPct: 20, metaReservaMeses: 6, sabadoUtil: false, ultimoBackup: null, cartaoFech: 3, cartaoVenc: 10, rendPct: 100, cdi: 14.9, tema: 'auto', ocultar: false },
+    settings: { metaPct: 20, metaReservaMeses: 6, sabadoUtil: false, ultimoBackup: null, cartaoFech: 3, cartaoVenc: 10, rendPct: 100, cdi: 14.9, tema: 'claro', temaV: 1, ocultar: false },
     inicial: { aplicacao: 0, reserva: 0 },
     template: {
       entradas: [],
@@ -658,7 +660,9 @@ function defaultState() {
 }
 function normalizar(s) {
   const d = defaultState();
+  const tinhaV = s.settings && s.settings.temaV;
   s.settings = { ...d.settings, ...(s.settings || {}) };
+  if (!tinhaV) { if (s.settings.tema === 'auto') s.settings.tema = 'claro'; s.settings.temaV = 1; }
   s.inicial = { ...d.inicial, ...(s.inicial || {}) };
   s.template = s.template || d.template;
   s.compras = s.compras || []; s.anuais = s.anuais || []; s.objetivos = s.objetivos || []; s.limites = s.limites || {};
@@ -713,7 +717,7 @@ let state = load();
 OCULTO = !!state.settings.ocultar;
 const mqEscuro = window.matchMedia('(prefers-color-scheme: dark)');
 function aplicarTema() {
-  const t = state.settings.tema || 'auto';
+  const t = state.settings.tema || 'claro';
   document.body.classList.toggle('dark', t === 'escuro' || (t === 'auto' && mqEscuro.matches));
 }
 mqEscuro.addEventListener && mqEscuro.addEventListener('change', aplicarTema);
@@ -1549,7 +1553,7 @@ function vConfig() {
       </div>
       <div class="hint">Confira a taxa do CDI no app do seu banco e atualize aqui quando ela mudar. Deixe 0% do CDI para não mostrar o rendimento.</div>
       <h3 style="margin-top:26px">Aparência</h3>
-      <div class="tabs" id="cfgTema">${[['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([k, l]) => `<button type="button" data-a="tema" data-id="${k}" class="${(s.tema || 'auto') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="tabs" id="cfgTema">${[['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Igual ao celular']].map(([k, l]) => `<button type="button" data-a="tema" data-id="${k}" class="${(s.tema || 'claro') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="hint" style="margin-top:-6px">Automático segue o modo claro/escuro do seu celular ou computador.</div>
       <button class="btn p" data-a="saveConfig">Salvar</button>
     </div>
@@ -2218,7 +2222,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v36';
+const APP_VER = 'prospero-v37';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
