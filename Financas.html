@@ -519,7 +519,7 @@
   <header class="head">
     <div class="brandm"><img src="icons/logo.svg" alt=""><span class="wm">Próspero</span><span class="by">by <b>R4F4</b></span></div>
     <div class="top">
-      <div class="tleft"><h1 id="titulo"></h1><button class="btn sm olho" data-a="olho" id="btnOlho" title="Ocultar / mostrar valores" aria-label="Ocultar ou mostrar valores"></button><button class="btn sm inst" data-a="instalar" id="btnInst"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Instalar no celular</button></div>
+      <div class="tleft"><h1 id="titulo"></h1><button class="btn sm olho" data-a="olho" id="btnOlho" title="Ocultar / mostrar valores" aria-label="Ocultar ou mostrar valores"></button><button class="btn sm inst" data-a="instalar" id="btnInst"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Instalar no celular</button><button class="btn sm inst conv" data-a="convidar" id="btnConv"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Convidar amigo</button></div>
       <div class="monthbar" id="monthbar">
         <button class="btn" data-a="prevMonth" title="Mês anterior" aria-label="Mês anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
         <h2 id="mes"></h2>
@@ -1712,6 +1712,15 @@ const csvTxt = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
 const csvNum = v => String(r2(v)).replace('.', ',');
 
 /* ================= Ações ================= */
+/* ================= Convidar amigo ================= */
+const APP_URL = 'https://contatorafasoariz-sketch.github.io/prospero/';
+async function convidarAmigo() {
+  const txt = 'Estou usando o Próspero para organizar meu dinheiro: ele mostra quanto posso gastar por dia e me ajuda a guardar para os meus sonhos. É grátis, experimenta:';
+  if (navigator.share) { try { await navigator.share({ title: 'Próspero', text: txt, url: APP_URL }); } catch (e) { } return; }
+  try { await navigator.clipboard.writeText(txt + ' ' + APP_URL); toast('Convite copiado! Cole no WhatsApp ou onde quiser.'); }
+  catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(txt + ' ' + APP_URL), '_blank'); }
+}
+
 /* ================= Instalar no celular ================= */
 const SITE = 'https://contatorafasoariz-sketch.github.io/prospero/';
 const instalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1752,6 +1761,7 @@ function tutorialInstalar(aba) {
 
 const ACT = {
   instalar: () => tutorialInstalar(),
+  convidar: () => convidarAmigo(),
   instAba: id => tutorialInstalar(id),
   instalarAgora: async () => { if (!promptInstalar) return; promptInstalar.prompt(); const r = await promptInstalar.userChoice; promptInstalar = null; if (r.outcome !== 'accepted') tutorialInstalar('android'); },
   copiarLink: () => {
@@ -2181,7 +2191,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v29';
+const APP_VER = 'prospero-v30';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
