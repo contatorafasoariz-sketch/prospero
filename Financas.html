@@ -1610,6 +1610,7 @@ function render() {
       : `<div class="hx ${c.livre < -0.004 ? 'hneg' : ''}">${ola}<div class="hl">Sobra de ${ymLabel(cur)}</div><div class="hb">${fmt(c.livre)}</div><div class="hs">Entrou ${fmt(c.E)} · Saiu ${fmt(c.saidas)}</div></div>`;
   } else hx.innerHTML = '';
   $('#view').innerHTML = VIEWS[view][3]();
+  if (view === 'config' && !SYNC.user) preFb();
 }
 let _rw; window.addEventListener('resize', () => { clearTimeout(_rw); _rw = setTimeout(render, 200); });
 
@@ -2132,6 +2133,7 @@ const ERROS = {
   'auth/invalid-login-credentials': 'E-mail ou senha incorretos.', 'auth/email-already-in-use': 'Já existe uma conta com esse e-mail. Use "Entrar".',
   'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.', 'auth/invalid-email': 'E-mail inválido.', 'auth/missing-password': 'Digite a senha.',
   'auth/network-request-failed': 'Sem internet. Tente de novo.', 'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos e tente de novo.',
+  'auth/popup-blocked': 'O celular bloqueou a janela do Google. Toque de novo em "Entrar com Google".',
   'auth/operation-not-allowed': 'O login com Google ainda não está ativado.', 'auth/unauthorized-domain': 'Este endereço ainda não está liberado para login com Google.',
   'auth/account-exists-with-different-credential': 'Já existe uma conta com esse e-mail. Entre com e-mail e senha.',
   'permission-denied': 'Sem permissão para acessar os dados desta conta.', 'unavailable': 'Sem conexão com o servidor. Tentando de novo…'
@@ -2150,9 +2152,7 @@ async function fbApi() {
     entrar: (e, p) => U.signInWithEmailAndPassword(auth, e, p),
     criar: (e, p) => U.createUserWithEmailAndPassword(auth, e, p),
     recuperar: e => U.sendPasswordResetEmail(auth, e),
-    google: async () => { const pv = new U.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' });
-      try { return await U.signInWithPopup(auth, pv); }
-      catch (e) { if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) return U.signInWithRedirect(auth, pv); throw e; } },
+    google: () => { const pv = new U.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' }); return U.signInWithPopup(auth, pv); },
     sair: () => U.signOut(auth),
     ler: async u => { const d = await F.getDoc(ref(u)); return d.exists() ? d.data() : null; },
     gravar: (u, dados) => F.setDoc(ref(u), dados),
@@ -2160,6 +2160,14 @@ async function fbApi() {
   };
   return SYNC.api;
 }
+// Carrega o Firebase antes do toque: a janela do Google precisa abrir na hora do clique, senão o celular bloqueia.
+function preFb() { if (!SYNC.api && !SYNC.pre) SYNC.pre = fbApi().catch(() => { SYNC.pre = null; }); }
+function loginGoogle() {
+  const go = () => { const p = SYNC.api.google(); syncIniciar(); return p; };
+  if (SYNC.api) return go();
+  preFb(); return (SYNC.pre || fbApi()).then(go);
+}
+const esperarSync = async () => { for (let i = 0; i < 60 && !(SYNC.user && SYNC.status !== 'sync' && SYNC.status !== 'carregando'); i++) await new Promise(ok => setTimeout(ok, 200)); };
 function syncIniciar() {
   if (SYNC.iniciado) return SYNC.iniciado;
   SYNC.status = 'carregando'; renderSyncUI();
@@ -2222,7 +2230,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v37';
+const APP_VER = 'prospero-v38';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -2290,7 +2298,7 @@ Object.assign(ACT, {
   contaEntrar: () => contaAcao('entrar'),
   contaGoogle: async () => {
     erroConta(''); const bt = document.querySelectorAll('#contaCard .btn'); bt.forEach(b => b.disabled = true);
-    try { await syncIniciar(); const r = await SYNC.api.google(); if (r && r.user) toast('Você entrou com o Google.'); }
+    try { const r = await loginGoogle(); if (r && r.user) toast('Você entrou com o Google.'); }
     catch (x) { bt.forEach(b => b.disabled = false); if (!x || !/popup-closed|cancelled-popup/.test(x.code || '')) erroConta(msgErro(x)); }
   },
   contaCriar: () => contaAcao('criar'),
@@ -2319,7 +2327,7 @@ function abrirOnb() {
 }
 function fecharOnb() { $('#onb').classList.add('hidden'); document.body.style.overflow = ''; onb = null; }
 function renderOnb() {
-  const st = onb.step;
+  const st = onb.step; if (st === 0) preFb();
   const top = `<div class="ob-top"><div class="ob-brand"><img src="icons/logo.svg" alt=""><span class="wm">Próspero</span><span class="by">by <b>R4F4</b></span></div>${st > 0 && st < 3 ? `<button class="ob-skip" data-a="onbPular">Pular por enquanto</button>` : ''}</div>
     ${st >= 0 && st < 3 ? `<div class="ob-dots">${[0, 1, 2].map(i => `<span class="${i <= st ? 'on' : ''}"></span>`).join('')}</div>` : ''}`;
   let body = '';
@@ -2405,8 +2413,8 @@ Object.assign(ACT, {
   onbGoogle: async (id, el) => {
     el.disabled = true;
     try {
-      await syncIniciar(); const r = await SYNC.api.google(); if (!r || !r.user) { el.disabled = false; return; }
-      for (let i = 0; i < 40 && (SYNC.status === 'sync' || SYNC.status === 'carregando'); i++) await new Promise(ok => setTimeout(ok, 200));
+      const r = await loginGoogle(); if (!r || !r.user) { el.disabled = false; return; }
+      await esperarSync();
       if (onb) { // conta nova: segue as perguntas com o nome do Google
         const nm = (r.user.displayName || '').split(' ')[0];
         if (nm && !onb.nome) { onb.nome = nm; state.settings.nome = nm; }
