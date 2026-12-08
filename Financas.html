@@ -496,6 +496,7 @@
   .r3{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)}
   .r3 span{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;font-weight:500}
   .r3 b{font-size:18px;font-variant-numeric:tabular-nums}
+  body:not(.dark) .r3card b.blu{color:#3b82f6} body:not(.dark) .r3card b.neg{color:#ef4444} body:not(.dark) .r3card b.pos{color:#16a34a}
   .r3.tot{border-bottom:none;background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:10px} .r3.tot span{color:var(--brand);font-size:16px;font-weight:800} .r3.tot span .i{width:20px;height:20px} .r3.tot b{font-size:26px;font-weight:800} .r3.tot b.sob{color:var(--brand)}
   body.dark .r3.tot{background:var(--dsoft)} body.dark .r3.tot span,body.dark .r3.tot b.sob{color:var(--t3)}
   .r3btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px} .r3btns .sadd{margin-top:0}
@@ -3155,7 +3156,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v53';
+const APP_VER = 'prospero-v54';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
