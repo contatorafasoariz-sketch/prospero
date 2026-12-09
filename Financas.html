@@ -970,7 +970,7 @@
   .jproj span{display:block;font-size:11.5px;color:var(--muted)} .jproj b{font-size:15px;color:var(--brand)} body.dark .jproj b{color:var(--t3)}
   .jcarta{font-size:15px;font-style:italic;font-weight:600;line-height:1.45;margin-bottom:4px}
   .lnk{all:unset;cursor:pointer;color:var(--brand);font-size:12.5px;font-weight:700;margin-left:6px}
-  .fase h3 b{font-size:15px}
+  .fase h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:13.5px;font-weight:600;color:var(--muted)} .fase h3 b{font-size:15px}
   .fbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 8px}
   .fbar div{display:flex;flex-direction:column;gap:5px;text-align:center} .fbar i{height:7px;border-radius:9px;background:var(--line)}
   .fbar .ok i{background:var(--c);opacity:.45} .fbar .at i{background:var(--c)} .fbar span{font-size:10.5px;color:var(--muted)} .fbar .at span{color:var(--text);font-weight:800}
@@ -1704,7 +1704,7 @@ function vResumo() {
       <table class="tl t-cmp"><thead><tr><th>Categoria</th><th class="num">${ymShort(cur)}</th><th class="num">${ymShort(prev)}</th><th class="num">Variação</th></tr></thead><tbody>
       ${rows.map(r => `<tr><td>${chip(catD(r.k))}</td><td class="num">${fmt(r.a)}</td><td class="num muted">${fmt(r.b)}</td><td class="num ${r.d > 0.004 ? 'delta-up' : r.d < -0.004 ? 'delta-down' : 'muted'}">${Math.abs(r.d) < 0.005 ? '=' : (r.d > 0 ? '▲ ' : '▼ ') + (r.b > 0 ? vr(r.a, r.b) : r.a > 0 ? 'novo' : '-100%')}</td></tr>`).join('')}</tbody></table>`;
   }
-  return `${momentoHTML()}${passosHTML()}${faseHTML()}
+  return `${momentoHTML()}${passosHTML()}
   <div class="card r3card">
     <div class="r3 click" data-a="nav" data-v="lancamentos"><span>${cico(['', '#2563eb', 'wallet'])}Entrou</span><b class="blu">${fmt(c.E)}</b></div>
     <div class="r3 click" data-a="nav" data-v="modelo" data-aba="fixas"><span>${cico(['', '#dc2626', 'receipt'])}Contas e gastos</span><b class="neg">${fmt(c.saidas)}</b></div>
@@ -3444,7 +3444,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v81';
+const APP_VER = 'prospero-v82';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -5135,13 +5135,15 @@ function abrirJornada() {
   const prim = ks.length ? gm(ks[0]) : null, ini = ks.length ? Math.max(0, (() => { const a = acumulado(ks[0]); return a.ap + a.rs + a.ob - gm(ks[0]); })()) : null;
   const media = mediaSaidas(todayYM()), resM = media > 0 ? ac.rs / media : 0;
   const ad = (antes, hoje, t) => `<div class="jad"><span>${t}</span><div><em>${antes}</em>${ic('chev-right')}<b>${hoje}</b></div></div>`;
-  const vit = [[semanasSeguidas(), 'semanas seguidas', 'flame'], [nLancamentos(), 'lançamentos anotados', 'list'], [Object.keys(state.conq || {}).length, 'troféus', 'trophy'], [Object.keys(state.settings.aulas || {}).length, 'aulas assistidas', 'book'],
+  const nSem = semanasSeguidas(), vit = [[nSem, nSem === 1 ? 'semana cuidando' : 'semanas seguidas', 'flame'], [nLancamentos(), 'lançamentos anotados', 'list'], [Object.keys(state.conq || {}).length, 'troféus', 'trophy'], [Object.keys(state.settings.aulas || {}).length, 'aulas assistidas', 'book'],
     [(state.desafiosFeitos || []).length, 'desafios vencidos', 'flag'], [(state.dividas || []).filter(d => !(d.saldo > 0.004)).length, 'dívidas quitadas', 'check-circle'],
     [state.objetivos.filter(o => o.id !== 'anuais' && alvoObj(o) > 0 && saldoObj(o.id) >= alvoObj(o) - 0.004).length, 'sonhos realizados', 'star']].filter(x => x[0] > 0);
   const cf = state.settings.cartaFut;
   const f = $('#mform');
   f.innerHTML = `<div class="jhead"><div class="jpl">${nivSvg(L.n, 64)}</div><div><h3 style="margin:0">Sua jornada</h3><span>Desde ${fmtDataLonga(desde)} · ${dias} ${dias === 1 ? 'dia' : 'dias'} cuidando do seu dinheiro</span></div></div>
     <div class="jfrase">${NIV_FRASE[L.i]}</div>
+    <div class="jsec">Sua fase</div>
+    ${faseHTML()}
     <div class="jsec">Antes e depois</div>
     <div class="jcard">
       ${prim != null ? ad(fmtC(Math.round(prim)), fmtC(Math.round(rt)), 'Guardava por mês') : ''}
@@ -5222,13 +5224,11 @@ function faseInfo() {
   return { i, p };
 }
 function faseHTML() {
-  if (cur !== todayYM() || passosHTML()) return '';
-  const { i, p } = faseInfo(), F = FASES[i], sem = semanasSeguidas();
-  return `<div class="card fase"><h3><span>${ic('target')} Sua fase</span><b style="color:${F[2]}">${F[0]}</b></h3>
+  const { i, p } = faseInfo(), F = FASES[i];
+  return `<div class="jcard fase"><h3><span>Você está em</span><b style="color:${F[2]}">${F[0]}</b></h3>
     <div class="fbar">${FASES.map((f, k) => `<div class="${k < i ? 'ok' : k === i ? 'at' : ''}" style="--c:${f[2]}"><i></i><span>${f[0]}</span></div>`).join('')}</div>
     <p class="fdesc">${F[1]}</p>
-    <button type="button" class="fprox" ${p[2]}><span><small>Seu próximo passo</small><b>${p[0]}</b><em>${p[1]}</em></span>${ic('chev-right')}</button>
-    ${sem >= 2 ? `<div class="fsem">${ic('flame')}<span><b>${sem} semanas seguidas</b> cuidando do seu dinheiro</span></div>` : ''}</div>`;
+    <button type="button" class="fprox" data-a="faseIr"><span><small>Seu próximo passo</small><b>${p[0]}</b><em>${p[1]}</em></span>${ic('chev-right')}</button></div>`;
 }
 // Semanas seguidas com algum registro (a semana atual não quebra a sequência enquanto não acabou)
 function semanasSeguidas() {
@@ -5276,6 +5276,7 @@ function abrirVolta(dias) {
 Object.assign(ACT, {
   aulaSugNao: id => { const s = state.settings; s.aulaSugNao = s.aulaSugNao || {}; s.aulaSugNao[id] = 1; s.aulaSugDia = todayISO(); save(); render(); },
   aulaSugVer: id => { ACT.aulaAbrir(id); },
+  faseIr: () => { const { p } = faseInfo(); closeModal(); const d = document.createElement('div'); d.style.display = 'none'; d.innerHTML = `<button type="button" ${p[2]}></button>`; document.body.appendChild(d); setTimeout(() => { d.firstChild.click(); d.remove(); }, 50); },
   voltaLancar: () => { closeModal(); setTimeout(() => ACT.rapido(), 200); }
 });
 // Sempre abre no Resumo do mês atual. Primeiro uso: boas-vindas.
