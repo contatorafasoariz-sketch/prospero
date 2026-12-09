@@ -950,6 +950,26 @@
   #aula .adica{text-align:center;font-size:12.5px;opacity:.7}
   #aula .aok1{background:#fff;color:#5b21b6;justify-content:center;font-weight:800;border:0} #aula .aprox{background:rgba(255,255,255,.14);color:#fff;justify-content:center;border:0;font-weight:600}
   #aula .aprox .i{margin:0 0 0 4px}
+  .nivfrase{font-size:13.5px;font-weight:600;color:var(--brand);background:var(--brandSoft);border-radius:12px;padding:9px 12px;margin:0 0 8px;line-height:1.45} body.dark .nivfrase{background:var(--dsoft);color:var(--t3)}
+  .gfut{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.14);font-size:13px;line-height:1.35}
+  .gfut .i{width:16px;height:16px;flex:none} .gfut span{flex:1} .gfut b{color:#bbf7d0}
+  .momento .cfq{display:block;font-style:italic;color:var(--text);font-weight:600;margin:2px 0 4px}
+  .jhead{display:flex;gap:12px;align-items:center;margin-bottom:10px} .jhead span{font-size:12.5px;color:var(--muted)}
+  .jpl{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--soft),#fef3c7);display:flex;align-items:center;justify-content:center;flex:none} body.dark .jpl{background:linear-gradient(135deg,var(--dsoft),#3a2a0a)}
+  .jfrase{font-size:15px;font-weight:700;line-height:1.4;color:var(--brand);margin:4px 0 6px} body.dark .jfrase{color:var(--t3)}
+  .jsec{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 7px}
+  .jcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px} .jcard p{margin:0 0 8px;font-size:13.5px;line-height:1.5} .jcard small{color:var(--muted);font-size:12px}
+  .jad{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;font-size:13.5px} .jad+.jad{border-top:1px solid var(--line)}
+  .jad>span{color:var(--muted)} .jad div{display:flex;align-items:center;gap:6px;white-space:nowrap} .jad em{font-style:normal;color:var(--muted)} .jad .i{width:14px;height:14px;color:var(--muted)} .jad b{color:#16a34a}
+  .jvit{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .jvit div{border:1px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .jvit .i{width:17px;height:17px;color:var(--brand)} .jvit b{font-size:18px} .jvit span{font-size:11px;color:var(--muted);line-height:1.25}
+  .jeco{display:flex;gap:8px;align-items:center;margin-top:8px;background:#ecfdf5;color:#065f46;border-radius:12px;padding:9px 12px;font-size:13px} body.dark .jeco{background:#0f2a20;color:#a7f3d0} .jeco .i{width:17px;height:17px;flex:none}
+  .jproj{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+  .jproj div{background:var(--brandSoft);border-radius:12px;padding:9px 6px;text-align:center} body.dark .jproj div{background:var(--dsoft)}
+  .jproj span{display:block;font-size:11.5px;color:var(--muted)} .jproj b{font-size:15px;color:var(--brand)} body.dark .jproj b{color:var(--t3)}
+  .jcarta{font-size:15px;font-style:italic;font-weight:600;line-height:1.45;margin-bottom:4px}
+  .lnk{all:unset;cursor:pointer;color:var(--brand);font-size:12.5px;font-weight:700;margin-left:6px}
 </style>
 </head>
 <body>
@@ -1370,7 +1390,7 @@ function sonhosHTML() {
       const n = mesesEntre(cur, o.prazo) + 1, porMes = (alvo - saldo) / n;
       ch.push(['v', `${fmtC(porMes)}/mês`], ['n', `Faltam ${n} ${n === 1 ? 'mês' : 'meses'}`]);
       if (ritmo >= porMes - 0.004) ch.push(['g', 'No ritmo certo']);
-      else if (ritmo > 0.004) ex.push(`Hoje você guarda ${fmt(ritmo)} por mês: faltam ${fmt(porMes - ritmo)} por mês.`);
+      else if (ritmo > 0.004) ex.push(`Hoje você guarda ${fmt(ritmo)} por mês: faltam ${fmt(porMes - ritmo)} por mês. Nesse ritmo, chega em <b>${ymLabel(addMonth(cur, Math.ceil((alvo - saldo) / ritmo))).toLowerCase()}</b>.`);
     }
     else if (o.prazo) ex.push(`O prazo (${ymLabel(o.prazo)}) já passou. Toque no lápis para escolher uma nova data.`);
     else if (ritmo > 0.004) { const n = Math.ceil((alvo - saldo) / ritmo); ch.push(['n', `Chega em ${ymShort(addMonth(cur, n))}`]); ex.push('Toque no lápis e escolha uma data para ver quanto guardar por mês.'); }
@@ -1388,7 +1408,7 @@ function reservaHTML(ac) {
   const media = mediaSaidas(cur), metaM = +state.settings.metaReservaMeses || 0, meses = media > 0 ? ac.rs / media : 0, base = metaM || 6, pct = Math.min(100, meses / base * 100);
   if (media <= 0) return `<div class="small muted" style="line-height:1.5">Dinheiro separado para imprevistos: conserto, saúde, ficar sem renda. Lance suas despesas para ver quanto tempo ela cobre.</div>`;
   const ok = meses >= base - 1e-9, falta = media * base - ac.rs;
-  const tit = ac.rs < 0.005 ? 'Ainda está vazia' : `Cobre ${cobTxt(meses)} de gastos`;
+  const tit = ac.rs < 0.005 ? 'Ainda está vazia' : `Se a renda parar, você vive ${cobTxt(meses)}`;
   const sub = ok ? '<b class="pos">Você está protegido!</b> Ela cobre o que precisa.'
     : metaM ? `A meta é ${metaM} ${metaM == 1 ? 'mês' : 'meses'} (${fmt(media * metaM)}).`
     : `O ideal são 6 meses (${fmt(media * 6)}). Mude a meta em Mais → Configurações.`;
@@ -2103,7 +2123,7 @@ function render() {
   const navBtn = k => `<button data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${mob ? VIEWS[k][2] : VIEWS[k][1]}</span></button>`;
   $('#nav').innerHTML = (mob ? PRINCIPAIS : Object.keys(VIEWS)).map(navBtn).join('')
     + (mob ? `<button data-a="mais" class="${PRINCIPAIS.includes(view) ? '' : 'on'}">${ic('more')}<span>Mais</span></button>` : '');
-  $('#titulo').textContent = view === 'resumo' && state.settings.nome ? 'Olá, ' + state.settings.nome : VIEWS[view][1];
+  $('#titulo').textContent = view === 'resumo' && state.settings.nome ? saudacao() + ', ' + state.settings.nome : VIEWS[view][1];
   $('#btnInst').style.display = instalado() ? 'none' : '';
   $('#btnOlho').innerHTML = ic(OCULTO ? 'eye-off' : 'eye');
   $('#mes').textContent = mob ? ymShort(cur) : cap1(ymLabel(cur));
@@ -2351,6 +2371,7 @@ const CONQ = [
   ['g500', 'guardar', 'R$ 500 guardados', 'Somou R$ 500 guardados.', 'coins', 2, X => [X.guardTot, 500]],
   ['g1000', 'guardar', 'R$ 1.000 guardados', 'Somou R$ 1.000 guardados.', 'coins', 3, X => [X.guardTot, 1000]],
   ['g5000', 'guardar', 'R$ 5.000 guardados', 'Somou R$ 5.000 guardados.', 'award', 4, X => [X.guardTot, 5000]],
+  ['g10k', 'guardar', 'R$ 10.000 guardados', 'Somou R$ 10.000 guardados.', 'award', 4, X => [X.guardTot, 10000]],
   ['guardou', 'guardar', 'Primeiro guardado', 'Guardou dinheiro pela primeira vez.', 'repeat', 1, X => [X.nDep, 1]],
   ['dep10', 'guardar', 'Dez depósitos', 'Guardou dinheiro 10 vezes.', 'repeat', 2, X => [X.nDep, 10]],
   ['dep50', 'guardar', 'Cinquenta depósitos', 'Guardou dinheiro 50 vezes.', 'repeat', 3, X => [X.nDep, 50]],
@@ -2654,7 +2675,7 @@ function trofeu(c, g, px, semTxt, icn) {
 // Conquistas do mesmo objetivo viram um troféu que evolui (bronze → diamante)
 // [ids em ordem, nome, unidade do "faltam"]
 const GRUPOS = [
-  [['g100', 'g500', 'g1000', 'g5000'], 'Dinheiro guardado', 'R$'],
+  [['g100', 'g500', 'g1000', 'g5000', 'g10k'], 'Dinheiro guardado', 'R$'],
   [['guardou', 'dep10', 'dep50', 'dep100'], 'Depósitos', ['depósito', 'depósitos']],
   [['tx5', 'tx10', 'tx20', 'tx30'], 'Parte do que ganha', '%'],
   [['seq2', 'seq3', 'seq6', 'seq12'], 'Guardando todo mês', ['mês', 'meses']],
@@ -2708,13 +2729,14 @@ function cqItemHTML(it, e) {
 }
 function celebrar(ids, nivel) {
   vib([30, 60, 30]);
+  const mk = !nivel && ids.find(id => MARCOS[id]); if (mk) ids = [mk, ...ids.filter(x => x !== mk)];
   const c = CONQ_ID[ids[0]], cores = ['#7c3aed', '#f59e0b', '#16a34a', '#db2777', '#2563eb', '#fcd34d'];
-  const conf = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${cores[i % cores.length]};animation-delay:${(i % 7) * 0.12}s"></i>`).join('');
+  const conf = Array.from({ length: mk ? 60 : 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${cores[i % cores.length]};animation-delay:${(i % 7) * 0.12}s"></i>`).join('');
   const t = TIER[c[5]], f = $('#mform');
   f.innerHTML = `<div class="cel"><div class="conf">${conf}</div>
-    <div class="small" style="font-weight:800;color:#b45309;letter-spacing:.04em">${nivel ? 'VOCÊ SUBIU DE NÍVEL!' : 'NOVA CONQUISTA'}</div>
-    ${nivel ? `<div class="cniv">${nivSvg(nivel, 110)}</div><h3>Nível ${NIVEIS.indexOf(nivel) + 1} · ${nivel[0]}</h3><p>Suas conquistas fizeram você crescer. Continue assim!</p><p class="small">E ganhou: <b>${c[2]}</b>${ids.length > 1 ? ` e mais ${ids.length - 1}` : ''}</p>`
-      : `<div class="cmed2">${trofeu(c, true, 104, false, GRUPO_DE[c[0]] != null ? CONQ_ID[GRUPOS[GRUPO_DE[c[0]]][0][0]][4] : c[4])}</div><h3>${c[2]}</h3><p>${c[3]}</p><p class="small"><b style="color:${t[1]}">${t[0]}</b> · +${t[2]} pontos</p>
+    <div class="small" style="font-weight:800;color:${mk ? '#16a34a' : '#b45309'};letter-spacing:.04em">${nivel ? 'VOCÊ SUBIU DE NÍVEL!' : mk ? 'MARCO DE PROSPERIDADE' : 'NOVA CONQUISTA'}</div>
+    ${nivel ? `<div class="cniv">${nivSvg(nivel, 110)}</div><h3>Nível ${NIVEIS.indexOf(nivel) + 1} · ${nivel[0]}</h3><p>${NIV_FRASE[NIVEIS.indexOf(nivel)] || 'Suas conquistas fizeram você crescer. Continue assim!'}</p><p class="small">E ganhou: <b>${c[2]}</b>${ids.length > 1 ? ` e mais ${ids.length - 1}` : ''}</p>`
+      : `<div class="cmed2">${trofeu(c, true, 104, false, GRUPO_DE[c[0]] != null ? CONQ_ID[GRUPOS[GRUPO_DE[c[0]]][0][0]][4] : c[4])}</div><h3>${c[2]}</h3><p>${mk ? MARCOS[mk] : c[3]}</p><p class="small"><b style="color:${t[1]}">${t[0]}</b> · +${t[2]} pontos</p>
     ${ids.length > 1 ? `<p class="small">E mais ${ids.length - 1} conquista${ids.length > 2 ? 's' : ''} nova${ids.length > 2 ? 's' : ''}!</p>` : ''}`}</div>
     <div class="foot" style="margin-top:16px"><button type="button" class="btn" data-a="fecharModal">Continuar</button><button type="button" class="btn p" data-a="conquistas">${ic('trophy')}Ver conquistas</button></div>`;
   f.onsubmit = e => e.preventDefault(); $('#modal').classList.remove('hidden');
@@ -2728,10 +2750,11 @@ function abrirConquistas() {
     <div class="nivcard ${humorPlanta()}"><div class="ne">${nivSvg(L.n, 64)}</div><div class="nt"><b>Nível ${L.i + 1} · ${L.n[0]}</b><span>${L.pts} pontos · ${tem} de ${CONQ.length} conquistas</span>
       <div class="cq-bar"><div style="width:${Math.max(3, pNiv)}%"></div></div>
       <small>${L.prox ? `Faltam <b>${falta} pontos</b> para o nível ${L.i + 2} · ${L.prox[0]}` : 'Você chegou ao nível máximo!'}</small></div></div>
+    <div class="nivfrase">${NIV_FRASE[L.i] || ''}</div>
     <div class="nivtrilha">${NIVEIS.map((n, i) => `<button type="button" data-a="nivInfo" data-id="${i}" class="${i < L.i ? 'ja' : i === L.i ? 'on' : ''}" aria-label="Nível ${i + 1}: ${n[0]}">${nivSvg(n, 28)}</button>`).join('')}</div>
     ${humorPlanta() === 'murcha' ? '<div class="nivhumor murcha">Sua plantinha está com sede. Lance seus gastos ou feche o dia para ela voltar a ficar viçosa.</div>' : humorPlanta() === 'viva' ? '<div class="nivhumor">Sua plantinha está feliz: você cuidou do seu dinheiro hoje.</div>' : ''}
     <div class="nivinfo" id="nivInfo">${nivInfoTxt(L.i)}</div>
-    <button type="button" class="btn sm" style="width:100%;justify-content:center;margin-top:10px" data-a="desafios">${ic('flag')}${state.desafio ? 'Ver meu desafio de 30 dias' : 'Topa um desafio de 30 dias?'}</button>
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn sm" style="flex:1;justify-content:center" data-a="jornada">${ic('leaf')}Minha jornada</button><button type="button" class="btn sm" style="flex:1;justify-content:center" data-a="desafios">${ic('flag')}${state.desafio ? 'Meu desafio' : 'Fazer um desafio'}</button></div>
     ${prox.length ? `<div class="cqsub">Mais perto de ganhar</div>${prox.map(c => `<div class="cqprox">${trofeu(c, true, 40, true, GRUPO_DE[c[0]] != null ? CONQ_ID[GRUPOS[GRUPO_DE[c[0]]][0][0]][4] : c[4])}<div><b>${c[2]}</b><span>${c[3]}</span><div class="pb"><div style="width:${Math.round(e[c[0]].p * 100)}%"></div></div></div><em>${Math.round(e[c[0]].p * 100)}%</em></div>`).join('')}` : ''}
     <div class="cqsub">Todas as conquistas <span class="muted">· toque para abrir</span></div>
     ${CQ_CATS.map(([cat, nome, icn]) => { const l = CONQ.filter(c => c[1] === cat), n = l.filter(c => state.conq[c[0]]).length, nova = l.some(c => state.conq[c[0]] && !state.conq[c[0]].v);
@@ -2919,7 +2942,7 @@ const ACT = {
   nav: (id, el) => { closeModal(); view = el.dataset.v; if (el.dataset.aba) state.settings.despAba = el.dataset.aba; render(); window.scrollTo(0, 0); },
   mais: () => {
     const f = $('#mform');
-    f.innerHTML = `<h3>Mais opções</h3><div class="more">${Object.keys(VIEWS).filter(k => !PRINCIPAIS.includes(k) && !['objetivos', 'lancamentos'].includes(k)).map(k => `<button type="button" data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${VIEWS[k][1]}</span></button>`).join('')}<button type="button" data-a="desafios">${ic('flag')}<span>Desafios</span></button><button type="button" data-a="tour">${ic('info')}<span>Como usar o app</span></button></div>
+    f.innerHTML = `<h3>Mais opções</h3><div class="more">${Object.keys(VIEWS).filter(k => !PRINCIPAIS.includes(k) && !['objetivos', 'lancamentos'].includes(k)).map(k => `<button type="button" data-a="nav" data-v="${k}" class="${k === view ? 'on' : ''}">${ic(VIEWS[k][0])}<span>${VIEWS[k][1]}</span></button>`).join('')}<button type="button" data-a="jornada">${ic('leaf')}<span>Minha jornada</span></button><button type="button" data-a="desafios">${ic('flag')}<span>Desafios</span></button><button type="button" data-a="tour">${ic('info')}<span>Como usar o app</span></button></div>
       <div class="foot" style="margin-top:16px"><button type="button" class="btn" data-a="fecharModal">Fechar</button></div>`;
     f.onsubmit = e => e.preventDefault();
     $('#modal').classList.remove('hidden');
@@ -3408,7 +3431,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v79';
+const APP_VER = 'prospero-v80';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -4423,9 +4446,9 @@ function resumoSemanaHTML(r) {
 }
 function desdeTxt() {
   const ym = todayYM(); if (state.settings.desdeVisto === ym) return '';
-  const ks = Object.keys(state.months).sort().filter(k => k < ym && calc(k).E > 0); if (ks.length < 3) return '';
+  const ks = Object.keys(state.months).sort().filter(k => k < ym && calc(k).E > 0); if (ks.length < 2) return '';
   const g = k => { const c = calc(k); return Math.max(0, c.sobra - c.livre); };
-  const prim = g(ks[0]), rec = (g(ks[ks.length - 1]) + g(ks[ks.length - 2])) / 2, nm = MESES[+ks[0].slice(5) - 1].toLowerCase();
+  const prim = g(ks[0]), rec = ks.length > 2 ? (g(ks[ks.length - 1]) + g(ks[ks.length - 2])) / 2 : g(ks[ks.length - 1]), nm = MESES[+ks[0].slice(5) - 1].toLowerCase();
   if (rec - prim > 20) return `Você guarda <b>${fmt(rec - prim).replace(',00', '')} a mais por mês</b> do que em ${nm}, quando chegou.`;
   const a = acumulado(ym), tot = a.ap + a.rs + a.ob;
   if (tot > 0.004) return `Desde ${nm}, você já juntou <b>${fmt(tot).replace(',00', '')}</b> guardados. Continue assim!`;
@@ -4438,6 +4461,13 @@ function momentoHTML() {
   if (sa) { const nm = MESES[+sa.prev.slice(5) - 1].toLowerCase();
     return card('sobra', 'wallet', `Sobraram ${fmt(sa.v)} em ${nm}`, `O que fazer com esse dinheiro? <b>Guardar</b> faz ele render. <b>Levar para ${MESES[+todayYM().slice(5) - 1].toLowerCase()}</b> soma ele ao dinheiro deste mês. Dica: ${sugDestino()[2]}.`,
       `<button class="btn sm" data-a="sobraLevar">Levar para ${MESES[+todayYM().slice(5) - 1].toLowerCase()}</button><button class="btn sm p" data-a="sobraGuardar">${ic('coins')}Guardar</button>`); }
+  const an = aniversarioDisp();
+  if (an) return card('aniv', 'gift', `${an.txt} de Próspero!`, 'Veja o quanto sua vida financeira mudou desde que você começou.', `<button class="btn sm" data-a="anivOk" data-id="${an.d}">Depois</button><button class="btn sm p" data-a="anivVer" data-id="${an.d}">${ic('leaf')}Ver minha jornada</button>`);
+  const mv = mesVencido();
+  if (mv) return card('mvenc', 'award', `Você venceu ${mv.nome}!`, `Gastou <b>${fmt(mv.dif)} a menos</b> do que em ${mv.nomeAnt}. Cada mês melhor que o anterior é prosperidade crescendo.`, `<button class="btn sm p" data-a="mesVencOk" data-id="${mv.ym}">${ic('check')}Bora continuar!</button>`);
+  const cf = cartaFutDisp();
+  if (cf === 'pedir') return card('cfut', 'send', 'Uma frase para o seu eu do futuro', 'Como você quer que a sua vida esteja daqui a 1 ano? O Próspero vai te lembrar disso de vez em quando.', `<button class="btn sm" data-a="cartaFutPular">Agora não</button><button class="btn sm p" data-a="cartaFutEscrever">${ic('edit')}Escrever</button>`);
+  if (cf === 'lembrar') return card('cfut', 'send', 'Lembra por que você começou?', `<span class="cfq">“${esc(state.settings.cartaFut.t)}”</span> Você escreveu isso em ${fmtDataLonga(state.settings.cartaFut.d)}.`, `<button class="btn sm p" data-a="cartaFutOk">${ic('check')}Continuo firme!</button>`);
   const s = surpresaDisp();
   if (s) return card('surp', 'gift', 'Você ganhou uma surpresa!', `Sua semana foi no verde (${s.v} de ${s.t} dias). Abra sua cartinha.`, `<button class="btn sm p" data-a="abrirCarta">${ic('gift')}Abrir</button>`);
   const rs = resumoSemana();
@@ -4449,7 +4479,7 @@ function momentoHTML() {
   const dv = devLembrete();
   if (dv) return card('devl', 'users', `${esc(dv.nome)} te deve ${fmt(dv.valor)}`, `Faz ${dEntre(dv.data, todayISO())} dias. Quer mandar um lembrete educado?`, `<button class="btn sm" data-a="devLembOk">Depois</button><button class="btn sm p" data-a="devCobrar" data-id="${dv.id}">${ic('send')}Lembrar</button>`);
   const d = desdeTxt();
-  if (d) return card('desde', 'trending-up', 'Desde que você começou', d, '<button class="btn sm p" data-a="desdeOk">Legal!</button>');
+  if (d) return card('desde', 'trending-up', 'Desde que você começou', d, `<button class="btn sm" data-a="desdeOk">Legal!</button><button class="btn sm p" data-a="desdeJornada">${ic('leaf')}Ver minha jornada</button>`);
   return '';
 }
 const ELOGIOS = ['Você está mandando muito bem!', 'Que semana caprichada!', 'Seu eu do futuro agradece.', 'Isso é disciplina de verdade.', 'Semana no verde é semana de vitória!', 'Você está criando um hábito que muda vidas.', 'Orgulho de ver você cuidando do seu dinheiro.', 'Pequenos passos, grandes resultados.'];
@@ -4750,7 +4780,8 @@ function guardHeadHTML() {
   return `<div class="hx ghx"><div class="hl">Você tem guardado</div><div class="hb">${fmt(t)}</div>
     ${tp > 0.004 ? `<div class="gbar">${seg.map(([k, v]) => v > 0.004 ? `<i class="p-${k}" style="width:${v / tp * 100}%"></i>` : '').join('')}</div>
     <div class="gleg">${seg.map(([k, v]) => `<span><i class="p-${k}"></i>${POTE[k][0]} ${Math.round(v / tp * 100)}%</span>`).join('')}</div>` : '<div class="hs">Cada real que você guardar aparece aqui.</div>'}
-    <div class="gmarco">${t > 0.004 ? `Faltam <b>${fmtC(marco - t)}</b> para você chegar a ${fmtC(marco)} guardados` : `Primeira marca: guardar <b>${fmtC(marco)}</b>`}<div class="gmb"><i style="width:${pm}%"></i></div></div></div>`;
+    <div class="gmarco">${t > 0.004 ? `Faltam <b>${fmtC(marco - t)}</b> para você chegar a ${fmtC(marco)} guardados` : `Primeira marca: guardar <b>${fmtC(marco)}</b>`}<div class="gmb"><i style="width:${pm}%"></i></div></div>
+    ${(() => { const rt = ritmoGuardar(); return rt > 0.5 && cur === todayYM() ? `<button type="button" class="gfut" data-a="jornada">${ic('trending-up')}<span>Se continuar assim, em 1 ano você terá <b>${fmtC(Math.round(projetar(Math.max(0, t), rt, 12)))}</b></span>${ic('chev-right')}</button>` : ''; })()}</div>`;
 }
 function potesHTML(ac) {
   const media = mediaSaidas(cur), meta = +state.settings.metaReservaMeses || 6, rsM = media > 0 ? ac.rs / media : 0;
@@ -5025,6 +5056,132 @@ window.addEventListener('error', () => { const u = usoDia(); u.err = (u.err || 0
 setInterval(() => { if (document.visibilityState === 'visible') { const u = usoDia(); u.min = (u.min || 0) + 1; usoGravar(u); } }, 60000);
 try { usoSessao(); } catch (e) { }
 setTimeout(usoEnviar, 4000);
+/* ================= Jornada: antes e depois, futuro, identidade e vitórias ================= */
+const NIV_FRASE = [
+  'Você plantou a semente: decidiu cuidar do seu dinheiro.',
+  'Você já é alguém que sabe para onde o dinheiro vai.',
+  'Você já é alguém que pensa antes de gastar.',
+  'Você já é alguém que guarda dinheiro.',
+  'Você já é alguém que tem um plano para o futuro.',
+  'Você já é alguém que se protege dos imprevistos.',
+  'Você já é alguém que faz o dinheiro trabalhar.',
+  'Você já colhe os frutos do que plantou.',
+  'Você já é exemplo de prosperidade para quem está perto.',
+  'Você construiu uma vida próspera.'
+];
+const MARCOS = {
+  guardou: 'Todo patrimônio começa com o primeiro real guardado. O seu começou hoje.',
+  g100: 'Seus primeiros R$ 100 guardados. Parece pouco, mas é a prova de que você consegue.',
+  g1000: 'Mil reais guardados! Você já tem uma proteção que muita gente não tem.',
+  g5000: 'Cinco mil reais guardados. Isso é disciplina de verdade.',
+  g10k: 'Dez mil reais guardados! Sua vida financeira já é outra.',
+  divida: 'Uma dívida a menos. Agora esse dinheiro volta a trabalhar para você.',
+  divZero: 'Zero dívidas. Você está livre!',
+  sobra1: 'Um mês inteiro sem gastar mais do que ganhou. É assim que a prosperidade começa.',
+  reserva1: 'Sua reserva já cobre um mês inteiro. Os imprevistos não te assustam mais tanto.',
+  sonhoReal: 'Você juntou todo o dinheiro de um sonho. Sonho com plano vira realidade.'
+};
+function saudacao() { const h = new Date().getHours(); return h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
+const txAnoLiq = () => (+state.settings.cdi || 14.9) / 100 * ((+state.settings.rendPct || 100) / 100) * 0.8;
+function projetar(ini, porMes, meses) {
+  const r = Math.pow(1 + txAnoLiq(), 1 / 12) - 1; const f = Math.pow(1 + r, meses);
+  return ini * f + (r > 0 ? porMes * (f - 1) / r : porMes * meses);
+}
+// Quanto a pessoa guarda por mês (média dos últimos 3 meses fechados; se ainda não tem, o mês atual)
+function ritmoGuardar() {
+  const hoje = todayYM(), ks = Object.keys(state.months).sort().filter(k => k < hoje && calc(k).E > 0).slice(-3);
+  const g = k => { const c = calc(k); return c.sobra - c.livre; };
+  const v = ks.length ? sum(ks, g) / ks.length : (state.months[hoje] ? g(hoje) : 0);
+  return Math.max(0, v);
+}
+function desdeData() { try { ctxConq(); } catch (e) { } return state.settings.desde || todayISO(); }
+// Estimativa do que os desafios "sem gastar" economizaram (média da categoria nos 3 meses antes × duração)
+function ecoDesafios() {
+  let t = 0;
+  (state.desafiosFeitos || []).forEach(f => {
+    const D = DESAF.find(x => x[0] === f.id); if (!D || D[4] !== 'auto') return;
+    const dur = desDur(D), ini = addDays(f.d, -dur), base = ini.slice(0, 7);
+    const ms = [1, 2, 3].map(i => addMonth(base, -i)).filter(k => state.months[k]);
+    if (!ms.length) return;
+    t += sum(ms, k => gastosPorCat(k)[D[5]] || 0) / ms.length * dur / 30;
+  });
+  return t;
+}
+function nLancamentos() {
+  let n = 0; Object.values(state.months).forEach(m => { n += m.entradas.filter(e => !e.tpl && !e.sobra).length + m.despesas.filter(d => !d.tpl && !d.src && +d.valor > 0).length + m.movs.length; });
+  return n + (state.compras || []).length;
+}
+function abrirJornada() {
+  const desde = desdeData(), dias = Math.max(0, dEntre(desde, todayISO())), ac = acumulado(todayYM()), tot = Math.max(0, ac.ap + ac.rs + ac.ob);
+  const L = nivelAtual(), rt = ritmoGuardar(), eco = ecoDesafios();
+  const ks = Object.keys(state.months).sort().filter(k => k < todayYM() && calc(k).E > 0);
+  const gm = k => { const c = calc(k); return Math.max(0, c.sobra - c.livre); };
+  const prim = ks.length ? gm(ks[0]) : null, ini = ks.length ? Math.max(0, (() => { const a = acumulado(ks[0]); return a.ap + a.rs + a.ob - gm(ks[0]); })()) : null;
+  const media = mediaSaidas(todayYM()), resM = media > 0 ? ac.rs / media : 0;
+  const ad = (antes, hoje, t) => `<div class="jad"><span>${t}</span><div><em>${antes}</em>${ic('chev-right')}<b>${hoje}</b></div></div>`;
+  const vit = [[nLancamentos(), 'lançamentos anotados', 'list'], [Object.keys(state.conq || {}).length, 'troféus', 'trophy'], [Object.keys(state.settings.aulas || {}).length, 'aulas assistidas', 'book'],
+    [(state.desafiosFeitos || []).length, 'desafios vencidos', 'flag'], [(state.dividas || []).filter(d => !(d.saldo > 0.004)).length, 'dívidas quitadas', 'check-circle'],
+    [state.objetivos.filter(o => o.id !== 'anuais' && alvoObj(o) > 0 && saldoObj(o.id) >= alvoObj(o) - 0.004).length, 'sonhos realizados', 'star']].filter(x => x[0] > 0);
+  const cf = state.settings.cartaFut;
+  const f = $('#mform');
+  f.innerHTML = `<div class="jhead"><div class="jpl">${nivSvg(L.n, 64)}</div><div><h3 style="margin:0">Sua jornada</h3><span>Desde ${fmtDataLonga(desde)} · ${dias} ${dias === 1 ? 'dia' : 'dias'} cuidando do seu dinheiro</span></div></div>
+    <div class="jfrase">${NIV_FRASE[L.i]}</div>
+    <div class="jsec">Antes e depois</div>
+    <div class="jcard">
+      ${prim != null ? ad(fmtC(Math.round(prim)), fmtC(Math.round(rt)), 'Guardava por mês') : ''}
+      ${ad(ini != null ? fmtC(ini) : 'R$ 0', fmtC(tot), 'Dinheiro guardado')}
+      ${media > 0 ? ad('0 dias', ac.rs > 0.004 ? cobTxt(resM) : '0 dias', 'Viveria sem renda') : ''}
+      ${ad('Semente', L.n[0], 'Sua plantinha')}
+    </div>
+    ${vit.length ? `<div class="jsec">Suas vitórias</div><div class="jvit">${vit.map(([n, t, i]) => `<div>${ic(i)}<b>${n}</b><span>${t}</span></div>`).join('')}</div>` : ''}
+    ${eco > 5 ? `<div class="jeco">${ic('coins')}<span>Os desafios já te fizeram economizar cerca de <b>${fmtC(Math.round(eco))}</b>.</span></div>` : ''}
+    <div class="jsec">Se continuar assim…</div>
+    <div class="jcard jfut">${rt > 0.5 ? `<p>Guardando <b>${fmtC(Math.round(rt))} por mês</b> e deixando render:</p>
+      <div class="jproj"><div><span>Em 1 ano</span><b>${fmtC(Math.round(projetar(tot, rt, 12)))}</b></div><div><span>Em 5 anos</span><b>${fmtC(Math.round(projetar(tot, rt, 60)))}</b></div><div><span>Em 10 anos</span><b>${fmtC(Math.round(projetar(tot, rt, 120)))}</b></div></div>
+      <small>Estimativa rendendo ${state.settings.rendPct || 100}% do CDI, já sem imposto. Não é promessa de rendimento.</small>`
+      : `<p>Guarde qualquer valor por mês e o Próspero mostra aqui aonde você vai chegar.</p>`}</div>
+    <div class="jsec">Carta para o seu eu do futuro</div>
+    <div class="jcard">${cf && cf.t ? `<div class="jcarta">“${esc(cf.t)}”</div><small>Você, em ${fmtDataLonga(cf.d)}</small> <button type="button" class="lnk" data-a="cartaFutEscrever">Editar</button>`
+      : `<p style="margin:0 0 10px">Como você quer que a sua vida esteja daqui a 1 ano?</p><button type="button" class="btn sm p" data-a="cartaFutEscrever">${ic('edit')}Escrever minha frase</button>`}</div>
+    <div class="foot" style="margin-top:16px"><button type="button" class="btn p" data-a="fecharModal">Continuar prosperando</button></div>`;
+  f.onsubmit = e => e.preventDefault(); $('#modal').classList.remove('hidden'); f.scrollTop = 0;
+}
+const ANIV = [[30, '1 mês'], [90, '3 meses'], [180, '6 meses'], [365, '1 ano'], [730, '2 anos']];
+function aniversarioDisp() {
+  const dias = dEntre(desdeData(), todayISO()), visto = +state.settings.anivVisto || 0;
+  const a = ANIV.filter(([d]) => dias >= d && dias < d + 10 && d > visto).pop();
+  return a ? { d: a[0], txt: a[1] } : null;
+}
+function mesVencido() {
+  const hoje = todayISO(); if (+hoje.slice(8) > 10) return null;
+  const ym = addMonth(todayYM(), -1), ant = addMonth(ym, -1);
+  if (state.settings.mesVenc === ym || !state.months[ym] || !state.months[ant]) return null;
+  const a = calc(ym).saidas, b = calc(ant).saidas;
+  if (!(a > 0 && b > 0) || b - a < Math.max(20, b * 0.05)) return null;
+  return { ym, dif: b - a, nome: MESES[+ym.slice(5) - 1].toLowerCase(), nomeAnt: MESES[+ant.slice(5) - 1].toLowerCase() };
+}
+function cartaFutDisp() {
+  const s = state.settings, cf = s.cartaFut;
+  if (!cf) return !s.cartaPulou && dEntre(desdeData(), todayISO()) >= 3 ? 'pedir' : null;
+  const ult = s.cartaLemb || cf.d; return cf.t && dEntre(ult, todayISO()) >= 30 ? 'lembrar' : null;
+}
+function formCartaFut() {
+  const cf = state.settings.cartaFut || {};
+  openForm({ title: 'Para o meu eu do futuro', values: { t: cf.t || '' }, fields: [
+    { type: 'hint', text: 'Escreva uma frase curta sobre a vida que você quer ter daqui a 1 ano. Ex.: “Quero ter minha reserva pronta e viajar com minha família sem dívidas.”' },
+    { name: 't', label: 'Sua frase', type: 'text' }],
+    onSubmit: v => { const t = String(v.t || '').trim().slice(0, 220); if (!t) return 'Escreva sua frase.'; state.settings.cartaFut = { t, d: cf.d || todayISO() }; state.settings.cartaLemb = todayISO(); save(); render(); toast('Guardado! O Próspero vai te lembrar disso.'); } });
+}
+Object.assign(ACT, {
+  jornada: () => abrirJornada(),
+  desdeJornada: () => { state.settings.desdeVisto = todayYM(); save(); render(); abrirJornada(); },
+  anivOk: id => { state.settings.anivVisto = +id; save(); render(); },
+  anivVer: id => { state.settings.anivVisto = +id; save(); render(); abrirJornada(); },
+  mesVencOk: id => { state.settings.mesVenc = id; save(); render(); },
+  cartaFutPular: () => { state.settings.cartaPulou = 1; save(); render(); toast('Tudo bem! Você pode escrever depois em Mais → Minha jornada.'); },
+  cartaFutEscrever: () => formCartaFut(),
+  cartaFutOk: () => { state.settings.cartaLemb = todayISO(); save(); render(); toast('É isso! Um passo de cada vez.'); }
+});
 // Sempre abre no Resumo do mês atual. Primeiro uso: boas-vindas.
 const novo = !Object.keys(state.months).length && !state.settings.onboarded;
 $('#fab').innerHTML = ic('plus');
