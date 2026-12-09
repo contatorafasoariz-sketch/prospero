@@ -908,6 +908,19 @@
   #mform .avbanco{margin:4px 0 0}
   body.dark .avbanco>.i,body.dark .avbanco b{color:var(--t3)} body.dark .avbanco span{color:#d9d3ee}
   .avmini{display:flex;gap:8px;align-items:flex-start;color:var(--brand)} .avmini .i{width:16px;height:16px;flex:none;margin-top:2px} body.dark .avmini{color:var(--t3)}
+
+  .ichips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0 14px}
+  .ichip{display:flex !important;align-items:center;gap:8px;margin:0 !important;padding:8px 9px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:13px;background:var(--panel)}
+  .ichip input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+  .ichip .cico{width:28px;height:28px;border-radius:9px} .ichip .cico .i{width:15px;height:15px}
+  .ichip span{display:flex;flex-direction:column;min-width:0;line-height:1.2} .ichip b{font-weight:600;font-size:13px} .ichip small{font-size:11px;color:var(--muted);font-weight:400;margin-top:1px}
+  .ichip:has(input:checked){border-color:var(--brand2);background:var(--brandSoft);box-shadow:0 0 0 1px var(--brand2)}
+  .ichip:has(input:focus-visible){outline:2px solid var(--brand2);outline-offset:2px}
+  .invl{margin:2px 0 12px}
+  .invr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)} .invr:last-child{border-bottom:none}
+  .invt{flex:1;min-width:0} .invt b{display:block;font-size:14px;font-weight:600}
+  .invb{display:block;height:4px;border-radius:3px;background:var(--panel2);margin-top:5px;overflow:hidden} .invb i{display:block;height:100%;border-radius:3px}
+  .invv{text-align:right} .invv b{display:block;font-size:14px;font-variant-numeric:tabular-nums} .invv small{font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1016,7 +1029,7 @@ const cico = c => `<span class="cico" style="--c:${c[1]}">${ic(c[2])}</span>`;
 const chip = c => `<span class="chip">${cico(c)}${esc(c[0])}</span>`;
 const optsOf = obj => Object.entries(obj).map(([k, v]) => [k, v[0]]);
 const MOV = {
-  aplicar: ['Guardei', 'pos', '+', -1], resgatar: ['Usei do guardado', 'neg', '−', 1],
+  aplicar: ['Investi', 'pos', '+', -1], resgatar: ['Resgatei do investido', 'neg', '−', 1],
   reserva_dep: ['Guardei na reserva', 'amb', '+', -1], reserva_saque: ['Usei da reserva', 'neg', '−', 1],
   obj_dep: ['Guardei para um sonho', 'vio', '+', -1], obj_saque: ['Tirei de um sonho', 'neg', '−', 1]
 };
@@ -1834,7 +1847,7 @@ function vAplicacao() {
       </tbody></table></div>` : ''}
   <details class="card mais"><summary>Histórico do que guardou e usou ${ic('chevron-down')}</summary>
     <table class="tl t-hap"><thead><tr><th>Data</th><th>Tipo</th><th>Onde / obs.</th><th class="num">Valor</th></tr></thead><tbody>
-    ${hist.length ? hist.slice(0, 60).map(x => `<tr class="click" data-a="goMonth" data-id="${x.k}"><td class="muted">${fmtDataLonga(x.data)}</td><td>${MOV[x.tipo][0]}</td><td class="muted">${esc(x.desc)}</td><td class="num ${MOV[x.tipo][1]}">${MOV[x.tipo][2]} ${fmt(x.valor)}</td></tr>`).join('')
+    ${hist.length ? hist.slice(0, 60).map(x => `<tr class="click" data-a="goMonth" data-id="${x.k}"><td class="muted">${fmtDataLonga(x.data)}</td><td>${MOV[x.tipo][0]}</td><td class="muted">${[invD(x.inv)[1], esc(x.desc || '')].filter(Boolean).join(' · ')}</td><td class="num ${MOV[x.tipo][1]}">${MOV[x.tipo][2]} ${fmt(x.valor)}</td></tr>`).join('')
       : '<tr><td colspan="4" class="empty">Você ainda não guardou nada.</td></tr>'}
     </tbody></table></details>`;
 }
@@ -2093,6 +2106,7 @@ function openForm({ title, fields, values = {}, ok = 'Salvar', onSubmit, checar 
     if (fd.type === 'hint') return `<div class="hint">${fd.text}</div>`;
     const v = values[fd.name] ?? fd.def ?? '';
     if (fd.type === 'select') return `<label>${fd.label}<select name="${fd.name}">${fd.options.map(([k, l]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+    if (fd.type === 'chips') return `<div class="flabel">${fd.label}</div><div class="ichips">${fd.options.map(([k, l, icn, cor, sub]) => `<label class="ichip"><input type="radio" name="${fd.name}" value="${k}" ${String(k) === String(v) ? 'checked' : ''}>${cico(['', cor, icn])}<span><b>${esc(l)}</b>${sub ? `<small>${sub}</small>` : ''}</span></label>`).join('')}</div>${fd.after || ''}`;
     if (fd.type === 'checkbox') return `<label class="ck"><input type="checkbox" name="${fd.name}" ${v ? 'checked' : ''}>${fd.label}</label>`;
     if (fd.type === 'money') return `<label>${fd.label}<input type="text" inputmode="decimal" name="${fd.name}" value="${moneyInput(v)}" placeholder="0,00"></label>`;
     return `<label>${fd.label}<input type="${fd.type || 'text'}" name="${fd.name}" value="${esc(v)}" ${fd.attrs || ''}></label>`;
@@ -2102,7 +2116,7 @@ function openForm({ title, fields, values = {}, ok = 'Salvar', onSubmit, checar 
     const out = {};
     fields.forEach(fd => {
       if (!fd.name) return; const el = f.elements[fd.name];
-      out[fd.name] = fd.type === 'checkbox' ? el.checked : fd.type === 'money' ? parseMoney(el.value) : fd.type === 'number' ? +el.value : el.value.trim();
+      out[fd.name] = !el ? '' : fd.type === 'checkbox' ? el.checked : fd.type === 'money' ? parseMoney(el.value) : fd.type === 'number' ? +el.value : el.value.trim();
     });
     if (checar && !f._vOk) { const ck = checar(out), e = ck && valorEstranho(ck.cat, ck.v, ck.id); if (e) { f.querySelector('.err').innerHTML = estranhoHTML(ck.cat, ck.v, e); return; } }
     const antes = JSON.stringify(state), seq = toastSeq;
@@ -2131,6 +2145,26 @@ const vVal = v => v.valor <= 0 ? 'Informe um valor maior que zero.' : null;
 const fCarta = { name: 'carta', label: 'Uma frase para você ler quando chegar lá (opcional)', attrs: 'maxlength="160" placeholder="Ex.: Você conseguiu! A praia te espera."' };
 const MESES_OPTS = MESES.map((m, i) => [i + 1, m]);
 
+const INVEST = [
+  ['cdb', 'CDB', 'landmark', '#2563eb', 'Do banco, com FGC'],
+  ['selic', 'Tesouro Selic', 'shield', '#16a34a', 'Ótimo para a reserva'],
+  ['lci', 'LCI', 'home', '#0891b2', 'Sem imposto de renda'],
+  ['lca', 'LCA', 'leaf', '#65a30d', 'Sem imposto de renda'],
+  ['ipca', 'Tesouro IPCA+', 'trending-up', '#7c3aed', 'Para longo prazo'],
+  ['pre', 'Tesouro Prefixado', 'calendar', '#9333ea', 'Taxa combinada'],
+  ['poup', 'Poupança', 'coins', '#d97706', 'Rende pouco'],
+  ['fundo', 'Fundos', 'briefcase', '#db2777', 'Gestor cuida'],
+  ['acoes', 'Ações e FIIs', 'activity', '#dc2626', 'Sobe e desce'],
+  ['cripto', 'Cripto', 'zap', '#f59e0b', 'Muito arriscado'],
+  ['outro', 'Outro', 'more', '#64748b', '']
+];
+const invD = k => INVEST.find(x => x[0] === k) || INVEST[INVEST.length - 1];
+function saldosInv(ym) {
+  const s = {}; const add = (k, v) => { k = invD(k)[0]; s[k] = (s[k] || 0) + v; };
+  if (+state.inicial.aplicacao) add('outro', +state.inicial.aplicacao);
+  Object.keys(state.months).sort().forEach(k => { if (k <= ym) state.months[k].movs.forEach(x => { if (x.tipo === 'aplicar') add(x.inv, +x.valor || 0); else if (x.tipo === 'resgatar') add(x.inv, -(+x.valor || 0)); }); });
+  return s;
+}
 function formMov(tipo, item, objId) {
   const c = calc(cur), ac = acumulado(cur), isObj = tipo.startsWith('obj_');
   if (isObj && !state.objetivos.length) { toast('Crie um sonho primeiro.'); view = 'aplicacao'; render(); return; }
@@ -2146,14 +2180,24 @@ function formMov(tipo, item, objId) {
   const fields = [{ type: 'hint', text: hints[tipo] }];
   if (!item) fields.push({ type: 'hint', text: `<span class="avmini">${ic('landmark')}${MOV[tipo][2] === '+' ? 'Faça a transferência também no app do seu banco. O Próspero só anota.' : 'Tire o dinheiro também no app do seu banco. O Próspero só anota.'}</span>` });
   if (isObj) fields.push({ name: 'objId', label: 'Sonho', type: 'select', options: state.objetivos.map(o => [o.id, `${o.nome} (${fmt(saldoObj(o.id))})`]) });
-  fields.push({ name: 'valor', label: 'Valor', type: 'money' },
-    { name: 'desc', label: tipo === 'aplicar' || tipo === 'resgatar' ? 'Onde? (opcional — ex.: poupança, CDB, Tesouro)' : 'Observação (opcional)' }, { name: 'data', label: 'Data', type: 'date' });
+  const isInv = tipo === 'aplicar' || tipo === 'resgatar', sInv = isInv ? saldosInv(cur) : {};
+  let optInv = INVEST;
+  if (tipo === 'resgatar') { optInv = INVEST.filter(x => (sInv[x[0]] || 0) > 0.004 || (item && invD(item.inv)[0] === x[0])).map(x => [x[0], x[1], x[2], x[3], 'Tem ' + fmt(Math.max(0, sInv[x[0]] || 0))]); if (!optInv.length) optInv = INVEST; }
+  fields.push({ name: 'valor', label: 'Valor', type: 'money' });
+  if (isInv) fields.push({ name: 'inv', label: tipo === 'aplicar' ? 'Onde você investiu?' : 'De qual investimento?', type: 'chips', options: optInv,
+    after: tipo === 'aplicar' ? '<div class="small muted" style="margin:-4px 0 12px">Não sabe qual escolher? Veja a aba Investir na lâmpada de dicas.</div>' : '' });
+  fields.push({ name: 'desc', label: isInv ? 'Banco ou corretora (opcional)' : 'Observação (opcional)' }, { name: 'data', label: 'Data', type: 'date' });
+  const invPadrao = item ? invD(item.inv)[0] : tipo === 'resgatar' ? (optInv.length === 1 ? optInv[0][0] : '') : (state.settings.ultInv || '');
   openForm({
-    title: (item ? 'Editar: ' + MOV[tipo][0] : ({ aplicar: 'Guardar dinheiro', resgatar: 'Usar dinheiro guardado', reserva_dep: 'Guardar na reserva de emergência', reserva_saque: 'Usar a reserva de emergência', obj_dep: 'Guardar para um sonho', obj_saque: 'Tirar de um sonho' })[tipo]), values: item || { data: defaultDate(), valor: sug, objId: oid }, fields,
+    title: (item ? 'Editar: ' + MOV[tipo][0] : ({ aplicar: 'Investir', resgatar: 'Resgatar investimento', reserva_dep: 'Guardar na reserva de emergência', reserva_saque: 'Usar a reserva de emergência', obj_dep: 'Guardar para um sonho', obj_saque: 'Tirar de um sonho' })[tipo]), values: item ? { ...item, inv: invPadrao } : { data: defaultDate(), valor: sug, objId: oid, inv: invPadrao }, fields,
     onSubmit: v => {
       if (vVal(v)) return vVal(v);
       const delta = v.valor - (item && (!isObj || item.objId === v.objId) ? item.valor : 0);
-      if (tipo === 'resgatar' && delta > ac.ap + 0.004) return 'Valor maior do que você tem guardado (' + fmt(ac.ap) + ').';
+      if (isInv && !v.inv) return tipo === 'aplicar' ? 'Escolha onde você investiu.' : 'Escolha de qual investimento saiu o dinheiro.';
+      if (tipo === 'resgatar') { const disp = (sInv[v.inv] || 0) + (item && invD(item.inv)[0] === v.inv ? item.valor : 0); if (v.valor > disp + 0.004) return `Em ${invD(v.inv)[1]} você tem ${fmt(Math.max(0, disp))}.`; }
+      if (tipo === 'resgatar' && delta > ac.ap + 0.004) return 'Valor maior do que você tem investido (' + fmt(ac.ap) + ').';
+      if (tipo === 'aplicar') state.settings.ultInv = v.inv;
+      if (!isInv) delete v.inv;
       if (tipo === 'reserva_saque' && delta > ac.rs + 0.004) return 'Valor maior que a reserva (' + fmt(ac.rs) + ').';
       if (tipo === 'obj_saque' && delta > saldoObj(v.objId, cur) + 0.004) return 'Valor maior que o guardado neste sonho (' + fmt(saldoObj(v.objId, cur)) + ').';
       if (!v.data || !v.data.startsWith(cur)) v.data = defaultDate();
@@ -3324,7 +3368,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v72';
+const APP_VER = 'prospero-v73';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -4688,9 +4732,15 @@ function investHTML(ac) {
     : t >= 1 ? `Rendendo, seus ${fmt(t)} guardados ganhariam <b>+${fmt(t * tx)} em 1 ano</b>. Parados na conta, ganham R$ 0.`
     : 'Investir faz o dinheiro guardado crescer sozinho com o tempo.';
   return `<div class="card ginv" id="gInv"><h3><span>${ic('trending-up')} Investido</span><b class="pos">${fmt(ac.ap)}</b></h3>
+    ${invListaHTML()}
     <div class="gbox">${box}</div>
     ${t >= 1 ? `<details class="gcomp"><summary>Ver comparação completa ${ic('chevron-down')}</summary>${rendeHTML(t)}</details>` : ''}
     <div class="r3btns" style="margin-top:12px"><button class="sadd g" data-a="mov" data-t="aplicar">${ic('plus')}Investir</button>${ac.ap > 0.004 ? `<button class="sadd n" data-a="mov" data-t="resgatar">${ic('rotate')}Resgatar</button>` : `<button class="sadd n" data-a="dicaAba" data-id="investir">${ic('book')}Como investir</button>`}</div></div>`;
+}
+function invListaHTML() {
+  const s = saldosInv(cur), L = INVEST.filter(x => (s[x[0]] || 0) > 0.004), tot = sum(L, x => s[x[0]]);
+  if (!L.length) return '';
+  return `<div class="invl">${L.sort((a, b) => s[b[0]] - s[a[0]]).map(x => `<div class="invr">${cico(['', x[3], x[2]])}<div class="invt"><b>${x[1]}</b><span class="invb"><i style="width:${s[x[0]] / tot * 100}%;background:${x[3]}"></i></span></div><div class="invv"><b>${fmt(s[x[0]])}</b><small>${Math.round(s[x[0]] / tot * 100)}%</small></div></div>`).join('')}</div>`;
 }
 function evolHTML() {
   const ks = Object.keys(state.months).sort().filter(k => k <= cur).slice(-6); if (ks.length < 2) return '';
@@ -4710,8 +4760,9 @@ function movsHTML(movs) {
   movs.forEach(x => (G[x.data] = G[x.data] || []).push(x));
   return `<div class="card gmov">${tit}${Object.keys(G).sort().reverse().map(d => `<div class="gdia">${d === hoje ? 'Hoje, ' : d === ontem ? 'Ontem, ' : ''}${fmtData(d)}</div>${G[d].reverse().map(x => {
     const k = movPote(x.tipo), M = MOV[x.tipo], sai = M[2] !== '+';
-    const nome = x.objId ? esc(nomeObj(x.objId)) : M[0], sub = [x.objId ? M[0] : '', esc(x.desc || '')].filter(Boolean).join(' · ');
-    return `<div class="gmv">${cico(['', POTE[k][1], POTE[k][2]])}<div class="gmt"><b>${nome}</b>${sub ? `<small>${sub}</small>` : ''}</div><b class="gmval ${sai ? 'neg' : k === 'rs' ? 'amb' : k === 'ob' ? 'vio' : 'pos'}">${M[2]} ${fmt(x.valor)}</b>
+    const ehInv = x.tipo === 'aplicar' || x.tipo === 'resgatar', iv = ehInv ? invD(x.inv) : null;
+    const nome = x.objId ? esc(nomeObj(x.objId)) : ehInv ? iv[1] : M[0], sub = [x.objId || ehInv ? M[0] : '', esc(x.desc || '')].filter(Boolean).join(' · ');
+    return `<div class="gmv">${ehInv ? cico(['', iv[3], iv[2]]) : cico(['', POTE[k][1], POTE[k][2]])}<div class="gmt"><b>${nome}</b>${sub ? `<small>${sub}</small>` : ''}</div><b class="gmval ${sai ? 'neg' : k === 'rs' ? 'amb' : k === 'ob' ? 'vio' : 'pos'}">${M[2]} ${fmt(x.valor)}</b>
       <span class="acts"><button class="ico" data-a="editMov" data-id="${x.id}" aria-label="Editar">${ic('edit')}</button><button class="ico" data-a="delMov" data-id="${x.id}" aria-label="Apagar">${ic('trash')}</button></span></div>`; }).join('')}`).join('')}</div>`;
 }
 Object.assign(ACT, {
