@@ -277,7 +277,8 @@
   .fab{position:fixed;right:28px;bottom:28px;z-index:42;width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--brand),var(--g4));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(109,40,217,.45)}
   .fab .i{width:26px;height:26px;stroke-width:2.2}
   .fab:hover{filter:brightness(1.08)}
-  .fab.dica{bottom:98px;width:46px;height:46px;right:34px;background:var(--soft2);color:var(--brand);border:1.5px solid var(--t3);box-shadow:0 8px 20px rgba(109,40,217,.22)}
+  .fab.dica{bottom:98px;width:46px;height:46px;right:34px;background:linear-gradient(135deg,#fde047,#facc15);color:#713f12;border:1.5px solid #eab308;box-shadow:0 8px 20px rgba(234,179,8,.45);animation:brilhaDica 2.8s ease-in-out infinite}
+  @keyframes brilhaDica{0%,100%{box-shadow:0 8px 20px rgba(234,179,8,.4),0 0 0 0 rgba(250,204,21,.5)}50%{box-shadow:0 8px 20px rgba(234,179,8,.4),0 0 0 7px rgba(250,204,21,0)}}
   .fab.dica .i{width:22px;height:22px;stroke-width:2}
   .fab.trof{bottom:154px;width:46px;height:46px;right:34px;background:#fef3c7;color:#b45309;border:1.5px solid #fcd34d;box-shadow:0 8px 20px rgba(180,83,9,.2)}
   .fab.trof .i{width:22px;height:22px;stroke-width:2}
@@ -372,7 +373,7 @@
   .fut-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
   .fut-t div{background:var(--panel2);border-radius:10px;padding:8px 4px;text-align:center;font-size:11.5px;color:var(--muted)}
   .fut-t b{display:block;font-size:14px;color:var(--text);margin-top:2px} .fut-t div:last-child b{color:var(--green)}
-  body.dark .fab.dica{background:var(--dsoft);border-color:var(--g1);color:var(--t3)}
+  body.dark .fab.dica{background:linear-gradient(135deg,#fde047,#facc15);border-color:#eab308;color:#713f12}
   .dtabs{margin-bottom:12px}
   .dint{font-size:13.5px;line-height:1.55;margin:0 0 12px}
   .bancos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 12px}
@@ -2421,9 +2422,9 @@ const CONQ = [
   ['des5', 'desafios', 'Imparável', 'Venceu 5 desafios de 30 dias.', 'flag', 3, X => [X.desafios, 5]],
   ['des10', 'desafios', 'Mestre dos hábitos', 'Venceu 10 desafios de 30 dias.', 'flag', 4, X => [X.desafios, 10]],
   ['aula1', 'aprender', 'Primeira aula', 'Assistiu a uma aula de 1 minuto.', 'book', 1, X => [X.aulas, 1]],
-  ['aula3', 'aprender', 'Curioso', 'Assistiu a 3 aulas de 1 minuto.', 'book', 2, X => [X.aulas, 3]],
-  ['aula6', 'aprender', 'Estudioso', 'Assistiu a 6 aulas de 1 minuto.', 'book', 3, X => [X.aulas, 6]],
-  ['aula10', 'aprender', 'Mestre do dinheiro', 'Assistiu a todas as 10 aulas de 1 minuto.', 'award', 4, X => [X.aulas, 10]],
+  ['aula3', 'aprender', 'Curioso', 'Assistiu a 5 aulas de 1 minuto.', 'book', 2, X => [X.aulas, 5]],
+  ['aula6', 'aprender', 'Estudioso', 'Assistiu a 10 aulas de 1 minuto.', 'book', 3, X => [X.aulas, 10]],
+  ['aula10', 'aprender', 'Mestre do dinheiro', 'Assistiu a todas as 20 aulas de 1 minuto.', 'award', 4, X => [X.aulas, 20]],
 
   ['convite', 'comun', 'Espalhou prosperidade', 'Convidou um amigo para o Próspero.', 'send', 1, X => [X.convites, 1]],
   ['conv5', 'comun', 'Embaixador', 'Convidou amigos 5 vezes.', 'send', 2, X => [X.convites, 5]],
@@ -3403,7 +3404,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v76';
+const APP_VER = 'prospero-v77';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -4846,7 +4847,47 @@ const AULAS = [
   ['golpe', 'Risco e golpes', 'lock', '#475569', [
     ['Risco e retorno andam juntos', 'Quem promete ganhar mais está, quase sempre, correndo <b>mais risco</b>.'],
     ['Sinal de golpe', 'Promessa de <b>lucro alto e garantido</b>, pressa para você decidir e “indique amigos para ganhar mais” são sinais de golpe.'],
-    ['Na dúvida, não', 'Invista só pelo <b>app do seu banco</b> ou por corretoras conhecidas. Desconfie de quem chama você no WhatsApp.']]]
+    ['Na dúvida, não', 'Invista só pelo <b>app do seu banco</b> ou por corretoras conhecidas. Desconfie de quem chama você no WhatsApp.']]],
+  ['regra', 'A regra 50-30-20', 'dashboard', '#0d9488', [
+    ['Um jeito simples de dividir', 'Pegue o que você ganha no mês e separe em <b>três partes</b>.'],
+    ['50, 30 e 20', '<b>50%</b> para o essencial (casa, comida, contas). <b>30%</b> para o que você gosta. <b>20%</b> para guardar e investir.'],
+    ['É um ponto de partida', 'Se não der para guardar 20% agora, comece com <b>5% ou 10%</b>. O importante é criar o hábito e ir aumentando.']]],
+  ['primeiro', 'Pague-se primeiro', 'wallet', '#7c3aed', [
+    ['O erro comum', 'A maioria das pessoas gasta durante o mês e tenta guardar <b>o que sobrar</b>. Quase nunca sobra.'],
+    ['Inverta a ordem', 'Assim que o dinheiro entrar, <b>separe primeiro</b> o valor de guardar. Depois viva com o resto.'],
+    ['Deixe automático', 'Muitos bancos deixam programar uma transferência para o cofrinho <b>no dia do salário</b>. Assim você nem sente.']]],
+  ['cartao', 'Cartão de crédito sem susto', 'card', '#e11d48', [
+    ['Não é dinheiro extra', 'O limite do cartão <b>não é seu dinheiro</b>. É um empréstimo que você paga no mês seguinte.'],
+    ['Cuidado com o mínimo', 'Pagar só o <b>valor mínimo</b> da fatura joga o resto para o rotativo, um dos <b>juros mais caros</b> do país.'],
+    ['Como usar bem', 'Pague sempre a <b>fatura inteira</b>, acompanhe os gastos durante o mês e cuidado com muitas compras parceladas ao mesmo tempo.']]],
+  ['dividas', 'Qual dívida pagar primeiro', 'banknote', '#ea580c', [
+    ['Nem toda dívida é igual', 'Umas cobram juros baixos, outras cobram <b>juros altíssimos</b>, como o rotativo do cartão e o cheque especial.'],
+    ['Comece pela mais cara', 'Sobrou um dinheiro? Use para quitar primeiro a dívida com <b>os maiores juros</b>. É a que mais cresce.'],
+    ['Troque a cara pela barata', 'Às vezes vale pegar um empréstimo <b>mais barato</b> (como o consignado) para quitar uma dívida cara. Compare os juros antes.']]],
+  ['impulso', 'Compras por impulso', 'cart', '#c026d3', [
+    ['O desejo passa', 'Muita compra acontece no calor do momento: promoção, propaganda, tédio. Dias depois, a vontade já foi embora.'],
+    ['A regra das 24 horas', 'Antes de comprar algo que não estava nos planos, <b>espere um dia</b>. Se ainda fizer sentido amanhã, compre.'],
+    ['Faça a conta em horas', 'Pense: quantas <b>horas de trabalho</b> custa isso? Às vezes um tênis custa uma semana inteira de trabalho.']]],
+  ['metas', 'Metas que dão certo', 'target', '#2563eb', [
+    ['Sonho vira plano', '“Quero viajar” é um sonho. “Quero R$&nbsp;3&nbsp;mil para viajar em dezembro” é uma <b>meta</b>.'],
+    ['Valor e prazo', 'Com o valor e a data, é só dividir: R$&nbsp;3&nbsp;mil em 10 meses dá <b>R$&nbsp;300 por mês</b>.'],
+    ['Acompanhe', 'Ver a barrinha enchendo dá motivação. Crie seus sonhos no Próspero e guarde um pouco <b>todo mês</b>.']]],
+  ['tipca', 'Tesouro IPCA+', 'trending-up', '#9333ea', [
+    ['Ganha da inflação', 'O <b>Tesouro IPCA+</b> paga a inflação do período <b>mais</b> uma taxa combinada. Seu dinheiro cresce de verdade.'],
+    ['Feito para o longo prazo', 'Ótimo para objetivos distantes, como a <b>aposentadoria</b> ou a faculdade dos filhos.'],
+    ['Leve até o fim', 'Se tirar <b>antes do vencimento</b>, o valor pode estar maior ou menor que o esperado. Levando até a data, você recebe o combinado.']]],
+  ['acoes', 'O que são ações', 'activity', '#dc2626', [
+    ['Um pedacinho da empresa', 'Comprar uma <b>ação</b> é virar sócio de uma empresa. Se ela cresce e lucra, sua parte vale mais.'],
+    ['Sobe e desce', 'O preço muda <b>todo dia</b>. Pode cair bastante por um tempo, mesmo em empresas boas.'],
+    ['Só com tempo', 'Use apenas dinheiro que você <b>não vai precisar por muitos anos</b>, e só depois de ter a reserva pronta.']]],
+  ['fii', 'Fundos imobiliários', 'building', '#0891b2', [
+    ['Imóveis em pedacinhos', 'Um <b>fundo imobiliário</b> (FII) junta o dinheiro de muita gente para ter shoppings, galpões e prédios.'],
+    ['Aluguel todo mês', 'Os aluguéis são divididos entre os cotistas. Muitos fundos pagam <b>rendimentos todo mês</b>.'],
+    ['Também tem risco', 'O preço da cota sobe e desce, e o rendimento pode diminuir. Diversifique e confira as regras de imposto antes.']]],
+  ['ovos', 'Não ponha tudo na mesma cesta', 'box', '#16a34a', [
+    ['Os ovos e a cesta', 'Se você coloca todos os ovos numa cesta só e ela cai, <b>quebram todos</b>.'],
+    ['Com dinheiro é igual', '<b>Diversificar</b> é dividir o dinheiro entre tipos diferentes de investimento. Se um vai mal, os outros seguram.'],
+    ['Um bom começo', 'Reserva no Tesouro Selic ou CDB, objetivos de longo prazo no Tesouro IPCA+ e, com o tempo, um pouco em ações e fundos.']]]
 ];
 let aulaAt = null, aulaPg = 0;
 const aulasVistas = () => state.settings.aulas || {};
