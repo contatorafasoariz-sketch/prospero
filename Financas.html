@@ -921,6 +921,33 @@
   .invt{flex:1;min-width:0} .invt b{display:block;font-size:14px;font-weight:600}
   .invb{display:block;height:4px;border-radius:3px;background:var(--panel2);margin-top:5px;overflow:hidden} .invb i{display:block;height:100%;border-radius:3px}
   .invv{text-align:right} .invv b{display:block;font-size:14px;font-variant-numeric:tabular-nums} .invv small{font-size:11px;color:var(--muted)}
+  .dtabs .novo{font-style:normal;font-size:9.5px;font-weight:800;text-transform:uppercase;background:var(--brand);color:#fff;border-radius:99px;padding:1px 5px;margin-left:5px;vertical-align:2px}
+  .aprog{background:var(--brandSoft);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13px} body.dark .aprog{background:var(--dsoft)}
+  .abar{height:7px;border-radius:9px;background:rgba(109,40,217,.15);margin-top:7px;overflow:hidden} .abar i{display:block;height:100%;background:var(--brand);border-radius:9px;transition:width .4s}
+  .alista{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .aitem{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px}
+  .aitem:hover{border-color:var(--brand2)} .aitem .atx{flex:1;min-width:0} .aitem small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+  .aitem .aok{color:#16a34a;width:22px;height:22px} .aitem .ago{color:var(--muted)} .aitem.ok b{color:var(--muted)}
+  #aula{position:fixed;inset:0;z-index:300;background:rgba(10,4,25,.85);display:none;align-items:center;justify-content:center}
+  #aula.on{display:flex}
+  #aula .acard{position:relative;width:100%;max-width:420px;height:100%;background:linear-gradient(160deg,#4c1d95 0%,#6d28d9 55%,#7c3aed 100%);color:#fff;display:flex;flex-direction:column;padding:14px 18px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden}
+  @media(min-width:500px){#aula .acard{border-radius:24px;height:92%;max-height:760px}}
+  #aula .asegs{display:flex;gap:4px;padding-top:env(safe-area-inset-top)} #aula .asegs i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3)}
+  #aula .asegs i.ja{background:#fff} #aula .asegs i.on{background:linear-gradient(90deg,#fff 50%,rgba(255,255,255,.3) 50%);background-size:200% 100%;background-position:100% 0;animation:aseg .5s ease forwards}
+  @keyframes aseg{to{background-position:0 0}}
+  #aula .atop{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;font-weight:700;position:relative;z-index:2}
+  #aula .atop span{display:flex;align-items:center;gap:6px;opacity:.9} #aula .atop .i{width:16px;height:16px}
+  #aula .atop button{all:unset;cursor:pointer;padding:6px;margin:-6px;display:flex} #aula .atop button .i{width:24px;height:24px}
+  #aula .azona{position:absolute;inset:60px 0 90px 0;display:flex;z-index:1} #aula .azona button{all:unset;display:block;cursor:pointer;height:100%;-webkit-tap-highlight-color:transparent} #aula .azona .ztras{width:30%} #aula .azona .zfrente{width:70%}
+  #aula .acorpo{flex:1;display:flex;flex-direction:column;justify-content:center;pointer-events:none;animation:aentra .35s ease}
+  @keyframes aentra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  #aula .aico{width:64px;height:64px;border-radius:20px;background:#fff;color:var(--ac);display:flex;align-items:center;justify-content:center;margin-bottom:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)} #aula .aico .i{width:32px;height:32px}
+  #aula h2{font-size:28px;line-height:1.15;margin:0 0 14px;letter-spacing:-.5px}
+  #aula p{font-size:18px;line-height:1.5;margin:0;opacity:.95} #aula p b{color:#fde68a}
+  #aula .arodape{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px;min-height:44px;justify-content:flex-end}
+  #aula .adica{text-align:center;font-size:12.5px;opacity:.7}
+  #aula .aok1{background:#fff;color:#5b21b6;justify-content:center;font-weight:800;border:0} #aula .aprox{background:rgba(255,255,255,.14);color:#fff;justify-content:center;border:0;font-weight:600}
+  #aula .aprox .i{margin:0 0 0 4px}
 </style>
 </head>
 <body>
@@ -2311,7 +2338,7 @@ function tutorialInstalar(aba) {
 /* ================= Conquistas, nota, primeiros passos, futuro, retrato para compartilhar ================= */
 const TIER = { 1: ['Bronze', '#993C1D', 10], 2: ['Prata', '#5F5E5A', 25], 3: ['Ouro', '#BA7517', 50], 4: ['Diamante', '#185FA5', 100] };
 const CQ_CATS = [['guardar', 'Guardar', 'coins'], ['reserva', 'Reserva de emergência', 'shield'], ['sonhos', 'Sonhos', 'target'], ['verde', 'Dias no verde', 'flame'],
-  ['contas', 'Contas em dia', 'receipt'], ['dividas', 'Dívidas', 'banknote'], ['const', 'Constância', 'trending-up'], ['nota', 'Nota de prosperidade', 'activity'], ['desafios', 'Desafios de 30 dias', 'flag'], ['comun', 'Comunidade', 'send']];
+  ['contas', 'Contas em dia', 'receipt'], ['dividas', 'Dívidas', 'banknote'], ['const', 'Constância', 'trending-up'], ['nota', 'Nota de prosperidade', 'activity'], ['desafios', 'Desafios de 30 dias', 'flag'], ['aprender', 'Aprendizado', 'book'], ['comun', 'Comunidade', 'send']];
 // [id, categoria, nome, como ganhar, ícone, nível (1 bronze, 2 prata, 3 ouro, 4 diamante), regra]
 // A regra devolve true/false ou [quanto tem, quanto precisa] (para mostrar o progresso).
 const CONQ = [
@@ -2392,6 +2419,10 @@ const CONQ = [
   ['des3', 'desafios', 'Determinado', 'Venceu 3 desafios de 30 dias.', 'flag', 2, X => [X.desafios, 3]],
   ['des5', 'desafios', 'Imparável', 'Venceu 5 desafios de 30 dias.', 'flag', 3, X => [X.desafios, 5]],
   ['des10', 'desafios', 'Mestre dos hábitos', 'Venceu 10 desafios de 30 dias.', 'flag', 4, X => [X.desafios, 10]],
+  ['aula1', 'aprender', 'Primeira aula', 'Assistiu a uma aula de 1 minuto.', 'book', 1, X => [X.aulas, 1]],
+  ['aula3', 'aprender', 'Curioso', 'Assistiu a 3 aulas de 1 minuto.', 'book', 2, X => [X.aulas, 3]],
+  ['aula6', 'aprender', 'Estudioso', 'Assistiu a 6 aulas de 1 minuto.', 'book', 3, X => [X.aulas, 6]],
+  ['aula10', 'aprender', 'Mestre do dinheiro', 'Assistiu a todas as 10 aulas de 1 minuto.', 'award', 4, X => [X.aulas, 10]],
 
   ['convite', 'comun', 'Espalhou prosperidade', 'Convidou um amigo para o Próspero.', 'send', 1, X => [X.convites, 1]],
   ['conv5', 'comun', 'Embaixador', 'Convidou amigos 5 vezes.', 'send', 2, X => [X.convites, 5]],
@@ -2561,6 +2592,7 @@ function ctxConq() {
   X.convites = +s.convites || (s.convidou ? 1 : 0);
   X.instalou = !!s.instalou || instalado();
   X.desafios = (state.desafiosFeitos || []).filter(x => !String(x.id).startsWith('s_')).length;
+  X.aulas = Object.keys(s.aulas || {}).filter(k => AULAS.some(a => a[0] === k)).length;
   X.nConq = Object.keys(state.conq || {}).filter(id => CONQ_ID[id] && !COL_IDS.includes(id)).length;
   return X;
 }
@@ -2633,6 +2665,7 @@ const GRUPOS = [
   [['mes1', 'mes3', 'ano1', 'ano2'], 'Tempo de Próspero', ['dia', 'dias']],
   [['n40', 'n60', 'n80', 'n95', 'n100'], 'Nota de prosperidade', ['ponto', 'pontos']],
   [['des1', 'des3', 'des5', 'des10'], 'Desafios vencidos', ['desafio', 'desafios']],
+  [['aula1', 'aula3', 'aula6', 'aula10'], 'Aulas assistidas', ['aula', 'aulas']],
   [['convite', 'conv5', 'conv10', 'conv25'], 'Convites', ['convite', 'convites']],
   [['col10', 'col25', 'col50', 'col99'], 'Colecionador', ['conquista', 'conquistas']]
 ];
@@ -2817,10 +2850,11 @@ const BANCOS = {
 };
 let dicaAba = 'guardar', dicaBanco = null;
 function abrirDicas() {
-  if (!state.settings.viuDicas || (dicaAba === 'investir' && !state.settings.viuInvest)) { state.settings.viuDicas = 1; if (dicaAba === 'investir') state.settings.viuInvest = 1; save(); }
+  if (!state.settings.viuDicas || (dicaAba === 'investir' && !state.settings.viuInvest) || (dicaAba === 'aulas' && !state.settings.viuAulas)) { state.settings.viuDicas = 1; if (dicaAba === 'investir') state.settings.viuInvest = 1; if (dicaAba === 'aulas') state.settings.viuAulas = 1; save(); }
   const f = $('#mform');
   let corpo;
-  if (dicaAba === 'guardar') {
+  if (dicaAba === 'aulas') corpo = aulasListaHTML();
+  else if (dicaAba === 'guardar') {
     const b = dicaBanco && BANCOS[dicaBanco];
     corpo = `<p class="dint">Separe o dinheiro <b>de verdade</b>: crie um <b>cofrinho no app do seu banco para cada objetivo</b>. Toda vez que você guardar no Próspero, faça a mesma transferência para o cofrinho do banco. Assim o dinheiro não se mistura com o do dia a dia.</p>
       <div class="small muted" style="font-weight:600">Ideias de cofrinhos</div>
@@ -2843,7 +2877,7 @@ function abrirDicas() {
       <div class="aviso">Conteúdo educativo para você entender as opções. Não é recomendação de investimento: confira taxas e regras no seu banco antes de aplicar.</div>`;
   }
   f.innerHTML = `<h3>${ic('star')}Dicas para prosperar</h3>
-    <div class="tabs dtabs"><button type="button" data-a="dicaAba" data-id="guardar" class="${dicaAba === 'guardar' ? 'on' : ''}">Cofrinho</button><button type="button" data-a="dicaAba" data-id="investir" class="${dicaAba === 'investir' ? 'on' : ''}">Investir</button></div>
+    <div class="tabs dtabs"><button type="button" data-a="dicaAba" data-id="guardar" class="${dicaAba === 'guardar' ? 'on' : ''}">Cofrinho</button><button type="button" data-a="dicaAba" data-id="investir" class="${dicaAba === 'investir' ? 'on' : ''}">Investir</button><button type="button" data-a="dicaAba" data-id="aulas" class="${dicaAba === 'aulas' ? 'on' : ''}">Aulas${state.settings.viuAulas ? '' : '<i class="novo">novo</i>'}</button></div>
     ${corpo}
     <div class="foot" style="margin-top:14px"><button type="button" class="btn p" data-a="fecharModal">Entendi</button></div>`;
   f.onsubmit = e => e.preventDefault();
@@ -3368,7 +3402,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v73';
+const APP_VER = 'prospero-v74';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -4769,6 +4803,86 @@ Object.assign(ACT, {
   gPote: id => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 });
 
+/* ================= Aulas de 1 minuto (estilo stories) ================= */
+// [id, título, ícone, cor, telas: [título, texto]]
+const AULAS = [
+  ['juros', 'Juros compostos', 'trending-up', '#16a34a', [
+    ['O dinheiro que trabalha', 'Quando você investe, o dinheiro <b>rende juros</b>. No mês seguinte, os juros rendem em cima do valor <b>e</b> dos juros que já entraram.'],
+    ['Juros sobre juros', 'É como uma bola de neve: começa pequena e vai crescendo sozinha. Quanto <b>mais tempo</b>, mais rápido ela cresce.'],
+    ['O segredo é começar', 'R$ 100 por mês durante 10 anos, rendendo perto de 10% ao ano, viram cerca de <b>R$&nbsp;20&nbsp;mil</b>. Você colocou R$&nbsp;12&nbsp;mil; o resto foram os juros.']]],
+  ['parado', 'Dinheiro parado encolhe', 'alert', '#dc2626', [
+    ['O preço das coisas sobe', 'Todo ano os preços aumentam um pouco. Isso se chama <b>inflação</b>.'],
+    ['O dinheiro perde força', 'R$ 100 parados na conta compram <b>menos coisas</b> a cada ano. O número é o mesmo, mas o poder de compra diminui.'],
+    ['Como se proteger', 'Deixar o dinheiro <b>rendendo</b>, mesmo no cofrinho do banco, ajuda a pelo menos acompanhar a subida dos preços.']]],
+  ['reserva', 'A reserva vem primeiro', 'shield', '#d97706', [
+    ['Imprevistos acontecem', 'Celular quebrado, remédio, conserto do carro, perder o emprego. Uma hora alguma coisa aparece.'],
+    ['Reserva de emergência', 'É um dinheiro guardado <b>só para isso</b>. O ideal é ter de <b>3 a 6 meses</b> dos seus gastos.'],
+    ['Onde deixar', 'Em algo que você pode tirar <b>a qualquer hora</b> e que rende: Tesouro Selic, CDB com liquidez diária ou o cofrinho do banco.']]],
+  ['cdi', 'O que é o CDI', 'percent', '#2563eb', [
+    ['A régua da renda fixa', 'O <b>CDI</b> é uma taxa que os bancos usam para emprestar dinheiro entre si. Ela anda quase junto com a Selic.'],
+    ['Por que importa', 'Muitos investimentos dizem quanto rendem em <b>% do CDI</b>. Por exemplo, “100% do CDI” rende igual ao CDI.'],
+    ['Como comparar', '110% do CDI rende <b>mais</b> que 100%. 90% do CDI rende <b>menos</b>. Quanto maior o número, melhor.']]],
+  ['selic', 'Selic e Tesouro Selic', 'landmark', '#7c3aed', [
+    ['A taxa do país', 'A <b>Selic</b> é a taxa básica de juros do Brasil. O Banco Central decide quanto ela vale.'],
+    ['Emprestar para o governo', 'No <b>Tesouro Selic</b> você empresta dinheiro para o governo e recebe juros que acompanham a Selic.'],
+    ['Bom para a reserva', 'É um dos investimentos <b>mais seguros</b> do país, começa com uns R$ 30 e dá para tirar quando quiser.']]],
+  ['fgc', 'FGC, a garantia', 'umbrella', '#0891b2', [
+    ['E se o banco quebrar?', 'Existe o <b>FGC</b>, o Fundo Garantidor de Créditos. Ele devolve o seu dinheiro se o banco tiver problemas.'],
+    ['Até quanto', 'A garantia é de até <b>R$&nbsp;250&nbsp;mil por banco</b>, por pessoa.'],
+    ['O que tem garantia', 'Poupança, <b>CDB</b>, <b>LCI</b> e <b>LCA</b> têm. Tesouro Direto não precisa: quem garante é o próprio governo.']]],
+  ['liquidez', 'Liquidez', 'clock', '#9333ea', [
+    ['Quando posso tirar?', '<b>Liquidez</b> é a facilidade de transformar o investimento em dinheiro na conta.'],
+    ['Liquidez diária', 'Pode tirar <b>qualquer dia</b>. Ideal para a reserva de emergência.'],
+    ['No vencimento', 'O dinheiro fica preso até a <b>data combinada</b>. Em troca, costuma render um pouco mais. Use para objetivos com data marcada.']]],
+  ['poupanca', 'Poupança ou CDB?', 'coins', '#f59e0b', [
+    ['A poupança é simples', 'É fácil, não tem imposto e todo mundo conhece. Mas costuma render <b>menos</b>.'],
+    ['O CDB rende mais', 'Um CDB que paga <b>100% do CDI</b>, mesmo com o imposto, geralmente ganha da poupança.'],
+    ['Dá para trocar', 'Os dois têm garantia do FGC. Muitos bancos oferecem CDB com liquidez diária no próprio app.']]],
+  ['ir', 'Imposto nos investimentos', 'receipt', '#db2777', [
+    ['Só sobre o lucro', 'No Tesouro e no CDB, o imposto é cobrado <b>só sobre o que rendeu</b>, na hora de tirar.'],
+    ['Quanto mais tempo, menos', 'Até 6 meses: 22,5%. Até 1 ano: 20%. Até 2 anos: 17,5%. Mais de 2 anos: <b>15%</b>.'],
+    ['Os isentos', '<b>LCI</b>, <b>LCA</b> e poupança não pagam imposto de renda.']]],
+  ['golpe', 'Risco e golpes', 'lock', '#475569', [
+    ['Risco e retorno andam juntos', 'Quem promete ganhar mais está, quase sempre, correndo <b>mais risco</b>.'],
+    ['Sinal de golpe', 'Promessa de <b>lucro alto e garantido</b>, pressa para você decidir e “indique amigos para ganhar mais” são sinais de golpe.'],
+    ['Na dúvida, não', 'Invista só pelo <b>app do seu banco</b> ou por corretoras conhecidas. Desconfie de quem chama você no WhatsApp.']]]
+];
+let aulaAt = null, aulaPg = 0;
+const aulasVistas = () => state.settings.aulas || {};
+function aulasListaHTML() {
+  const v = aulasVistas(), n = AULAS.filter(a => v[a[0]]).length;
+  return `<p class="dint">Aulas rápidas sobre dinheiro, no estilo stories. Toque para assistir: cada uma leva <b>menos de 1 minuto</b>.</p>
+    <div class="aprog"><div><b>${n} de ${AULAS.length}</b> aulas vistas</div><div class="abar"><i style="width:${n / AULAS.length * 100}%"></i></div></div>
+    <div class="alista">${AULAS.map((a, i) => `<button type="button" class="aitem${v[a[0]] ? ' ok' : ''}" data-a="aulaAbrir" data-id="${a[0]}">${cico(['', a[3], a[2]])}<span class="atx"><b>${a[1]}</b><small>Aula ${i + 1} · ${a[4].length} telas</small></span>${v[a[0]] ? ic('check-circle', 'aok') : ic('chev-right', 'ago')}</button>`).join('')}</div>
+    <div class="aviso">Conteúdo educativo. Não é recomendação de investimento.</div>`;
+}
+function aulaRender() {
+  const a = AULAS.find(x => x[0] === aulaAt); if (!a) return;
+  let el = $('#aula'); if (!el) { el = document.createElement('div'); el.id = 'aula'; document.body.appendChild(el); }
+  const T = a[4], ult = aulaPg === T.length - 1, idx = AULAS.indexOf(a), prox = AULAS.slice(idx + 1).concat(AULAS.slice(0, idx)).find(x => !aulasVistas()[x[0]]);
+  el.innerHTML = `<div class="acard" style="--ac:${a[3]}">
+    <div class="asegs">${T.map((_, i) => `<i class="${i < aulaPg ? 'ja' : i === aulaPg ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="atop"><span>${ic(a[2])}${a[1]}</span><button type="button" data-a="aulaFechar" aria-label="Fechar">${ic('x')}</button></div>
+    <div class="azona"><button type="button" class="ztras" data-a="aulaVolta" aria-label="Voltar"></button><button type="button" class="zfrente" data-a="aulaSegue" aria-label="Avançar"></button></div>
+    <div class="acorpo"><div class="aico">${ic(a[2])}</div><h2>${T[aulaPg][0]}</h2><p>${T[aulaPg][1]}</p></div>
+    <div class="arodape">${ult ? `<button type="button" class="btn aok1" data-a="aulaFim">${ic('check')}Entendi</button>${prox ? `<button type="button" class="btn aprox" data-a="aulaFim" data-id="${prox[0]}">Próxima aula: ${prox[1]}${ic('chev-right')}</button>` : ''}` : `<span class="adica">Toque na tela para avançar</span>`}</div>
+  </div>`;
+  el.classList.add('on'); document.body.style.overflow = 'hidden';
+}
+function aulaFechar() { const el = $('#aula'); if (el) el.classList.remove('on'); document.body.style.overflow = ''; aulaAt = null; }
+document.addEventListener('keydown', e => { if (!aulaAt) return; if (e.key === 'Escape') aulaFechar(); else if (e.key === 'ArrowRight') ACT.aulaSegue(); else if (e.key === 'ArrowLeft') ACT.aulaVolta(); });
+Object.assign(ACT, {
+  aulaAbrir: id => { aulaAt = id; aulaPg = 0; aulaRender(); },
+  aulaSegue: () => { const a = AULAS.find(x => x[0] === aulaAt); if (a && aulaPg < a[4].length - 1) { aulaPg++; aulaRender(); } },
+  aulaVolta: () => { if (aulaPg > 0) { aulaPg--; aulaRender(); } },
+  aulaFechar: () => aulaFechar(),
+  aulaFim: id => {
+    const nova = !aulasVistas()[aulaAt]; state.settings.aulas = Object.assign({}, aulasVistas(), { [aulaAt]: 1 }); save();
+    if (id) { aulaAt = id; aulaPg = 0; aulaRender(); } else { aulaFechar(); if (nova) toast('Aula concluída!'); }
+    if (dicaAba === 'aulas' && !$('#modal').classList.contains('hidden')) abrirDicas();
+    if (nova && typeof checarConquistas === 'function') setTimeout(checarConquistas, id ? 300 : 500);
+  }
+});
 // Sempre abre no Resumo do mês atual. Primeiro uso: boas-vindas.
 const novo = !Object.keys(state.months).length && !state.settings.onboarded;
 $('#fab').innerHTML = ic('plus');
