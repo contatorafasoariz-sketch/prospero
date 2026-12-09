@@ -7,38 +7,53 @@
 <title>Painel do Próspero</title>
 <link rel="icon" href="icons/favicon.png">
 <style>
-  :root{--brand:#6d28d9;--brand2:#8b5cf6;--soft:#f5f3ff;--text:#1f1633;--muted:#6b6780;--line:#ece9f5;--bg:#f7f6fb;--ok:#16a34a;--amb:#d97706}
+  :root{--brand:#6d28d9;--brand2:#8b5cf6;--soft:#f1edfd;--text:#1f1633;--muted:#6b6780;--line:#ece9f5;--bg:#f7f6fb;--ok:#16a34a;--amb:#d97706;--red:#dc2626}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
-  header{background:linear-gradient(135deg,#4c1d95,#6d28d9);color:#fff;padding:22px 20px 60px}
-  header .in{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  header{background:linear-gradient(135deg,#4c1d95,#6d28d9);color:#fff;padding:22px 20px 64px}
+  header .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
   header h1{margin:0;font-size:22px} header p{margin:4px 0 0;opacity:.8;font-size:13px}
-  header button,.btn{all:unset;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600}
+  #acoes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  header button,.btn{all:unset;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:8px 13px;font-size:13px;font-weight:600}
+  header button.on{background:#fff;color:var(--brand)}
   .btn.p{background:var(--brand);color:#fff;padding:12px 20px;font-size:15px}
-  main{max-width:1000px;margin:-40px auto 40px;padding:0 16px}
+  main{max-width:1100px;margin:-44px auto 40px;padding:0 16px}
+  nav.ir{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  nav.ir a{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12.5px;color:var(--brand);text-decoration:none;font-weight:600}
+  h2.sec{font-size:17px;margin:26px 4px 10px;scroll-margin-top:12px}
+  h2.sec small{font-weight:500;color:var(--muted);font-size:12.5px;margin-left:6px}
   .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:0 4px 14px rgba(76,29,149,.05)}
   .card h3{margin:0 0 12px;font-size:15px} .card h3 small{font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
   .kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-  .kpi b{display:block;font-size:28px;letter-spacing:-.5px} .kpi span{font-size:12.5px;color:var(--muted)} .kpi em{font-style:normal;font-size:12px;color:var(--ok);font-weight:700}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:720px){.grid2{grid-template-columns:1fr}}
-  .chart{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:6px}
+  .kpi b{display:block;font-size:27px;letter-spacing:-.5px} .kpi span{font-size:12.5px;color:var(--muted)} .kpi em{display:block;font-style:normal;font-size:12px;color:var(--ok);font-weight:700;margin-top:3px}
+  .kpi em.r{color:var(--red)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .chart{display:flex;align-items:flex-end;gap:2px;height:150px;padding-top:6px}
   .chart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
   .chart .c i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--brand2);min-height:2px}
   .chart .c i.n{background:#34d399;position:absolute;bottom:0;left:20%;width:60%;border-radius:3px 3px 0 0}
   .chart .c:hover::after{content:attr(data-t);position:absolute;bottom:100%;background:#1f1633;color:#fff;font-size:11px;padding:4px 7px;border-radius:6px;white-space:nowrap;z-index:2;margin-bottom:4px}
+  .chart.h{height:110px}
   .eixo{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
   .leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px} .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-  .bars .r{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;font-size:13px;margin-bottom:7px}
+  .bars .r{display:grid;grid-template-columns:minmax(110px,190px) 1fr auto;gap:10px;align-items:center;font-size:13px;margin-bottom:7px}
+  .bars .r span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .bars .t{height:10px;background:var(--soft);border-radius:9px;overflow:hidden} .bars .t i{display:block;height:100%;background:var(--brand);border-radius:9px}
-  .bars .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .bars.g .t i{background:var(--ok)} .bars.a .t i{background:var(--amb)}
+  .bars .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:54px}
+  .funil .r{display:grid;grid-template-columns:minmax(150px,240px) 1fr 90px;gap:10px;align-items:center;font-size:13px;margin-bottom:8px}
+  .funil .t{height:22px;background:var(--soft);border-radius:8px;overflow:hidden} .funil .t i{display:block;height:100%;background:linear-gradient(90deg,#6d28d9,#a78bfa);border-radius:8px}
+  .funil .v{text-align:right;font-weight:700} .funil .v small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+  table.coorte{border-collapse:collapse;width:100%;font-size:12.5px} .coorte th,.coorte td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--line)} .coorte th{color:var(--muted);font-weight:600} .coorte td:first-child,.coorte th:first-child{text-align:left}
   .muted{color:var(--muted)} .small{font-size:12.5px}
   .centro{text-align:center;padding:40px 20px} .centro h2{margin:0 0 8px}
   .erro{background:#fef2f2;color:#991b1b;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
+  .nota{font-size:12px;color:var(--muted);margin:-4px 0 10px}
 </style>
 </head>
 <body>
-<header><div class="in"><div><h1>Painel do Próspero</h1><p id="sub">Quantas pessoas estão usando o app</p></div><div id="acoes"></div></div></header>
+<header><div class="in"><div><h1>Painel do Próspero</h1><p id="sub">Como as pessoas estão usando o app</p></div><div id="acoes"></div></div></header>
 <main id="main"><div class="card centro"><p class="muted">Carregando…</p></div></main>
 <script type="module">
 const CFG = { apiKey: 'AIzaSyCgeXdARndX3iePV6-bn3zVBGwqp7LMgI4', authDomain: 'prospero-93239.firebaseapp.com', projectId: 'prospero-93239', storageBucket: 'prospero-93239.firebasestorage.app', messagingSenderId: '466299680084', appId: '1:466299680084:web:436aaee4f6d1b435c984c1' };
@@ -49,86 +64,245 @@ const $ = q => document.querySelector(q), main = $('#main');
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const diasAtras = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
 const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
-const NOMES = { tela_resumo: 'Início', tela_modelo: 'Despesas', tela_aplicacao: 'Guardado', tela_lancamentos: 'Lançar', tela_fluxo: 'Fluxo do mês', tela_cartao: 'Cartão', tela_objetivos: 'Objetivos', tela_dividas: 'Dívidas', tela_devem: 'Me devem', tela_simulador: 'Simulador', tela_historico: 'Histórico', tela_config: 'Configurações', aula: 'Aulas concluídas', desafio: 'Desafios começados', dicas: 'Abriu a lâmpada', trofeus: 'Abriu troféus', convite: 'Convidou amigo', backup: 'Fez backup', resumo_semana: 'Viu resumo da semana' };
-const SO = { android: 'Android', ios: 'iPhone', pc: 'Computador', outro: 'Outro' };
+const br = n => String(n).replace('.', ',');
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ddmm = d => d.slice(8) + '/' + d.slice(5, 7);
+let PERIODO = 30, DOCS = [], USER = null;
+
+// Nomes de aulas, desafios, troféus e níveis lidos do próprio app (ficam sempre em dia)
+const NOMES_APP = { aula: {}, des: {}, conq: {}, niv: [], inv: {} };
+try {
+  const h = await (await fetch('Financas.html', { cache: 'no-store' })).text();
+  const bloco = n => { const i = h.indexOf('const ' + n + ' = ['); if (i < 0) return ''; return h.slice(i, h.indexOf('\n];', i)); };
+  for (const m of bloco('AULAS').matchAll(/^\s*\['([\w-]+)', '([^']+)', '[\w-]+', '#/gm)) NOMES_APP.aula[m[1]] = m[2];
+  for (const m of bloco('DESAF').matchAll(/^\s*\['([\w-]+)', '([^']+)'/gm)) NOMES_APP.des[m[1]] = m[2];
+  for (const m of bloco('CONQ').matchAll(/^\s*\['([\w-]+)', '[\w-]+', '([^']+)'/gm)) NOMES_APP.conq[m[1]] = m[2];
+  for (const m of bloco('NIVEIS').matchAll(/^\s*\['([^']+)', '</gm)) NOMES_APP.niv.push(m[1]);
+  const iv = h.match(/const INVEST = \[(.*)\];/); if (iv) for (const m of iv[1].matchAll(/\['(\w+)','([^']+)'/g)) NOMES_APP.inv[m[1]] = m[2];
+} catch (e) { }
+const AULA_ORDEM = Object.keys(NOMES_APP.aula);
+
+const TELAS = { tela_resumo: 'Início', tela_modelo: 'Despesas', tela_aplicacao: 'Guardado', tela_lancamentos: 'Lançar', tela_fluxo: 'Fluxo do mês', tela_cartao: 'Cartão', tela_objetivos: 'Objetivos', tela_dividas: 'Dívidas', tela_devem: 'Me devem', tela_simulador: 'Simulador', tela_historico: 'Histórico', tela_config: 'Configurações' };
+const RECURSOS = { aula: 'Concluiu aula', desafio: 'Começou desafio', dicas: 'Abriu a lâmpada', dicas_aba: 'Trocou aba das dicas', dicas_banco: 'Viu passo a passo do banco', trofeus: 'Abriu troféus', convite: 'Convidou amigo', backup: 'Fez backup', planilha: 'Exportou planilha', resumo_semana: 'Viu resumo da semana', retrato: 'Compartilhou retrato do mês', instalar: 'Abriu tutorial de instalar', ocultar: 'Ocultou/mostrou valores', dicionario: 'Tocou palavra do dicionário', divida_nova: 'Cadastrou dívida', divida_paga: 'Pagou dívida', mes_iniciado: 'Iniciou mês' };
+const LANC = { entrada: 'Entradas', gasto: 'Gastos do dia a dia', compra_cartao: 'Compras no cartão', mov_aplicar: 'Investiu', mov_resgatar: 'Resgatou investimento', mov_reserva_dep: 'Guardou na reserva', mov_reserva_saq: 'Tirou da reserva', mov_obj_dep: 'Guardou para sonho', mov_obj_saq: 'Tirou de sonho' };
+const ESTADO = { div: 'Têm dívidas em aberto', div_quit: 'Já quitaram alguma dívida', devem: 'Usam "Quem me deve"', cartao: 'Usam cartão e parcelas', limites: 'Definiram limites de gasto', anuais: 'Têm contas anuais', cats: 'Criaram categorias', backup: 'Já fizeram backup', escuro: 'Usam modo escuro', ocultar: 'Escondem os valores', cofrinho: 'Criaram cofrinho no banco', meta_pct: 'Definiram meta de guardar', meta_res: 'Definiram meta da reserva', sonhos: 'Têm sonhos', investe: 'Têm dinheiro investido', reserva: 'Têm reserva de emergência' };
+const SO = { android: 'Android', ios: 'iPhone / iPad', pc: 'Computador', outro: 'Outro' };
+const NAV = { chrome: 'Chrome', safari: 'Safari', samsung: 'Samsung Internet', edge: 'Edge', firefox: 'Firefox', opera: 'Opera', outro: 'Outro' };
+const ORIG = { direto: 'Direto (digitou ou app)', convite: 'Link de convite', retrato: 'Retrato do mês compartilhado' };
+const DIAS_SEM = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 function telaLogin(msg) {
   $('#acoes').innerHTML = '';
-  main.innerHTML = `<div class="card centro"><h2>Entre para ver o painel</h2><p class="muted">Só a conta do dono do Próspero tem acesso aos números.</p><button class="btn p" id="entrar">Entrar com Google</button>${msg ? `<div class="erro">${msg}</div>` : ''}</div>`;
+  main.innerHTML = `<div class="card centro"><h2>Entre para ver o painel</h2><p class="muted">Só a conta do dono do Próspero tem acesso aos números.</p><button class="btn p" id="entrar">Entrar com Google</button>${msg ? `<div class="erro">${esc(msg)}</div>` : ''}</div>`;
   $('#entrar').onclick = () => { const pv = new U.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' }); U.signInWithPopup(auth, pv).catch(e => telaLogin('Não deu para entrar: ' + (e.code || e.message))); };
 }
-U.onAuthStateChanged(auth, u => { if (!u) telaLogin(); else carregar(u); });
+U.onAuthStateChanged(auth, u => { USER = u; if (!u) telaLogin(); else carregar(); });
 
-async function carregar(u) {
-  $('#acoes').innerHTML = `<button id="atu">Atualizar</button> <button id="sair">Sair</button>`;
-  $('#sair').onclick = () => U.signOut(auth); $('#atu').onclick = () => carregar(u);
+function botoes() {
+  $('#acoes').innerHTML = [7, 30, 90].map(n => `<button data-p="${n}" class="${n === PERIODO ? 'on' : ''}">${n} dias</button>`).join('') + `<button id="csv">Baixar CSV</button><button id="atu">Atualizar</button><button id="sair">Sair</button>`;
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { PERIODO = +b.dataset.p; carregar(); });
+  $('#sair').onclick = () => U.signOut(auth); $('#atu').onclick = () => carregar(); $('#csv').onclick = baixarCSV;
+}
+async function carregar() {
+  botoes();
   main.innerHTML = '<div class="card centro"><p class="muted">Buscando os números…</p></div>';
-  let docs;
   try {
-    const snap = await F.getDocs(F.query(F.collection(db, 'uso'), F.where('d', '>=', diasAtras(29))));
-    docs = snap.docs.map(x => x.data());
+    // busca um pouco antes do período, para a retenção e a comparação com o período anterior
+    const snap = await F.getDocs(F.query(F.collection(db, 'uso'), F.where('d', '>=', diasAtras(Math.max(2 * PERIODO, 58)))));
+    DOCS = snap.docs.map(x => x.data()).filter(x => x.d >= '2001');
   } catch (e) {
-    if (e.code === 'permission-denied') { await U.signOut(auth); return telaLogin(`A conta ${u.email} não tem acesso ao painel.`); }
-    main.innerHTML = `<div class="card centro"><div class="erro">Erro ao buscar: ${e.code || e.message}</div></div>`; return;
+    if (e.code === 'permission-denied') { const em = USER && USER.email; await U.signOut(auth); return telaLogin(`A conta ${em} não tem acesso ao painel.`); }
+    main.innerHTML = `<div class="card centro"><div class="erro">Erro ao buscar: ${esc(e.code || e.message)}</div></div>`; return;
   }
-  $('#sub').textContent = 'Últimos 30 dias · atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  desenhar(docs);
+  $('#sub').textContent = `Últimos ${PERIODO} dias · atualizado às ` + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  desenhar();
+}
+function baixarCSV() {
+  const cols = ['d', 'dev', 'v', 'so', 'nav', 'tela', 'lang', 'inst', 'conta', 'desde', 'origem', 's', 'min', 'nl', 'aulas', 'err', 'des', 'inv'];
+  const linhas = [cols.concat(['f', 'l', 'e', 'h']).join(';')].concat(DOCS.map(x => cols.map(c => x[c] ?? '').concat([JSON.stringify(x.f || {}), JSON.stringify(x.l || {}), JSON.stringify(x.e || {}), JSON.stringify(x.h || {})]).map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + linhas.join('\n')], { type: 'text/csv' })); a.download = 'prospero-uso-' + diasAtras(0) + '.csv'; a.click();
 }
 
+const barras = (lista, cls = '') => { if (!lista.length) return '<p class="muted small">Sem dados ainda.</p>'; const m = Math.max(1, ...lista.map(x => x[1])); return `<div class="bars ${cls}">${lista.map(([n, v, extra]) => `<div class="r"><span title="${esc(n)}">${esc(n)}</span><div class="t"><i style="width:${v / m * 100}%"></i></div><span class="v">${extra ?? v}</span></div>`).join('')}</div>`; };
+const contar = (arr, fn) => { const c = {}; arr.forEach(x => { const k = fn(x); if (k == null || k === '') return; (Array.isArray(k) ? k : [k]).forEach(y => { c[y] = (c[y] || 0) + 1; }); }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+const kpi = (v, t, em, r) => `<div class="kpi"><b>${v}</b><span>${t}</span>${em ? `<em class="${r ? 'r' : ''}">${em}</em>` : ''}</div>`;
 
-function desenhar(docs) {
-  const hoje = diasAtras(0), d7 = diasAtras(6), d30 = diasAtras(29);
-  if (!docs.length) { main.innerHTML = '<div class="card centro"><h2>Ainda sem dados</h2><p class="muted">Assim que as pessoas abrirem a versão nova do app, os números aparecem aqui.</p></div>'; return; }
-  const uniq = f => new Set(docs.filter(f).map(x => x.dev)).size;
-  const atHoje = uniq(x => x.d === hoje), at7 = uniq(x => x.d >= d7), at30 = uniq(() => true);
-  // último registro de cada aparelho
-  const ult = {}; docs.forEach(x => { if (!ult[x.dev] || x.d > ult[x.dev].d) ult[x.dev] = x; });
-  const devs = Object.values(ult);
-  const novos7 = devs.filter(x => x.desde >= d7).length, novos30 = devs.filter(x => x.desde >= d30).length;
-  const inst = devs.filter(x => x.inst).length, conta = devs.filter(x => x.conta).length;
-  // retenção: quem começou entre 8 e 30 dias atrás e voltou nos últimos 7 dias
-  const coorte = devs.filter(x => x.desde >= d30 && x.desde < diasAtras(7)), voltou = coorte.filter(x => x.d >= d7).length;
+function desenhar() {
+  const hoje = diasAtras(0), ini = diasAtras(PERIODO - 1), iniAnt = diasAtras(2 * PERIODO - 1);
+  const P = DOCS.filter(x => x.d >= ini);
+  if (!P.length) { main.innerHTML = '<div class="card centro"><h2>Ainda sem dados</h2><p class="muted">Assim que as pessoas abrirem a versão nova do app, os números aparecem aqui.</p></div>'; return; }
+  const uniq = arr => new Set(arr.map(x => x.dev)).size;
+  const ativosP = uniq(P), atHoje = uniq(P.filter(x => x.d === hoje)), at7 = uniq(DOCS.filter(x => x.d >= diasAtras(6))), at30 = uniq(DOCS.filter(x => x.d >= diasAtras(29)));
+  const ativosAnt = uniq(DOCS.filter(x => x.d >= iniAnt && x.d < ini));
+  const ult = {}; DOCS.forEach(x => { if (!ult[x.dev] || x.d > ult[x.dev].d) ult[x.dev] = x; });
+  const devsP = [...new Set(P.map(x => x.dev))].map(k => ult[k]);
+  const novos = devsP.filter(x => x.desde >= ini).length;
+  const diasPorDev = {}; P.forEach(x => { diasPorDev[x.dev] = (diasPorDev[x.dev] || 0) + 1; });
+  const mediaDias = ativosP ? Object.values(diasPorDev).reduce((a, b) => a + b, 0) / ativosP : 0;
+  const minTot = P.reduce((s, x) => s + (+x.min || 0), 0), sesTot = P.reduce((s, x) => s + (+x.s || 1), 0);
+  const sumiram = Object.values(ult).filter(x => x.d < diasAtras(13)).length;
+  const variacao = ativosAnt ? Math.round((ativosP - ativosAnt) / ativosAnt * 100) : null;
+
   // por dia
-  const dias = []; for (let i = 29; i >= 0; i--) dias.push(diasAtras(i));
-  const porDia = dias.map(d => ({ d, a: new Set(docs.filter(x => x.d === d).map(x => x.dev)).size, n: devs.filter(x => x.desde === d).length }));
+  const dias = []; for (let i = PERIODO - 1; i >= 0; i--) dias.push(diasAtras(i));
+  const porDia = dias.map(d => ({ d, a: uniq(P.filter(x => x.d === d)), n: devsP.filter(x => x.desde === d).length }));
   const mx = Math.max(1, ...porDia.map(x => x.a));
-  // recursos
-  const tot = {}, quem = {}; docs.forEach(x => Object.entries(x.f || {}).forEach(([k, v]) => { tot[k] = (tot[k] || 0) + (+v || 0); (quem[k] = quem[k] || new Set()).add(x.dev); }));
-  const barras = (lista, total) => { const m = Math.max(1, ...lista.map(x => x[1])); return `<div class="bars">${lista.map(([n, v, extra]) => `<div class="r"><span>${n}</span><div class="t"><i style="width:${v / m * 100}%"></i></div><span class="v">${extra || v}</span></div>`).join('')}</div>`; };
-  const telas = Object.keys(tot).filter(k => k.startsWith('tela_')).map(k => [NOMES[k] || k, quem[k].size, quem[k].size + ' p.']).sort((a, b) => b[1] - a[1]);
-  const recs = Object.keys(tot).filter(k => !k.startsWith('tela_')).map(k => [NOMES[k] || k, quem[k].size, quem[k].size + ' p.']).sort((a, b) => b[1] - a[1]);
-  const conta1 = k => { const c = {}; devs.forEach(x => { c[x[k]] = (c[x[k]] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
-  const so = conta1('so').map(([k, v]) => [SO[k] || k, v, pct(v, devs.length)]);
-  const vers = conta1('v').sort((a, b) => b[0] - a[0]).slice(0, 6).map(([k, v]) => ['Versão ' + k, v, v + '']);
-  const mediaAulas = devs.length ? (devs.reduce((s, x) => s + (+x.aulas || 0), 0) / devs.length).toFixed(1).replace('.', ',') : '0';
-  const lancou = devs.filter(x => (+x.nl || 0) > 0).length;
+  // horários e dias da semana
+  const horas = Array(24).fill(0); P.forEach(x => Object.entries(x.h || {}).forEach(([h, v]) => { horas[+h] += +v || 0; }));
+  const mh = Math.max(1, ...horas);
+  const sem = Array(7).fill(0); P.forEach(x => { sem[new Date(x.d + 'T12:00').getDay()]++; });
+  const ms = Math.max(1, ...sem);
+  // retenção por semana de chegada
+  const semanas = []; for (let w = 0; w < 6; w++) semanas.push({ inicio: diasAtras(w * 7 + 6), fim: diasAtras(w * 7) });
+  const coortes = semanas.reverse().map(s => {
+    const devs = Object.values(ult).filter(x => x.desde >= s.inicio && x.desde <= s.fim).map(x => x.dev);
+    const col = [1, 2, 3, 4].map(k => {
+      const a = new Date(s.inicio + 'T12:00'); a.setDate(a.getDate() + 7 * k); const b = new Date(a); b.setDate(b.getDate() + 6);
+      if (iso(a) > hoje) return null;
+      const volt = new Set(DOCS.filter(x => x.d >= iso(a) && x.d <= iso(b) && devs.includes(x.dev)).map(x => x.dev)).size;
+      return devs.length ? Math.round(volt / devs.length * 100) : null;
+    });
+    return { s, n: devs.length, col };
+  });
+  // funil
+  const E = x => x.e || {};
+  const funil = [
+    ['Abriram o app', devsP.length],
+    ['Terminaram as boas-vindas', devsP.filter(x => E(x).onb).length],
+    ['Cadastraram despesa fixa', devsP.filter(x => (+E(x).fix || 0) > 0).length],
+    ['Lançaram algo no mês', devsP.filter(x => (+x.nl || 0) > 0).length],
+    ['Criaram um sonho', devsP.filter(x => (+E(x).sonhos || 0) > 0).length],
+    ['Guardaram dinheiro', devsP.filter(x => E(x).guardou).length],
+    ['Têm reserva de emergência', devsP.filter(x => E(x).reserva).length],
+    ['Viram uma aula', devsP.filter(x => (+x.aulas || 0) > 0).length],
+    ['Investem', devsP.filter(x => E(x).investe).length]
+  ];
+  // lançamentos
+  const lanc = {}, lancQuem = {}; P.forEach(x => Object.entries(x.l || {}).forEach(([k, v]) => { lanc[k] = (lanc[k] || 0) + (+v || 0); (lancQuem[k] = lancQuem[k] || new Set()).add(x.dev); }));
+  const lancTot = Object.values(lanc).reduce((a, b) => a + b, 0);
+  const quemLancou = uniq(P.filter(x => Object.keys(x.l || {}).length));
+  // telas e recursos
+  const quem = {}, vezes = {}; P.forEach(x => Object.entries(x.f || {}).forEach(([k, v]) => { (quem[k] = quem[k] || new Set()).add(x.dev); vezes[k] = (vezes[k] || 0) + (+v || 0); }));
+  const lista = (telas, nomes) => Object.keys(quem).filter(k => telas === k.startsWith('tela_')).map(k => [nomes[k] || k, quem[k].size, `${quem[k].size} p. · ${vezes[k]}x`]).sort((a, b) => b[1] - a[1]);
+  // aulas, desafios, troféus, níveis, investimentos
+  const aulaVis = contar(devsP, x => (x.au || '').split(',').filter(Boolean));
+  const aulaOrd = (AULA_ORDEM.length ? AULA_ORDEM : aulaVis.map(a => a[0])).map(id => { const v = (aulaVis.find(a => a[0] === id) || [id, 0])[1]; return [NOMES_APP.aula[id] || id, v, `${v} p.`]; });
+  const des = contar(devsP, x => x.des).map(([k, v]) => [NOMES_APP.des[k] || k, v, `${v} p.`]);
+  const trof = contar(devsP, x => (x.tr || '').split(',').filter(Boolean)).slice(0, 20).map(([k, v]) => [NOMES_APP.conq[k] || k, v, pct(v, devsP.length)]);
+  const niv = contar(devsP, x => E(x).nivel != null ? String(E(x).nivel) : null).sort((a, b) => a[0] - b[0]).map(([k, v]) => [`${+k + 1}. ${NOMES_APP.niv[+k] || 'Nível ' + (+k + 1)}`, v, `${v} p.`]);
+  const invT = contar(devsP, x => (x.inv || '').split(',').filter(Boolean)).map(([k, v]) => [NOMES_APP.inv[k] || k, v, `${v} p.`]);
+  const estado = Object.keys(ESTADO).map(k => { const v = devsP.filter(x => typeof E(x)[k] === 'boolean' ? E(x)[k] : (+E(x)[k] || 0) > 0).length; return [ESTADO[k], v, pct(v, devsP.length)]; }).sort((a, b) => b[1] - a[1]);
+  const medTrof = devsP.length ? devsP.reduce((s, x) => s + (+E(x).trofeus || 0), 0) / devsP.length : 0;
+  const mediaAulas = devsP.length ? devsP.reduce((s, x) => s + (+x.aulas || 0), 0) / devsP.length : 0;
+  const todasAulas = devsP.filter(x => AULA_ORDEM.length && (+x.aulas || 0) >= AULA_ORDEM.length).length;
+  // aparelhos e origem
+  const dist = (k, nomes) => contar(devsP, x => x[k]).map(([a, v]) => [(nomes && nomes[a]) || a, v, pct(v, devsP.length)]);
+  const inst = devsP.filter(x => x.inst).length, conta = devsP.filter(x => x.conta).length;
+  const errTot = P.reduce((s, x) => s + (+x.err || 0), 0), errQuem = uniq(P.filter(x => (+x.err || 0) > 0));
+  const errVer = contar(P.filter(x => (+x.err || 0) > 0), x => 'Versão ' + x.v).map(([a, v]) => [a, v, v + ' dias']);
+  const vers = contar(devsP, x => x.v).sort((a, b) => b[0] - a[0]).slice(0, 8).map(([k, v]) => ['Versão ' + k, v, pct(v, devsP.length)]);
 
   main.innerHTML = `
+  <nav class="ir"><a href="#s-geral">Visão geral</a><a href="#s-ret">Retenção</a><a href="#s-hab">Hábitos</a><a href="#s-funil">Primeiros passos</a><a href="#s-lanc">Lançamentos</a><a href="#s-tel">Telas e recursos</a><a href="#s-apr">Aulas e desafios</a><a href="#s-fin">Situação</a><a href="#s-apa">Aparelhos e origem</a><a href="#s-tec">Técnico</a></nav>
+
+  <h2 class="sec" id="s-geral">Visão geral</h2>
   <div class="kpis">
-    <div class="kpi"><b>${atHoje}</b><span>usando hoje</span></div>
-    <div class="kpi"><b>${at7}</b><span>nos últimos 7 dias</span></div>
-    <div class="kpi"><b>${at30}</b><span>nos últimos 30 dias</span></div>
-    <div class="kpi"><b>${novos7}</b><span>novas pessoas em 7 dias</span> <em>${novos30} em 30 dias</em></div>
+    ${kpi(atHoje, 'usando hoje')}
+    ${kpi(at7, 'nos últimos 7 dias')}
+    ${kpi(at30, 'nos últimos 30 dias')}
+    ${kpi(ativosP, `ativos em ${PERIODO} dias`, variacao == null ? '' : `${variacao >= 0 ? '+' : ''}${variacao}% vs. ${PERIODO} dias antes`, variacao < 0)}
+    ${kpi(novos, `novas pessoas em ${PERIODO} dias`, ativosP ? pct(novos, ativosP) + ' dos ativos' : '')}
+    ${kpi(at30 ? pct(at7, at30) : '–', 'fidelidade (ativos 7d ÷ 30d)')}
   </div>
   <div class="card"><h3>Pessoas por dia <small>passe o dedo ou o mouse nas barras</small></h3>
     <div class="leg"><span><i style="background:var(--brand2)"></i>Usaram no dia</span><span><i style="background:#34d399"></i>Novas</span></div>
-    <div class="chart">${porDia.map(x => `<div class="c" data-t="${x.d.slice(8)}/${x.d.slice(5, 7)}: ${x.a} usaram, ${x.n} novas"><i style="height:${x.a / mx * 100}%"></i>${x.n ? `<i class="n" style="height:${x.n / mx * 100}%"></i>` : ''}</div>`).join('')}</div>
-    <div class="eixo"><span>${dias[0].slice(8)}/${dias[0].slice(5, 7)}</span><span>hoje</span></div>
+    <div class="chart">${porDia.map(x => `<div class="c" data-t="${ddmm(x.d)}: ${x.a} usaram, ${x.n} novas"><i style="height:${x.a / mx * 100}%"></i>${x.n ? `<i class="n" style="height:${x.n / mx * 100}%"></i>` : ''}</div>`).join('')}</div>
+    <div class="eixo"><span>${ddmm(dias[0])}</span><span>hoje</span></div>
   </div>
+
+  <h2 class="sec" id="s-ret">Retenção <small>as pessoas voltam?</small></h2>
   <div class="kpis">
-    <div class="kpi"><b>${pct(inst, devs.length)}</b><span>instalaram na tela inicial</span></div>
-    <div class="kpi"><b>${pct(conta, devs.length)}</b><span>entraram com conta</span></div>
-    <div class="kpi"><b>${coorte.length ? pct(voltou, coorte.length) : '–'}</b><span>voltaram depois da 1ª semana</span>${coorte.length ? ` <em>${voltou} de ${coorte.length}</em>` : ''}</div>
-    <div class="kpi"><b>${mediaAulas}</b><span>aulas vistas por pessoa</span></div>
-    <div class="kpi"><b>${pct(lancou, devs.length)}</b><span>lançaram algo no mês</span></div>
+    ${kpi(br(mediaDias.toFixed(1)), `dias de uso por pessoa em ${PERIODO} dias`)}
+    ${kpi(sumiram, 'pararam de usar', 'sem abrir há 14 dias ou mais', true)}
+  </div>
+  <div class="card"><h3>Quem chegou em cada semana e voltou depois</h3>
+    <p class="nota">Cada linha é a semana em que as pessoas começaram. As colunas mostram quantos % delas abriram o app 1, 2, 3 e 4 semanas depois.</p>
+    <table class="coorte"><tr><th>Chegaram na semana</th><th>Pessoas</th><th>1 sem.</th><th>2 sem.</th><th>3 sem.</th><th>4 sem.</th></tr>
+    ${coortes.map(c => `<tr><td>${ddmm(c.s.inicio)} a ${ddmm(c.s.fim)}</td><td>${c.n}</td>${c.col.map(v => `<td style="${v == null || !c.n ? '' : `background:rgba(109,40,217,${(v / 100 * 0.55 + 0.04).toFixed(2)});color:${v > 55 ? '#fff' : 'inherit'}`}">${v == null || !c.n ? '–' : v + '%'}</td>`).join('')}</tr>`).join('')}</table>
+  </div>
+
+  <h2 class="sec" id="s-hab">Hábitos de uso</h2>
+  <div class="kpis">
+    ${kpi(P.length ? br((minTot / P.length).toFixed(1)) + ' min' : '–', 'tempo médio por dia de uso')}
+    ${kpi(P.length ? br((sesTot / P.length).toFixed(1)) : '–', 'vezes que abrem por dia')}
+    ${kpi(Math.round(minTot / 60) + ' h', `tempo total de uso em ${PERIODO} dias`)}
   </div>
   <div class="grid2">
-    <div class="card"><h3>Telas mais abertas <small>pessoas em 30 dias</small></h3>${telas.length ? barras(telas) : '<p class="muted small">Sem dados ainda.</p>'}</div>
-    <div class="card"><h3>Recursos usados <small>pessoas em 30 dias</small></h3>${recs.length ? barras(recs) : '<p class="muted small">Sem dados ainda.</p>'}</div>
-    <div class="card"><h3>Aparelhos</h3>${barras(so)}</div>
+    <div class="card"><h3>Horários em que abrem o app</h3>
+      <div class="chart h">${horas.map((v, h) => `<div class="c" data-t="${h}h: ${v} aberturas"><i style="height:${v / mh * 100}%"></i></div>`).join('')}</div>
+      <div class="eixo"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div></div>
+    <div class="card"><h3>Dias da semana</h3>
+      <div class="chart h">${sem.map((v, i) => `<div class="c" data-t="${DIAS_SEM[i]}: ${v} pessoas-dia"><i style="height:${v / ms * 100}%"></i></div>`).join('')}</div>
+      <div class="eixo">${DIAS_SEM.map(d => `<span>${d}</span>`).join('')}</div></div>
+  </div>
+
+  <h2 class="sec" id="s-funil">Primeiros passos <small>até onde as pessoas chegam</small></h2>
+  <div class="card"><div class="funil">${funil.map(([n, v]) => `<div class="r"><span>${n}</span><div class="t"><i style="width:${devsP.length ? v / devsP.length * 100 : 0}%"></i></div><span class="v">${v}<small>${pct(v, devsP.length)}</small></span></div>`).join('')}</div></div>
+
+  <h2 class="sec" id="s-lanc">Lançamentos <small>quantidade, nunca valores</small></h2>
+  <div class="kpis">
+    ${kpi(lancTot, `lançamentos feitos em ${PERIODO} dias`)}
+    ${kpi(quemLancou, 'pessoas que lançaram algo', pct(quemLancou, ativosP) + ' dos ativos')}
+    ${kpi(quemLancou ? br((lancTot / quemLancou).toFixed(1)) : '–', 'lançamentos por pessoa que lança')}
+  </div>
+  <div class="card"><h3>O que as pessoas lançam</h3>${barras(Object.keys(lanc).map(k => [LANC[k] || k, lanc[k], `${lanc[k]} (${lancQuem[k].size} p.)`]).sort((a, b) => b[1] - a[1]))}</div>
+
+  <h2 class="sec" id="s-tel">Telas e recursos</h2>
+  <div class="grid2">
+    <div class="card"><h3>Telas mais abertas <small>pessoas · vezes</small></h3>${barras(lista(true, TELAS))}</div>
+    <div class="card"><h3>Recursos usados <small>pessoas · vezes</small></h3>${barras(lista(false, RECURSOS))}</div>
+  </div>
+
+  <h2 class="sec" id="s-apr">Aulas, desafios e troféus</h2>
+  <div class="kpis">
+    ${kpi(br(mediaAulas.toFixed(1)), 'aulas vistas por pessoa')}
+    ${kpi(todasAulas, 'viram todas as aulas')}
+    ${kpi(br(medTrof.toFixed(1)), 'troféus por pessoa')}
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Aulas mais vistas <small>na ordem do app</small></h3>${barras(aulaOrd, 'g')}</div>
+    <div class="card"><h3>Troféus mais ganhos</h3>${barras(trof, 'a')}</div>
+    <div class="card"><h3>Desafios ativos agora</h3>${barras(des)}</div>
+    <div class="card"><h3>Nível da plantinha</h3>${barras(niv, 'g')}</div>
+  </div>
+
+  <h2 class="sec" id="s-fin">Situação das pessoas <small>só sim ou não, sem valores</small></h2>
+  <div class="grid2">
+    <div class="card"><h3>Como usam o app</h3>${barras(estado)}</div>
+    <div class="card"><h3>Tipos de investimento <small>pessoas com saldo</small></h3>${barras(invT, 'g')}</div>
+  </div>
+
+  <h2 class="sec" id="s-apa">Aparelhos e origem</h2>
+  <div class="kpis">
+    ${kpi(pct(inst, devsP.length), 'instalaram na tela inicial', `${inst} pessoas`)}
+    ${kpi(pct(conta, devsP.length), 'entraram com conta', `${conta} pessoas`)}
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>De onde vieram</h3>${barras(dist('origem', ORIG))}</div>
+    <div class="card"><h3>Sistema</h3>${barras(dist('so', SO))}</div>
+    <div class="card"><h3>Navegador</h3>${barras(dist('nav', NAV))}</div>
+    <div class="card"><h3>Tamanho da tela</h3>${barras(dist('tela'))}</div>
+    <div class="card"><h3>Idioma do aparelho</h3>${barras(dist('lang'))}</div>
     <div class="card"><h3>Versões em uso</h3>${barras(vers)}</div>
   </div>
-  <p class="muted small" style="text-align:center">Contagem anônima: cada aparelho tem um código aleatório. Nenhum nome, e-mail ou valor é enviado. Quem desliga as estatísticas nas Configurações não aparece aqui.</p>`;
+
+  <h2 class="sec" id="s-tec">Técnico</h2>
+  <div class="kpis">
+    ${kpi(errTot, 'erros no app', `${errQuem} pessoas afetadas`, errTot > 0)}
+    ${kpi(P.length, 'registros lidos', 'cada pessoa gera 1 por dia de uso')}
+  </div>
+  ${errVer.length ? `<div class="card"><h3>Erros por versão</h3>${barras(errVer, 'a')}</div>` : ''}
+  <p class="muted small" style="text-align:center;line-height:1.6">Contagem anônima: cada aparelho tem um código aleatório. Nenhum nome, e-mail ou valor em dinheiro é enviado.<br>Quem desliga as estatísticas nas Configurações não aparece aqui. Registros de antes da versão 79 têm menos detalhes.</p>`;
 }
 </script>
 </body>

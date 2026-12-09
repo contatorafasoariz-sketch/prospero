@@ -2069,7 +2069,7 @@ function vConfig() {
       <p class="muted" style="margin-top:0;line-height:1.6">Arquivos .csv que abrem direto no Excel ou no Google Planilhas.</p>
       <div class="row"><button class="btn" data-a="exportCSV">Todos os lançamentos</button><button class="btn" data-a="exportResumoCSV">Resumo mês a mês</button></div>
       <h3 style="margin-top:26px">Privacidade</h3>
-      <p class="muted" style="margin-top:0;line-height:1.6">Seus valores ficam neste aparelho (e na sua conta, se você entrar). Para melhorar o app, o Próspero conta de forma <b>anônima</b> quantas pessoas usam e quais telas são abertas. Nunca envia nome, e-mail nem valores.</p>
+      <p class="muted" style="margin-top:0;line-height:1.6">Seus valores ficam neste aparelho (e na sua conta, se você entrar). Para melhorar o app, o Próspero conta de forma <b>anônima</b> como o app é usado (quantas pessoas, telas, recursos e horários). Nunca envia nome, e-mail nem valores em dinheiro.</p>
       <label class="chk" style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="checkbox" data-estat ${s.semEstat ? '' : 'checked'}> Ajudar com estatísticas anônimas</label>
       <h3 style="margin-top:26px">Zona de perigo</h3>
       <button class="btn r" data-a="apagarTudo">Apagar todos os dados</button>
@@ -2292,9 +2292,9 @@ const APP_URL = 'https://contatorafasoariz-sketch.github.io/prospero/';
 async function convidarAmigo() {
   const c0 = +state.settings.convites || (state.settings.convidou ? 1 : 0); state.settings.convidou = 1; state.settings.convites = c0 + 1; save();
   const txt = 'Estou usando o Próspero para organizar meu dinheiro: ele mostra quanto posso gastar por dia e me ajuda a guardar para os meus sonhos. É grátis, experimenta:';
-  if (navigator.share) { try { await navigator.share({ title: 'Próspero', text: txt, url: APP_URL }); } catch (e) { } return; }
-  try { await navigator.clipboard.writeText(txt + ' ' + APP_URL); toast('Convite copiado! Cole no WhatsApp ou onde quiser.'); }
-  catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(txt + ' ' + APP_URL), '_blank'); }
+  if (navigator.share) { try { await navigator.share({ title: 'Próspero', text: txt, url: APP_URL + '?ref=convite' }); } catch (e) { } return; }
+  try { await navigator.clipboard.writeText(txt + ' ' + APP_URL + '?ref=convite'); toast('Convite copiado! Cole no WhatsApp ou onde quiser.'); }
+  catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(txt + ' ' + APP_URL + '?ref=convite'), '_blank'); }
 }
 
 /* ================= Instalar no celular ================= */
@@ -2834,7 +2834,7 @@ async function compartilharRetrato(ym) {
   if (!b) { toast('Não deu para criar a imagem neste aparelho.'); return; }
   state.settings.compartilhou = 1; save();
   const file = new File([b], 'meu-mes-prospero.png', { type: 'image/png' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: 'Meu mês no Próspero. Organize o seu também: ' + APP_URL }); } catch (e) { } return; }
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: 'Meu mês no Próspero. Organize o seu também: ' + APP_URL + '?ref=retrato' }); } catch (e) { } return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'meu-mes-prospero.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast('Imagem salva! Poste nos seus stories.');
 }
@@ -3408,7 +3408,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v78';
+const APP_VER = 'prospero-v79';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -4931,30 +4931,99 @@ Object.assign(ACT, {
 });
 /* ================= Contagem anônima de uso (sem nome, e-mail ou valores) ================= */
 const USO_KEY = 'prospero_uso';
-const USO_MARCA = { aulaFim: 'aula', desComecar: 'desafio', dicas: 'dicas', conquistas: 'trofeus', convidar: 'convite', exportar: 'backup', resumoOk: 'resumo_semana' };
 const USO_ID = (() => { try { let d = localStorage.getItem('prospero_anon'); if (!d) { d = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('prospero_anon', d); } return d; } catch (e) { return 'x' + Math.random().toString(36).slice(2, 12); } })();
+// De onde a pessoa veio (só na primeira vez): link de convite, retrato, outro site ou direto
+const USO_ORIGEM = (() => {
+  try {
+    const q = new URLSearchParams(location.search), r = q.get('ref') || q.get('utm_source');
+    if (r) history.replaceState(null, '', location.pathname + location.hash);
+    let o = localStorage.getItem('prospero_origem');
+    if (!o) {
+      let h = ''; try { h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) { }
+      o = (r || (h && h !== location.hostname ? h : 'direto')).toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40) || 'direto';
+      localStorage.setItem('prospero_origem', o);
+    }
+    return o;
+  } catch (e) { return 'direto'; }
+})();
+const USO_MARCA = { aulaFim: 'aula', desComecar: 'desafio', dicas: 'dicas', conquistas: 'trofeus', convidar: 'convite', exportar: 'backup', resumoOk: 'resumo_semana', retratoShare: 'retrato', instalar: 'instalar', olho: 'ocultar', glo: 'dicionario', dicaAba: 'dicas_aba', dicaBanco: 'dicas_banco', exportCSV: 'planilha', exportResumoCSV: 'planilha', addDiv: 'divida_nova', pagarDiv: 'divida_paga', iniciarMes: 'mes_iniciado' };
 const usoLer = () => { try { return JSON.parse(localStorage.getItem(USO_KEY)) || {}; } catch (e) { return {}; } };
 const usoGravar = o => { try { localStorage.setItem(USO_KEY, JSON.stringify(o)); } catch (e) { } };
 const usoLigado = () => !state.settings.semEstat && /^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[::1\])/.test(location.hostname);
+// Quantos lançamentos de cada tipo existem (só contagem, nunca valores)
+function usoContagem() {
+  const c = { entrada: 0, gasto: 0 };
+  Object.values(state.months).forEach(m => {
+    m.entradas.forEach(e => { if (!e.tpl && !e.sobra) c.entrada++; });
+    m.despesas.forEach(d => { if (!d.tpl && !d.src && d.cat !== 'cartao') c.gasto++; });
+    m.movs.forEach(x => { const k = 'mov_' + String(x.tipo || 'outro').replace(/[^a-z_]/gi, ''); c[k] = (c[k] || 0) + 1; });
+  });
+  c.compra_cartao = (state.compras || []).length;
+  return c;
+}
+function usoDia() {
+  const u = usoLer(), d = todayISO();
+  if (u.d !== d) { u.d = d; u.f = {}; u.env = 0; u.s = 0; u.min = 0; u.h = {}; u.err = 0; u.base = usoContagem(); }
+  if (!u.base) u.base = usoContagem();
+  u.f = u.f || {}; u.h = u.h || {};
+  return u;
+}
 function usoMarcar(a, el) {
-  let k = a === 'nav' && el && el.dataset.v ? 'tela_' + el.dataset.v : USO_MARCA[a]; if (!k) return;
-  const u = usoLer(), d = todayISO(); if (u.d !== d) { u.d = d; u.f = {}; u.env = 0; }
-  u.f[k] = Math.min(999, (u.f[k] || 0) + 1); usoGravar(u);
+  const k = a === 'nav' && el && el.dataset.v ? 'tela_' + el.dataset.v : USO_MARCA[a]; if (!k) return;
+  const u = usoDia(); u.f[k] = Math.min(999, (u.f[k] || 0) + 1); usoGravar(u);
+}
+function usoSessao() {
+  const u = usoDia(), agora = Date.now();
+  if (agora - (u.ultVis || 0) > 30 * 60000) { u.s = (u.s || 0) + 1; const h = String(new Date().getHours()); u.h[h] = (u.h[h] || 0) + 1; }
+  u.ultVis = agora; usoGravar(u);
+}
+function usoEstado() {
+  const s = state.settings, ac = (() => { try { return acumulado(todayYM()); } catch (e) { return {}; } })();
+  let niv = 0; try { niv = nivelAtual().i; } catch (e) { }
+  let inv = []; try { inv = Object.entries(saldosInv(todayYM())).filter(([, v]) => v > 0.004).map(([k]) => k); } catch (e) { }
+  const sonhos = state.objetivos.filter(o => o.id !== 'anuais');
+  return {
+    e: {
+      onb: !!s.onboarded, tour: !!s.tourOk, fix: state.template.despesas.length, fix_ent: (state.template.entradas || []).length,
+      sonhos: sonhos.length, reserva: (+ac.rs || 0) > 0.004, guardou: (+ac.rs || 0) + (+ac.ob || 0) + (+ac.ap || 0) > 0.004, investe: (+ac.ap || 0) > 0.004,
+      div: (state.dividas || []).filter(x => x.saldo > 0.004).length, div_quit: (state.dividas || []).filter(x => !(x.saldo > 0.004)).length,
+      devem: (state.devem || []).length, cartao: (state.compras || []).length, limites: Object.keys(state.limites || {}).length, anuais: (state.anuais || []).length,
+      cats: Object.keys(state.catsCustom || {}).length, meses: Object.keys(state.months).length, nivel: niv, trofeus: Object.keys(state.conq || {}).length,
+      desafios_ok: (state.desafiosFeitos || []).length, backup: !!s.ultimoBackup, escuro: s.tema === 'escuro' || (s.tema === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches),
+      ocultar: !!s.ocultar, cofrinho: !!s.cofrinhoOk, meta_pct: (+s.metaPct || 0) > 0, meta_res: (+s.metaReservaMeses || 0) > 0
+    },
+    des: state.desafio ? String(state.desafio.id).slice(0, 30) : '',
+    inv: inv.join(',').slice(0, 200),
+    au: Object.keys(s.aulas || {}).join(',').slice(0, 600),
+    tr: Object.keys(state.conq || {}).join(',').slice(0, 1500)
+  };
 }
 function usoEnviar() {
   if (!usoLigado() || !navigator.onLine) return;
-  const u = usoLer(), d = todayISO(); if (u.d !== d) { u.d = d; u.f = {}; u.env = 0; }
+  const u = usoDia(), d = todayISO();
   if (!u.desde) u.desde = d;
-  if (Date.now() - (u.env || 0) < 60000) return; u.env = Date.now(); usoGravar(u);
+  if (Date.now() - (u.env || 0) < 60000) { usoGravar(u); return; } u.env = Date.now(); usoGravar(u);
   const ua = navigator.userAgent, so = /android/i.test(ua) ? 'android' : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /windows|macintosh|linux/i.test(ua) ? 'pc' : 'outro';
+  const nav = /SamsungBrowser/i.test(ua) ? 'samsung' : /EdgA?\//i.test(ua) ? 'edge' : /OPR\/|Opera/i.test(ua) ? 'opera' : /FxiOS|Firefox/i.test(ua) ? 'firefox' : /CriOS|Chrome/i.test(ua) ? 'chrome' : /Safari/i.test(ua) ? 'safari' : 'outro';
+  const w = Math.min(screen.width, screen.height), tela = w < 400 ? 'celular pequeno' : w < 700 ? 'celular' : w < 1000 ? 'tablet' : 'computador';
   const m = state.months[todayYM()], nl = m ? m.entradas.length + m.despesas.filter(x => x.valor > 0).length + m.movs.length : 0;
+  const agora = usoContagem(), l = {}; Object.keys(agora).forEach(k => { const x = agora[k] - ((u.base || {})[k] || 0); if (x > 0) l[k] = Math.min(x, 999); });
+  const st = usoEstado();
   const S = v => ({ stringValue: String(v) }), I = v => ({ integerValue: String(Math.round(+v || 0)) }), B = v => ({ booleanValue: !!v });
-  const f = {}; Object.entries(u.f || {}).slice(0, 25).forEach(([k, v]) => { f[k] = I(v); });
-  const fields = { d: S(d), dev: S(USO_ID), v: I(APP_VER.replace('prospero-v', '')), so: S(so), inst: B(instalado()), conta: B(syncMeta().uid), desde: S(u.desde), nl: I(Math.min(nl, 9999)), aulas: I(Object.keys(state.settings.aulas || {}).length), f: { mapValue: { fields: f } } };
+  const mapa = (o, n) => { const r = {}; Object.entries(o || {}).slice(0, n).forEach(([k, v]) => { r[k] = typeof v === 'boolean' ? B(v) : I(v); }); return { mapValue: { fields: r } }; };
+  const fields = {
+    d: S(d), dev: S(USO_ID), v: I(APP_VER.replace('prospero-v', '')), so: S(so), nav: S(nav), tela: S(tela), lang: S((navigator.language || '').slice(0, 10)),
+    inst: B(instalado()), conta: B(syncMeta().uid), desde: S(u.desde), origem: S(USO_ORIGEM), nl: I(Math.min(nl, 9999)), aulas: I(Object.keys(state.settings.aulas || {}).length),
+    s: I(Math.max(1, u.s || 0)), min: I(Math.min(u.min || 0, 1440)), err: I(Math.min(u.err || 0, 999)),
+    f: mapa(u.f, 50), h: mapa(u.h, 24), l: mapa(l, 30), e: mapa(st.e, 40), des: S(st.des), inv: S(st.inv), au: S(st.au), tr: S(st.tr)
+  };
   fetch(`https://firestore.googleapis.com/v1/projects/${FB_CFG.projectId}/databases/(default)/documents/uso/${d}_${USO_ID}?key=${FB_CFG.apiKey}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }), keepalive: true }).catch(() => { });
 }
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el) usoMarcar(el.dataset.a, el); }, true);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') usoEnviar(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') usoEnviar(); else usoSessao(); });
+window.addEventListener('error', () => { const u = usoDia(); u.err = (u.err || 0) + 1; usoGravar(u); });
+setInterval(() => { if (document.visibilityState === 'visible') { const u = usoDia(); u.min = (u.min || 0) + 1; usoGravar(u); } }, 60000);
+try { usoSessao(); } catch (e) { }
 setTimeout(usoEnviar, 4000);
 // Sempre abre no Resumo do mês atual. Primeiro uso: boas-vindas.
 const novo = !Object.keys(state.months).length && !state.settings.onboarded;
