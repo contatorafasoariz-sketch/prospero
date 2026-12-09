@@ -970,6 +970,19 @@
   .jproj span{display:block;font-size:11.5px;color:var(--muted)} .jproj b{font-size:15px;color:var(--brand)} body.dark .jproj b{color:var(--t3)}
   .jcarta{font-size:15px;font-style:italic;font-weight:600;line-height:1.45;margin-bottom:4px}
   .lnk{all:unset;cursor:pointer;color:var(--brand);font-size:12.5px;font-weight:700;margin-left:6px}
+  .fase h3 b{font-size:15px}
+  .fbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 8px}
+  .fbar div{display:flex;flex-direction:column;gap:5px;text-align:center} .fbar i{height:7px;border-radius:9px;background:var(--line)}
+  .fbar .ok i{background:var(--c);opacity:.45} .fbar .at i{background:var(--c)} .fbar span{font-size:10.5px;color:var(--muted)} .fbar .at span{color:var(--text);font-weight:800}
+  .fdesc{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.45}
+  .fprox{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:14px;background:var(--brandSoft);border:1px solid rgba(124,58,237,.25)}
+  body.dark .fprox{background:var(--dsoft)} .fprox>span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .fprox small{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--brand)} body.dark .fprox small{color:var(--t3)}
+  .fprox b{font-size:15px} .fprox em{font-style:normal;font-size:12.5px;color:var(--muted);line-height:1.4} .fprox>.i{width:18px;height:18px;color:var(--brand);flex:none}
+  .fsem{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)} .fsem .i{width:17px;height:17px;color:#f97316;flex:none} .fsem b{color:var(--text)}
+  .gdia{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;line-height:1.35;opacity:.95} .gdia .i{width:15px;height:15px;flex:none;color:#fde68a} .gdia b{color:#bbf7d0}
+  .nivel.cresce .ne{animation:cresce 1.4s ease} @keyframes cresce{0%{transform:scale(1)}20%{transform:scale(1.45) rotate(-12deg);box-shadow:0 0 0 6px rgba(187,247,208,.55)}40%{transform:scale(1.3) rotate(10deg)}60%{transform:scale(1.35) rotate(-6deg)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(187,247,208,0)}}
+  .volta{text-align:center} .volta p{line-height:1.5} .volta .vic{width:58px;height:58px;border-radius:50%;margin:4px auto 8px;background:var(--brandSoft);display:flex;align-items:center;justify-content:center} body.dark .volta .vic{background:var(--dsoft)} .volta .vic .i{width:30px;height:30px;color:var(--brand)}
 </style>
 </head>
 <body>
@@ -1691,7 +1704,7 @@ function vResumo() {
       <table class="tl t-cmp"><thead><tr><th>Categoria</th><th class="num">${ymShort(cur)}</th><th class="num">${ymShort(prev)}</th><th class="num">Variação</th></tr></thead><tbody>
       ${rows.map(r => `<tr><td>${chip(catD(r.k))}</td><td class="num">${fmt(r.a)}</td><td class="num muted">${fmt(r.b)}</td><td class="num ${r.d > 0.004 ? 'delta-up' : r.d < -0.004 ? 'delta-down' : 'muted'}">${Math.abs(r.d) < 0.005 ? '=' : (r.d > 0 ? '▲ ' : '▼ ') + (r.b > 0 ? vr(r.a, r.b) : r.a > 0 ? 'novo' : '-100%')}</td></tr>`).join('')}</tbody></table>`;
   }
-  return `${momentoHTML()}${passosHTML()}
+  return `${momentoHTML()}${passosHTML()}${faseHTML()}
   <div class="card r3card">
     <div class="r3 click" data-a="nav" data-v="lancamentos"><span>${cico(['', '#2563eb', 'wallet'])}Entrou</span><b class="blu">${fmt(c.E)}</b></div>
     <div class="r3 click" data-a="nav" data-v="modelo" data-aba="fixas"><span>${cico(['', '#dc2626', 'receipt'])}Contas e gastos</span><b class="neg">${fmt(c.saidas)}</b></div>
@@ -2638,7 +2651,7 @@ function atualizarTrofeu() {
   const n = Object.entries(state.conq || {}).filter(([id, x]) => CONQ_ID[id] && !x.v).length;
   b.textContent = n === 1 ? '1 nova' : n + ' novas'; b.classList.toggle('on', n > 0);
   const nv = $('#nivel');
-  if (nv) { const L = nivelAtual(), hu = humorPlanta(); nv.className = 'nivel ' + hu; nv.innerHTML = `<span class="ne">${nivSvg(L.n, 18)}</span>Nível ${L.i + 1}${mobile() ? '' : ' · ' + L.n[0]}${n ? `<span class="nnov">${n}</span>` : ''}${hu === 'murcha' ? `<span class="sede">${ic('droplet')}</span>` : ''}`; nv.style.display = view === 'resumo' && state.settings.onboarded ? '' : 'none'; }
+  if (nv) { plantaReage(nv); const L = nivelAtual(), hu = humorPlanta(); nv.className = 'nivel ' + hu; nv.innerHTML = `<span class="ne">${nivSvg(L.n, 18)}</span>Nível ${L.i + 1}${mobile() ? '' : ' · ' + L.n[0]}${n ? `<span class="nnov">${n}</span>` : ''}${hu === 'murcha' ? `<span class="sede">${ic('droplet')}</span>` : ''}`; nv.style.display = view === 'resumo' && state.settings.onboarded ? '' : 'none'; }
 }
 function checarConquistas() {
   if (!state.settings.onboarded || onb || tourAtivo || !state.settings.tourOk) return;
@@ -3431,7 +3444,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v80';
+const APP_VER = 'prospero-v81';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -4465,6 +4478,8 @@ function momentoHTML() {
   if (an) return card('aniv', 'gift', `${an.txt} de Próspero!`, 'Veja o quanto sua vida financeira mudou desde que você começou.', `<button class="btn sm" data-a="anivOk" data-id="${an.d}">Depois</button><button class="btn sm p" data-a="anivVer" data-id="${an.d}">${ic('leaf')}Ver minha jornada</button>`);
   const mv = mesVencido();
   if (mv) return card('mvenc', 'award', `Você venceu ${mv.nome}!`, `Gastou <b>${fmt(mv.dif)} a menos</b> do que em ${mv.nomeAnt}. Cada mês melhor que o anterior é prosperidade crescendo.`, `<button class="btn sm p" data-a="mesVencOk" data-id="${mv.ym}">${ic('check')}Bora continuar!</button>`);
+  const as = aulaSugDisp();
+  if (as) return card('asug', 'book', 'Aula de 1 minuto para você', `${as.motivo} Veja: <b>${as.tit}</b>.`, `<button class="btn sm" data-a="aulaSugNao" data-id="${as.id}">Agora não</button><button class="btn sm p" data-a="aulaSugVer" data-id="${as.id}">${ic('book')}Ver aula</button>`);
   const cf = cartaFutDisp();
   if (cf === 'pedir') return card('cfut', 'send', 'Uma frase para o seu eu do futuro', 'Como você quer que a sua vida esteja daqui a 1 ano? O Próspero vai te lembrar disso de vez em quando.', `<button class="btn sm" data-a="cartaFutPular">Agora não</button><button class="btn sm p" data-a="cartaFutEscrever">${ic('edit')}Escrever</button>`);
   if (cf === 'lembrar') return card('cfut', 'send', 'Lembra por que você começou?', `<span class="cfq">“${esc(state.settings.cartaFut.t)}”</span> Você escreveu isso em ${fmtDataLonga(state.settings.cartaFut.d)}.`, `<button class="btn sm p" data-a="cartaFutOk">${ic('check')}Continuo firme!</button>`);
@@ -4781,6 +4796,7 @@ function guardHeadHTML() {
     ${tp > 0.004 ? `<div class="gbar">${seg.map(([k, v]) => v > 0.004 ? `<i class="p-${k}" style="width:${v / tp * 100}%"></i>` : '').join('')}</div>
     <div class="gleg">${seg.map(([k, v]) => `<span><i class="p-${k}"></i>${POTE[k][0]} ${Math.round(v / tp * 100)}%</span>`).join('')}</div>` : '<div class="hs">Cada real que você guardar aparece aqui.</div>'}
     <div class="gmarco">${t > 0.004 ? `Faltam <b>${fmtC(marco - t)}</b> para você chegar a ${fmtC(marco)} guardados` : `Primeira marca: guardar <b>${fmtC(marco)}</b>`}<div class="gmb"><i style="width:${pm}%"></i></div></div>
+    ${(() => { const b = Math.max(0, ac.ap) + Math.max(0, ac.rs), dia = b * txAnoLiq() / 365; return dia >= 0.01 && cur === todayYM() ? `<div class="gdia">${ic('coins')}<span>Hoje seu dinheiro rendeu cerca de <b>${fmt(dia)}</b> sozinho, sem você fazer nada.</span></div>` : ''; })()}
     ${(() => { const rt = ritmoGuardar(); return rt > 0.5 && cur === todayYM() ? `<button type="button" class="gfut" data-a="jornada">${ic('trending-up')}<span>Se continuar assim, em 1 ano você terá <b>${fmtC(Math.round(projetar(Math.max(0, t), rt, 12)))}</b></span>${ic('chev-right')}</button>` : ''; })()}</div>`;
 }
 function potesHTML(ac) {
@@ -5119,7 +5135,7 @@ function abrirJornada() {
   const prim = ks.length ? gm(ks[0]) : null, ini = ks.length ? Math.max(0, (() => { const a = acumulado(ks[0]); return a.ap + a.rs + a.ob - gm(ks[0]); })()) : null;
   const media = mediaSaidas(todayYM()), resM = media > 0 ? ac.rs / media : 0;
   const ad = (antes, hoje, t) => `<div class="jad"><span>${t}</span><div><em>${antes}</em>${ic('chev-right')}<b>${hoje}</b></div></div>`;
-  const vit = [[nLancamentos(), 'lançamentos anotados', 'list'], [Object.keys(state.conq || {}).length, 'troféus', 'trophy'], [Object.keys(state.settings.aulas || {}).length, 'aulas assistidas', 'book'],
+  const vit = [[semanasSeguidas(), 'semanas seguidas', 'flame'], [nLancamentos(), 'lançamentos anotados', 'list'], [Object.keys(state.conq || {}).length, 'troféus', 'trophy'], [Object.keys(state.settings.aulas || {}).length, 'aulas assistidas', 'book'],
     [(state.desafiosFeitos || []).length, 'desafios vencidos', 'flag'], [(state.dividas || []).filter(d => !(d.saldo > 0.004)).length, 'dívidas quitadas', 'check-circle'],
     [state.objetivos.filter(o => o.id !== 'anuais' && alvoObj(o) > 0 && saldoObj(o.id) >= alvoObj(o) - 0.004).length, 'sonhos realizados', 'star']].filter(x => x[0] > 0);
   const cf = state.settings.cartaFut;
@@ -5182,6 +5198,86 @@ Object.assign(ACT, {
   cartaFutEscrever: () => formCartaFut(),
   cartaFutOk: () => { state.settings.cartaLemb = todayISO(); save(); render(); toast('É isso! Um passo de cada vez.'); }
 });
+/* ================= Fase da vida financeira, próximo passo, semanas, volta ================= */
+const FASES = [
+  ['Apertado', 'O dinheiro ainda não fecha a conta. O primeiro objetivo é sair do vermelho.', '#ef4444'],
+  ['Equilibrado', 'Você já não gasta mais do que ganha. Agora é construir sua proteção.', '#f59e0b'],
+  ['Protegido', 'Sua reserva já segura uns meses de imprevisto. Você dorme mais tranquilo.', '#2563eb'],
+  ['Livre', 'Reserva completa e dinheiro rendendo. Agora o dinheiro trabalha para você.', '#16a34a']];
+function faseInfo() {
+  const ym = todayYM(), c = state.months[ym] ? calc(ym) : null, ac = acumulado(ym), media = mediaSaidas(ym);
+  const rsM = media > 0 ? ac.rs / media : 0, meta = Math.max(3, +state.settings.metaReservaMeses || 6);
+  const divs = (state.dividas || []).filter(d => d.saldo > 0.004).sort((a, b) => (+b.juros || 0) - (+a.juros || 0));
+  const neg = c && c.E > 0 && c.livre < -0.004, sonho = state.objetivos.some(o => o.id !== 'anuais');
+  const falta = m => media > 0 ? ` Faltam ${fmtC(Math.max(0, media * m - ac.rs))}.` : '';
+  let i, p;
+  if (neg) { i = 0; p = ['Fechar o mês no azul', 'Veja suas despesas e escolha uma para cortar ou diminuir.', 'data-a="nav" data-v="modelo"']; }
+  else if (divs.length) { i = 0; p = ['Quitar a dívida mais cara', `Comece por ${esc(divs[0].nome || 'ela')}. Cada parcela a menos é dinheiro livre.`, 'data-a="nav" data-v="dividas"']; }
+  else if (rsM < 1) { i = 1; p = ['Montar sua reserva de 1 mês', 'Guarde para imprevistos antes de qualquer coisa.' + falta(1), 'data-a="escolherGuardar"']; }
+  else if (rsM < 3) { i = 1; p = ['Levar a reserva a 3 meses', 'Com 3 meses guardados, um imprevisto não vira dívida.' + falta(3), 'data-a="escolherGuardar"']; }
+  else if (rsM < meta) { i = 2; p = [`Completar a reserva de ${meta} meses`, 'Falta pouco para sua proteção ficar completa.' + falta(meta), 'data-a="escolherGuardar"']; }
+  else if (!(ac.ap > 0.004)) { i = 2; p = ['Começar a investir', 'Sua reserva está pronta. Agora o que sobrar pode render mais.', 'data-a="nav" data-v="aplicacao"']; }
+  else if (!sonho) { i = 3; p = ['Criar um sonho', 'Dê um destino para o seu dinheiro: viagem, casa, carro…', 'data-a="addObj"']; }
+  else { i = 3; p = ['Continuar investindo todo mês', 'Você já está no caminho. Constância é o que faz o dinheiro crescer.', 'data-a="escolherGuardar"']; }
+  return { i, p };
+}
+function faseHTML() {
+  if (cur !== todayYM() || passosHTML()) return '';
+  const { i, p } = faseInfo(), F = FASES[i], sem = semanasSeguidas();
+  return `<div class="card fase"><h3><span>${ic('target')} Sua fase</span><b style="color:${F[2]}">${F[0]}</b></h3>
+    <div class="fbar">${FASES.map((f, k) => `<div class="${k < i ? 'ok' : k === i ? 'at' : ''}" style="--c:${f[2]}"><i></i><span>${f[0]}</span></div>`).join('')}</div>
+    <p class="fdesc">${F[1]}</p>
+    <button type="button" class="fprox" ${p[2]}><span><small>Seu próximo passo</small><b>${p[0]}</b><em>${p[1]}</em></span>${ic('chev-right')}</button>
+    ${sem >= 2 ? `<div class="fsem">${ic('flame')}<span><b>${sem} semanas seguidas</b> cuidando do seu dinheiro</span></div>` : ''}</div>`;
+}
+// Semanas seguidas com algum registro (a semana atual não quebra a sequência enquanto não acabou)
+function semanasSeguidas() {
+  const sem = new Set(), add = d => { if (d) sem.add(semanaDe(d)); };
+  Object.values(state.months).forEach(m => { m.entradas.forEach(e => { if (!e.tpl && !e.sobra) add(e.data); }); m.despesas.forEach(d => { if (!d.tpl && !d.src && +d.valor > 0) add(d.data); }); m.movs.forEach(x => add(x.data)); });
+  (state.compras || []).forEach(c => add(c.data)); Object.keys(state.fechados || {}).forEach(add);
+  let w = semanaDe(todayISO()), n = 0; if (!sem.has(w)) w = addDays(w, -7);
+  while (sem.has(w)) { n++; w = addDays(w, -7); }
+  return n;
+}
+// A plantinha balança quando a pessoa guarda dinheiro
+let plantaDeps = null;
+function plantaReage(nv) {
+  let n = 0; Object.values(state.months).forEach(m => m.movs.forEach(x => { if (ehDeposito(x)) n++; }));
+  if (plantaDeps != null && n > plantaDeps) setTimeout(() => { const e = $('#nivel'); if (!e) return; e.classList.remove('cresce'); void e.offsetWidth; e.classList.add('cresce'); setTimeout(() => e.classList.remove('cresce'), 1600); }, 60);
+  plantaDeps = n;
+}
+// Aula na hora certa
+const AULA_SUG = [
+  ['cartao', () => (state.compras || []).some(c => c.forma === 'cartao'), 'Você lançou uma compra no cartão.'],
+  ['dividas', () => (state.dividas || []).length > 0, 'Você cadastrou uma dívida.'],
+  ['reserva', () => Object.values(state.months).some(m => m.movs.some(x => x.tipo === 'reserva_dep')), 'Você começou sua reserva.'],
+  ['cdi', () => Object.values(state.months).some(m => m.movs.some(x => x.tipo === 'aplicar')), 'Você investiu pela primeira vez!'],
+  ['metas', () => state.objetivos.some(o => o.id !== 'anuais'), 'Você criou um sonho.']];
+function aulaSugDisp() {
+  const s = state.settings, vistas = s.aulas || {}, nao = s.aulaSugNao || {};
+  if (s.aulaSugDia === todayISO()) return null;
+  for (const [id, fn, motivo] of AULA_SUG) {
+    if (vistas[id] || nao[id]) continue;
+    const A = AULAS.find(a => a[0] === id); if (!A) continue;
+    let ok = false; try { ok = fn(); } catch (e) { }
+    if (ok) return { id, motivo, tit: A[1] };
+  }
+  return null;
+}
+// Volta sem culpa
+function abrirVolta(dias) {
+  const f = $('#mform');
+  f.innerHTML = `<div class="volta"><div class="vic">${ic('smile')}</div><h3>Que bom te ver de novo!</h3>
+    <p>Faz ${dias} dias que você não passa por aqui, e está tudo bem. A vida corre. O importante é voltar.</p>
+    <p class="small muted">Não precisa lembrar de tudo. Anote só o que vier à cabeça e siga daqui.</p>
+    <div class="foot" style="margin-top:14px;flex-direction:column;gap:8px"><button type="button" class="btn p" style="width:100%;justify-content:center" data-a="voltaLancar">${ic('plus')}Lançar o que eu lembro</button><button type="button" class="btn" style="width:100%;justify-content:center" data-a="fecharModal">Recomeçar a partir de hoje</button></div></div>`;
+  f.onsubmit = e => e.preventDefault(); $('#modal').classList.remove('hidden');
+}
+Object.assign(ACT, {
+  aulaSugNao: id => { const s = state.settings; s.aulaSugNao = s.aulaSugNao || {}; s.aulaSugNao[id] = 1; s.aulaSugDia = todayISO(); save(); render(); },
+  aulaSugVer: id => { ACT.aulaAbrir(id); },
+  voltaLancar: () => { closeModal(); setTimeout(() => ACT.rapido(), 200); }
+});
 // Sempre abre no Resumo do mês atual. Primeiro uso: boas-vindas.
 const novo = !Object.keys(state.months).length && !state.settings.onboarded;
 $('#fab').innerHTML = ic('plus');
@@ -5194,8 +5290,9 @@ render();
 trancar();
 const pedeGasto = /[?&]gasto=1/.test(location.search);
 if (pedeGasto) history.replaceState(null, '', location.pathname);
+const sumiu = (() => { const u = state.settings.ultVisita, h = todayISO(); state.settings.ultVisita = h; save(); return u && !novo ? dEntre(u, h) : 0; })();
 if (novo) abrirOnb(); else if (pedeGasto) setTimeout(() => ACT.rapido(), 300); else {
-  if (!state.settings.tourOk) setTimeout(tourIniciar, 400); else if (!state.settings.avisoBanco) setTimeout(avisoBancoAbrir, 400); else talvezRetrato();
+  if (!state.settings.tourOk) setTimeout(tourIniciar, 400); else if (!state.settings.avisoBanco) setTimeout(avisoBancoAbrir, 400); else if (sumiu >= 10) setTimeout(() => abrirVolta(sumiu), 500); else talvezRetrato();
 }
 checarVersao();
 // Funciona sem internet quando aberto pelo site (celular)
