@@ -3403,7 +3403,7 @@ function syncAgendar() {
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncEnviar, 1200);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.timer) syncEnviar(); });
-const APP_VER = 'prospero-v75';
+const APP_VER = 'prospero-v76';
 function checarVersao() {
   if (!location.protocol.startsWith('http') || !navigator.onLine) return;
   fetch('sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -4812,7 +4812,7 @@ const AULAS = [
     ['Juros sobre juros', 'É como uma bola de neve: começa pequena e vai crescendo sozinha. Quanto <b>mais tempo</b>, mais rápido ela cresce.'],
     ['O segredo é começar', 'R$ 100 por mês durante 10 anos, rendendo perto de 10% ao ano, viram cerca de <b>R$&nbsp;20&nbsp;mil</b>. Você colocou R$&nbsp;12&nbsp;mil; o resto foram os juros.']]],
   ['parado', 'Dinheiro parado encolhe', 'alert', '#dc2626', [
-    ['O preço das coisas sobe', 'Todo ano os preços aumentam um pouco. Isso se chama <b>inflação</b>.'],
+    ['Os preços sobem', 'Todo ano as coisas ficam um pouco mais caras. Isso se chama <b>inflação</b>.'],
     ['O dinheiro perde força', 'R$ 100 parados na conta compram <b>menos coisas</b> a cada ano. O número é o mesmo, mas o poder de compra diminui.'],
     ['Como se proteger', 'Deixar o dinheiro <b>rendendo</b>, mesmo no cofrinho do banco, ajuda a pelo menos acompanhar a subida dos preços.']]],
   ['reserva', 'A reserva vem primeiro', 'shield', '#d97706', [
