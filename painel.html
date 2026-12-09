@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel do Próspero</title>
+<link rel="icon" href="icons/favicon.png">
+<style>
+  :root{--brand:#6d28d9;--brand2:#8b5cf6;--soft:#f5f3ff;--text:#1f1633;--muted:#6b6780;--line:#ece9f5;--bg:#f7f6fb;--ok:#16a34a;--amb:#d97706}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:linear-gradient(135deg,#4c1d95,#6d28d9);color:#fff;padding:22px 20px 60px}
+  header .in{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  header h1{margin:0;font-size:22px} header p{margin:4px 0 0;opacity:.8;font-size:13px}
+  header button,.btn{all:unset;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600}
+  .btn.p{background:var(--brand);color:#fff;padding:12px 20px;font-size:15px}
+  main{max-width:1000px;margin:-40px auto 40px;padding:0 16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:0 4px 14px rgba(76,29,149,.05)}
+  .card h3{margin:0 0 12px;font-size:15px} .card h3 small{font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .kpi b{display:block;font-size:28px;letter-spacing:-.5px} .kpi span{font-size:12.5px;color:var(--muted)} .kpi em{font-style:normal;font-size:12px;color:var(--ok);font-weight:700}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  .chart{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:6px}
+  .chart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+  .chart .c i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--brand2);min-height:2px}
+  .chart .c i.n{background:#34d399;position:absolute;bottom:0;left:20%;width:60%;border-radius:3px 3px 0 0}
+  .chart .c:hover::after{content:attr(data-t);position:absolute;bottom:100%;background:#1f1633;color:#fff;font-size:11px;padding:4px 7px;border-radius:6px;white-space:nowrap;z-index:2;margin-bottom:4px}
+  .eixo{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
+  .leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px} .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .bars .r{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;font-size:13px;margin-bottom:7px}
+  .bars .t{height:10px;background:var(--soft);border-radius:9px;overflow:hidden} .bars .t i{display:block;height:100%;background:var(--brand);border-radius:9px}
+  .bars .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .muted{color:var(--muted)} .small{font-size:12.5px}
+  .centro{text-align:center;padding:40px 20px} .centro h2{margin:0 0 8px}
+  .erro{background:#fef2f2;color:#991b1b;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
+</style>
+</head>
+<body>
+<header><div class="in"><div><h1>Painel do Próspero</h1><p id="sub">Quantas pessoas estão usando o app</p></div><div id="acoes"></div></div></header>
+<main id="main"><div class="card centro"><p class="muted">Carregando…</p></div></main>
+<script type="module">
+const CFG = { apiKey: 'AIzaSyCgeXdARndX3iePV6-bn3zVBGwqp7LMgI4', authDomain: 'prospero-93239.firebaseapp.com', projectId: 'prospero-93239', storageBucket: 'prospero-93239.firebasestorage.app', messagingSenderId: '466299680084', appId: '1:466299680084:web:436aaee4f6d1b435c984c1' };
+const base = 'https://www.gstatic.com/firebasejs/13.4.0/firebase-';
+const [A, U, F] = await Promise.all([import(base + 'app.js'), import(base + 'auth.js'), import(base + 'firestore.js')]);
+const app = A.initializeApp(CFG), auth = U.getAuth(app), db = F.getFirestore(app);
+const $ = q => document.querySelector(q), main = $('#main');
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const diasAtras = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+const NOMES = { tela_resumo: 'Início', tela_modelo: 'Despesas', tela_aplicacao: 'Guardado', tela_lancamentos: 'Lançar', tela_fluxo: 'Fluxo do mês', tela_cartao: 'Cartão', tela_objetivos: 'Objetivos', tela_dividas: 'Dívidas', tela_devem: 'Me devem', tela_simulador: 'Simulador', tela_historico: 'Histórico', tela_config: 'Configurações', aula: 'Aulas concluídas', desafio: 'Desafios começados', dicas: 'Abriu a lâmpada', trofeus: 'Abriu troféus', convite: 'Convidou amigo', backup: 'Fez backup', resumo_semana: 'Viu resumo da semana' };
+const SO = { android: 'Android', ios: 'iPhone', pc: 'Computador', outro: 'Outro' };
+
+function telaLogin(msg) {
+  $('#acoes').innerHTML = '';
+  main.innerHTML = `<div class="card centro"><h2>Entre para ver o painel</h2><p class="muted">Só a conta do dono do Próspero tem acesso aos números.</p><button class="btn p" id="entrar">Entrar com Google</button>${msg ? `<div class="erro">${msg}</div>` : ''}</div>`;
+  $('#entrar').onclick = () => { const pv = new U.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' }); U.signInWithPopup(auth, pv).catch(e => telaLogin('Não deu para entrar: ' + (e.code || e.message))); };
+}
+U.onAuthStateChanged(auth, u => { if (!u) telaLogin(); else carregar(u); });
+
+async function carregar(u) {
+  $('#acoes').innerHTML = `<button id="atu">Atualizar</button> <button id="sair">Sair</button>`;
+  $('#sair').onclick = () => U.signOut(auth); $('#atu').onclick = () => carregar(u);
+  main.innerHTML = '<div class="card centro"><p class="muted">Buscando os números…</p></div>';
+  let docs;
+  try {
+    const snap = await F.getDocs(F.query(F.collection(db, 'uso'), F.where('d', '>=', diasAtras(29))));
+    docs = snap.docs.map(x => x.data());
+  } catch (e) {
+    if (e.code === 'permission-denied') { await U.signOut(auth); return telaLogin(`A conta ${u.email} não tem acesso ao painel.`); }
+    main.innerHTML = `<div class="card centro"><div class="erro">Erro ao buscar: ${e.code || e.message}</div></div>`; return;
+  }
+  $('#sub').textContent = 'Últimos 30 dias · atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  desenhar(docs);
+}
+
+
+function desenhar(docs) {
+  const hoje = diasAtras(0), d7 = diasAtras(6), d30 = diasAtras(29);
+  if (!docs.length) { main.innerHTML = '<div class="card centro"><h2>Ainda sem dados</h2><p class="muted">Assim que as pessoas abrirem a versão nova do app, os números aparecem aqui.</p></div>'; return; }
+  const uniq = f => new Set(docs.filter(f).map(x => x.dev)).size;
+  const atHoje = uniq(x => x.d === hoje), at7 = uniq(x => x.d >= d7), at30 = uniq(() => true);
+  // último registro de cada aparelho
+  const ult = {}; docs.forEach(x => { if (!ult[x.dev] || x.d > ult[x.dev].d) ult[x.dev] = x; });
+  const devs = Object.values(ult);
+  const novos7 = devs.filter(x => x.desde >= d7).length, novos30 = devs.filter(x => x.desde >= d30).length;
+  const inst = devs.filter(x => x.inst).length, conta = devs.filter(x => x.conta).length;
+  // retenção: quem começou entre 8 e 30 dias atrás e voltou nos últimos 7 dias
+  const coorte = devs.filter(x => x.desde >= d30 && x.desde < diasAtras(7)), voltou = coorte.filter(x => x.d >= d7).length;
+  // por dia
+  const dias = []; for (let i = 29; i >= 0; i--) dias.push(diasAtras(i));
+  const porDia = dias.map(d => ({ d, a: new Set(docs.filter(x => x.d === d).map(x => x.dev)).size, n: devs.filter(x => x.desde === d).length }));
+  const mx = Math.max(1, ...porDia.map(x => x.a));
+  // recursos
+  const tot = {}, quem = {}; docs.forEach(x => Object.entries(x.f || {}).forEach(([k, v]) => { tot[k] = (tot[k] || 0) + (+v || 0); (quem[k] = quem[k] || new Set()).add(x.dev); }));
+  const barras = (lista, total) => { const m = Math.max(1, ...lista.map(x => x[1])); return `<div class="bars">${lista.map(([n, v, extra]) => `<div class="r"><span>${n}</span><div class="t"><i style="width:${v / m * 100}%"></i></div><span class="v">${extra || v}</span></div>`).join('')}</div>`; };
+  const telas = Object.keys(tot).filter(k => k.startsWith('tela_')).map(k => [NOMES[k] || k, quem[k].size, quem[k].size + ' p.']).sort((a, b) => b[1] - a[1]);
+  const recs = Object.keys(tot).filter(k => !k.startsWith('tela_')).map(k => [NOMES[k] || k, quem[k].size, quem[k].size + ' p.']).sort((a, b) => b[1] - a[1]);
+  const conta1 = k => { const c = {}; devs.forEach(x => { c[x[k]] = (c[x[k]] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+  const so = conta1('so').map(([k, v]) => [SO[k] || k, v, pct(v, devs.length)]);
+  const vers = conta1('v').sort((a, b) => b[0] - a[0]).slice(0, 6).map(([k, v]) => ['Versão ' + k, v, v + '']);
+  const mediaAulas = devs.length ? (devs.reduce((s, x) => s + (+x.aulas || 0), 0) / devs.length).toFixed(1).replace('.', ',') : '0';
+  const lancou = devs.filter(x => (+x.nl || 0) > 0).length;
+
+  main.innerHTML = `
+  <div class="kpis">
+    <div class="kpi"><b>${atHoje}</b><span>usando hoje</span></div>
+    <div class="kpi"><b>${at7}</b><span>nos últimos 7 dias</span></div>
+    <div class="kpi"><b>${at30}</b><span>nos últimos 30 dias</span></div>
+    <div class="kpi"><b>${novos7}</b><span>novas pessoas em 7 dias</span> <em>${novos30} em 30 dias</em></div>
+  </div>
+  <div class="card"><h3>Pessoas por dia <small>passe o dedo ou o mouse nas barras</small></h3>
+    <div class="leg"><span><i style="background:var(--brand2)"></i>Usaram no dia</span><span><i style="background:#34d399"></i>Novas</span></div>
+    <div class="chart">${porDia.map(x => `<div class="c" data-t="${x.d.slice(8)}/${x.d.slice(5, 7)}: ${x.a} usaram, ${x.n} novas"><i style="height:${x.a / mx * 100}%"></i>${x.n ? `<i class="n" style="height:${x.n / mx * 100}%"></i>` : ''}</div>`).join('')}</div>
+    <div class="eixo"><span>${dias[0].slice(8)}/${dias[0].slice(5, 7)}</span><span>hoje</span></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b>${pct(inst, devs.length)}</b><span>instalaram na tela inicial</span></div>
+    <div class="kpi"><b>${pct(conta, devs.length)}</b><span>entraram com conta</span></div>
+    <div class="kpi"><b>${coorte.length ? pct(voltou, coorte.length) : '–'}</b><span>voltaram depois da 1ª semana</span>${coorte.length ? ` <em>${voltou} de ${coorte.length}</em>` : ''}</div>
+    <div class="kpi"><b>${mediaAulas}</b><span>aulas vistas por pessoa</span></div>
+    <div class="kpi"><b>${pct(lancou, devs.length)}</b><span>lançaram algo no mês</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Telas mais abertas <small>pessoas em 30 dias</small></h3>${telas.length ? barras(telas) : '<p class="muted small">Sem dados ainda.</p>'}</div>
+    <div class="card"><h3>Recursos usados <small>pessoas em 30 dias</small></h3>${recs.length ? barras(recs) : '<p class="muted small">Sem dados ainda.</p>'}</div>
+    <div class="card"><h3>Aparelhos</h3>${barras(so)}</div>
+    <div class="card"><h3>Versões em uso</h3>${barras(vers)}</div>
+  </div>
+  <p class="muted small" style="text-align:center">Contagem anônima: cada aparelho tem um código aleatório. Nenhum nome, e-mail ou valor é enviado. Quem desliga as estatísticas nas Configurações não aparece aqui.</p>`;
+}
+</script>
+</body>
+</html>
